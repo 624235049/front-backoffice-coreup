@@ -143,8 +143,11 @@ export function A4Link({ source, size }: { source: A4Source; size?: 'sm' }) {
   const { t } = useTranslation('accounting');
   return (
     <Button asChild variant="outline" size={size}>
-      <Link to={`${A4_PATH[source.kind]}/${source.id}` as never}>
-        <FileSearch /> {t('a4.view')}
+      <Link
+        to={`${A4_PATH[source.kind]}/${source.id}` as never}
+        search={(source.receipt ? { receipt: true } : undefined) as never}
+      >
+        <FileSearch /> {t(source.receipt ? 'a4.viewReceipt' : 'a4.view')}
       </Link>
     </Button>
   );

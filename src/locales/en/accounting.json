@@ -598,6 +598,7 @@
   },
   "a4": {
     "view": "View A4 document",
+    "viewReceipt": "View receipt",
     "title": "A4 document",
     "back": "Back",
     "print": "Print",

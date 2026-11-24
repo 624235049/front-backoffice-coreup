@@ -156,6 +156,11 @@ export function InvoicesPage() {
       ) : (
         <A4Link size="sm" source={{ kind: 'shop-platform', id: i.id }} />
       )}{' '}
+      {i.receiptNumber && i.status === 'paid' ? (
+        <>
+          <A4Link size="sm" source={{ kind: 'shop-platform', id: i.id, receipt: true }} />{' '}
+        </>
+      ) : null}
       {hasPendingSlip(i) ? (
         <Button size="sm" onClick={() => setReviewing(i)}>
           {t('invoices.slip.review')}

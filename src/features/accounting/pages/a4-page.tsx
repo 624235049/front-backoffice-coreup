@@ -68,7 +68,7 @@ export function A4Page({ source }: { source: A4Source }) {
       ? '/platform/invoices'
       : doc.data
         ? detailPath(doc.data.type, doc.data.id)
-        : listPath('invoice');
+        : listPath(source.receipt ? 'receipt' : 'invoice');
 
   const print = () => {
     const win = frame.current?.contentWindow;

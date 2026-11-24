@@ -409,32 +409,42 @@ export type PdfMode = 'original' | 'copy' | 'both';
  * What an A4 document is made from: one of our own documents, or an invoice CoreUp sent to a shop (read through the
  * accounting module or through the platform invoices page — each has its own permission).
  */
-export type A4Source = { kind: 'document' | 'shop-accounting' | 'shop-platform'; id: string };
+export type A4Source = {
+  kind: 'document' | 'shop-accounting' | 'shop-platform';
+  id: string;
+  /** a shop invoice read as its receipt (ใบเสร็จรับเงิน, RE-…) instead of the invoice */
+  receipt?: boolean;
+};
 export type A4Preview = ApiItem<'/v1/platform/accounting/documents/{id}/preview'>;
 type PdfJob = ApiItem<'/v1/platform/accounting/documents/{id}/pdf'>;
+
+const shopKind = (src: A4Source) => (src.receipt ? ('receipt' as const) : ('invoice' as const));
 
 /** Server-rendered pages of the document (the exact HTML the PDF is made from), as A4 sheets. */
 export const fetchA4Preview = async (src: A4Source, mode: PdfMode): Promise<A4Preview> => {
   const path = { id: src.id };
-  const query = { mode };
   if (src.kind === 'document')
-    return (await unwrap(api.GET(`${B}/documents/{id}/preview`, { params: { path, query } }))).data;
+    return (await unwrap(api.GET(`${B}/documents/{id}/preview`, { params: { path, query: { mode } } }))).data;
+  const query = { mode, kind: shopKind(src) };
   if (src.kind === 'shop-accounting')
     return (await unwrap(api.GET(`${B}/shop-invoices/{id}/preview`, { params: { path, query } }))).data;
   return (await unwrap(api.GET('/v1/platform/invoices/{id}/preview', { params: { path, query } }))).data;
 };
 
 export const useA4Preview = (src: A4Source, mode: PdfMode) =>
-  useTenantQuery(['accounting', 'a4', src.kind, src.id, mode], () => fetchA4Preview(src, mode));
+  useTenantQuery(['accounting', 'a4', src.kind, src.id, shopKind(src), mode], () =>
+    fetchA4Preview(src, mode),
+  );
 
 /** The structured document behind an A4 page (own document, or the shop invoice shaped like one). */
 export const fetchA4Document = async (src: A4Source): Promise<AccDocument> => {
   const path = { id: src.id };
   if (src.kind === 'document')
     return (await unwrap(api.GET(`${B}/documents/{id}`, { params: { path } }))).data;
+  const query = { kind: shopKind(src) };
   if (src.kind === 'shop-accounting')
-    return (await unwrap(api.GET(`${B}/shop-invoices/{id}`, { params: { path } }))).data;
-  return (await unwrap(api.GET('/v1/platform/invoices/{id}', { params: { path } }))).data;
+    return (await unwrap(api.GET(`${B}/shop-invoices/{id}`, { params: { path, query } }))).data;
+  return (await unwrap(api.GET('/v1/platform/invoices/{id}', { params: { path, query } }))).data;
 };
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -467,8 +477,8 @@ export async function renderA4Pdf(
   timeoutMs = 60_000,
 ): Promise<{ url: string; filename: string | null }> {
   const path = { id: src.id };
-  const body = { mode };
   if (src.kind === 'document') {
+    const body = { mode };
     const started = (await unwrap(api.POST(`${B}/documents/{id}/pdf`, { params: { path }, body }))).data;
     return pollPdf(
       started,
@@ -477,6 +487,7 @@ export async function renderA4Pdf(
       timeoutMs,
     );
   }
+  const body = { mode, kind: shopKind(src) };
   if (src.kind === 'shop-accounting') {
     const started = (await unwrap(api.POST(`${B}/shop-invoices/{id}/pdf`, { params: { path }, body }))).data;
     return pollPdf(

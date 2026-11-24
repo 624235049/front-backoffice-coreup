@@ -131,6 +131,7 @@ export function DocumentListPage({ kind }: { kind: DocKind }) {
   const open = (r: Row) => {
     void navigate({
       to: (r.readOnly ? `/accounting/a4-shop/${r.id}` : detailPath(r.type, r.id)) as never,
+      search: (r.readOnly && r.type === 'receipt' ? { receipt: true } : undefined) as never,
     });
   };
 

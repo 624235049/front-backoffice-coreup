@@ -26606,12 +26606,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * A shop invoice shaped like an accounting document (A4 page data, Excel export)
+         * A shop invoice shaped like an accounting document (A4 page data, Excel export); `kind=receipt` = its receipt (404 until paid)
          * @description Requires header `X-Tenant-Id`. Permission: `platform:billing|platform:billing_issue`. Module: `platform`.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    kind?: "invoice" | "receipt";
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -27101,13 +27103,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * A4 preview HTML of a shop invoice (same pages as the PDF)
+         * A4 preview HTML of a shop invoice or, with `kind=receipt`, of its receipt (same pages as the PDF)
          * @description Requires header `X-Tenant-Id`. Permission: `platform:billing|platform:billing_issue`. Module: `platform`.
          */
         get: {
             parameters: {
                 query?: {
                     mode?: "original" | "copy" | "both";
+                    kind?: "invoice" | "receipt";
                 };
                 header?: never;
                 path: {
@@ -27357,6 +27360,11 @@ export interface paths {
                          * @enum {string}
                          */
                         mode?: "original" | "copy" | "both";
+                        /**
+                         * @default invoice
+                         * @enum {string}
+                         */
+                        kind?: "invoice" | "receipt";
                     };
                 };
             };
@@ -42028,12 +42036,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * A shop invoice shaped like an accounting document (A4 page data, Excel export)
+         * A shop invoice shaped like an accounting document (A4 page data, Excel export); `kind=receipt` = its receipt (404 until paid)
          * @description Requires header `X-Tenant-Id`. Permission: `platform:accounting`. Module: `platform`.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    kind?: "invoice" | "receipt";
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -42239,13 +42249,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * A4 preview HTML of a shop invoice (same pages as the PDF)
+         * A4 preview HTML of a shop invoice or, with `kind=receipt`, of its receipt (same pages as the PDF)
          * @description Requires header `X-Tenant-Id`. Permission: `platform:accounting`. Module: `platform`.
          */
         get: {
             parameters: {
                 query?: {
                     mode?: "original" | "copy" | "both";
+                    kind?: "invoice" | "receipt";
                 };
                 header?: never;
                 path: {
@@ -42495,6 +42506,11 @@ export interface paths {
                          * @enum {string}
                          */
                         mode?: "original" | "copy" | "both";
+                        /**
+                         * @default invoice
+                         * @enum {string}
+                         */
+                        kind?: "invoice" | "receipt";
                     };
                 };
             };
