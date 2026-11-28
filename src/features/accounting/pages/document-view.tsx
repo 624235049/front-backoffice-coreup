@@ -32,6 +32,7 @@ import { A4Link, ExcelButton, PdfDownloadButton } from '../components/a4-actions
 import { DocStatusBadge } from '../components/badges';
 import { DataTable, DtCell, DtHead, DtRow, DtTh } from '../components/data-table';
 import { openFile } from '../components/file-field';
+import { PayLinkCard } from '../components/pay-link-card';
 import { PaymentDialog } from '../components/payment-dialog';
 import { QuoteLinkCard } from '../components/quote-link-card';
 import { TotalsPanel } from '../components/totals-panel';
@@ -200,6 +201,7 @@ export function DocumentView({ doc }: { doc: AccDocument }) {
       ) : null}
 
       {isQuotation && doc.status !== 'draft' && !isVoid ? <QuoteLinkCard doc={doc} /> : null}
+      {isQuotation && doc.status !== 'draft' && !isVoid ? <PayLinkCard docId={doc.id} /> : null}
       {(isQuotation || isInvoice) && doc.status !== 'draft' && !isVoid ? (
         <DocumentMailCard doc={{ id: doc.id, type: doc.type as 'quotation' | 'invoice' }} />
       ) : null}

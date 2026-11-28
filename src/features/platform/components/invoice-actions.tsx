@@ -1,3 +1,4 @@
+import { Copy, ExternalLink } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -11,12 +12,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { type Invoice, useDeleteInvoice, useInvoices, usePatchInvoice, useSendInvoice } from '../api';
 import { dmyBE } from '../billing-docs';
-import { formatDate, formatMoney, useIntlLocale } from '../format';
+import { formatDate, formatDateTime, formatMoney, useIntlLocale } from '../format';
 import { isOtherInvoice, mailsBill } from '../invoice-slip';
 import { isIssuePinError } from '../issue-pin';
 import { IssuePinDialog } from './issue-pin-dialog';
+import { RecipientsInput, readRecipients } from './recipients-input';
 
 /** A draft has no INV number yet (its stored number is a placeholder), so the screens say "ฉบับร่าง" instead. */
 export function useNumberLabel() {
@@ -149,10 +152,93 @@ function InvoiceFacts({ invoice, recipients }: { invoice: Invoice; recipients?: 
   );
 }
 
+/** Exactly what has been sent to the shop about this invoice: "ยังไม่ได้ส่งอะไรถึงลูกค้า" or "ส่งอีเมลถึง x@y แล้ว 12:34". */
+export function MailStatusLine({
+  invoice,
+}: {
+  invoice: Pick<Invoice, 'emailedAt' | 'recipients' | 'status'>;
+}) {
+  const { t } = useTranslation('platform');
+  const locale = useIntlLocale();
+  if (invoice.status === 'draft') return null;
+  return (
+    <p
+      className="rounded-md bg-muted p-2 text-sm"
+      role="status"
+      data-testid="mail-status"
+      data-sent={invoice.emailedAt ? 'yes' : 'no'}
+    >
+      {invoice.emailedAt
+        ? t('invoiceTool.mail.sent', {
+            to: invoice.recipients.join(', '),
+            at: formatDateTime(invoice.emailedAt, locale),
+          })
+        : t('invoiceTool.mail.notSent')}
+    </p>
+  );
+}
+
+/** The pay link of an issued invoice with a copy button (the shop opens it, scans the QR and attaches the slip). */
+export function PayLinkBox({ invoice }: { invoice: Pick<Invoice, 'payUrl'> }) {
+  const { t } = useTranslation('platform');
+  const copy = () =>
+    navigator.clipboard.writeText(invoice.payUrl).then(
+      () => toast.success(t('invoiceTool.link.copied')),
+      () => toast.error(t('invoiceTool.link.copyFailed')),
+    );
+  return (
+    <div className="grid gap-1.5" data-testid="pay-link-box">
+      <p className="text-sm font-medium">{t('invoiceTool.link.label')}</p>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Input
+          readOnly
+          value={invoice.payUrl}
+          aria-label={t('invoiceTool.link.label')}
+          data-testid="pay-link-url"
+        />
+        <Button type="button" className="shrink-0" onClick={() => void copy()} data-testid="pay-link-copy">
+          <Copy /> {t('invoiceTool.link.copy')}
+        </Button>
+        <Button asChild type="button" variant="outline" className="shrink-0">
+          <a href={invoice.payUrl} target="_blank" rel="noopener noreferrer">
+            <ExternalLink /> {t('invoiceTool.link.open')}
+          </a>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Shown right after an invoice is issued: its number, the link to copy, and what was (not) sent. */
+export function IssuedResultDialog({ invoice, onClose }: { invoice: Invoice; onClose: () => void }) {
+  const { t } = useTranslation('platform');
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        closeLabel={t('common.close')}
+        className="max-h-[92dvh] overflow-y-auto"
+        data-testid="issued-result"
+      >
+        <DialogHeader>
+          <DialogTitle>{t('invoiceTool.issue.doneTitle', { number: invoice.number })}</DialogTitle>
+          <DialogDescription>{t('invoiceTool.issue.doneHint')}</DialogDescription>
+        </DialogHeader>
+        <MailStatusLine invoice={invoice} />
+        <PayLinkBox invoice={invoice} />
+        <DialogFooter>
+          <Button data-testid="issued-close" onClick={onClose}>
+            {t('invoiceTool.issue.close')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /**
- * "ส่งให้ลูกค้า": the only step that emails the bill. Shows who gets the email and what is billed; a package invoice can
- * void the shop's older unpaid package invoices in the same step (moved here from creation: a draft must not touch the
- * shop's current bill before it is sent).
+ * "ออกใบ": gives the draft its INV number and pay link. The team chooses what happens to the shop: nothing (the default — copy
+ * the link to LINE) or an email to addresses that can be edited. Either way the PIN is asked. A package invoice can void the
+ * shop's older unpaid package invoices in the same step.
  */
 export function SendInvoiceDialog({
   invoice,
@@ -166,6 +252,9 @@ export function SendInvoiceDialog({
   const { t } = useTranslation('platform');
   const send = useSendInvoice();
   const patch = usePatchInvoice();
+  const [mode, setMode] = useState<'only' | 'email'>('only'); // emailing the shop is a choice, never the default
+  const [to, setTo] = useState(invoice.recipients.join(', '));
+  const [done, setDone] = useState<Invoice | null>(null);
   const [voidOlder, setVoidOlder] = useState(false); // voiding a shop's older notice is opt-in, never the default
   const issued = useInvoices({ tenantId: invoice.tenantId, status: 'issued', source: 'subscription' });
   const overdue = useInvoices({ tenantId: invoice.tenantId, status: 'overdue', source: 'subscription' });
@@ -176,9 +265,18 @@ export function SendInvoiceDialog({
     : [];
   // money may be on its way for an old invoice with a slip: voiding it is refused (same rule as a shop's own checkout)
   const inReview = older.some((i) => i.slipUploadedAt !== null);
+  const mailable = mailsBill(invoice);
+  const emailing = mailable && mode === 'email';
+  const rec = readRecipients(to);
 
   const onSubmit = async (pin: string) => {
-    const res = await send.mutateAsync({ id: invoice.id, pin });
+    const edited = rec.list.join(',') !== invoice.recipients.join(',');
+    const res = await send.mutateAsync({
+      id: invoice.id,
+      pin,
+      email: emailing,
+      recipients: emailing && edited ? rec.list : undefined,
+    });
     let failed = 0;
     if (voidOlder)
       for (const i of older) {
@@ -191,20 +289,55 @@ export function SendInvoiceDialog({
     toast.success(t('invoices.draft.sentToast', { number: res.data.number }));
     if (failed > 0) toast.error(t('invoices.draft.voidOlderFailed', { count: failed }));
     onSent?.(res.data);
-    onClose();
+    if (emailing) onClose();
+    else setDone(res.data);
   };
 
+  if (done) return <IssuedResultDialog invoice={done} onClose={onClose} />;
   return (
     <IssuePinDialog
       testId="send-invoice"
       title={t('invoices.draft.sendTitle')}
       description={t('invoices.draft.sendHint')}
-      confirmLabel={t('invoices.draft.send')}
-      blockedReason={voidOlder && inReview && t('invoices.draft.paymentInReview')}
+      confirmLabel={t(emailing ? 'invoiceTool.issue.confirmEmail' : 'invoiceTool.issue.confirmOnly')}
+      blockedReason={
+        (voidOlder && inReview && t('invoices.draft.paymentInReview')) ||
+        (emailing &&
+          rec.problem !== null &&
+          t(`invoiceTool.recipients.${rec.problem}`, { list: rec.invalid.join(', ') }))
+      }
       onClose={onClose}
       onSubmit={onSubmit}
     >
-      <InvoiceFacts invoice={invoice} recipients />
+      <InvoiceFacts invoice={invoice} />
+      {mailable ? (
+        <div className="grid gap-2" role="radiogroup" aria-label={t('invoiceTool.issue.choose')}>
+          {(['only', 'email'] as const).map((m) => (
+            <Button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={mode === m}
+              variant={mode === m ? 'default' : 'outline'}
+              data-testid={`issue-mode-${m}`}
+              className="h-auto min-h-11 justify-start whitespace-normal px-3 py-2 text-left leading-snug"
+              onClick={() => setMode(m)}
+            >
+              <span className="grid gap-0.5">
+                <span className="font-semibold">
+                  {t(m === 'email' ? 'invoiceTool.issue.withEmail' : 'invoiceTool.issue.only')}
+                </span>
+                <span className="text-xs font-normal opacity-80">
+                  {t(m === 'email' ? 'invoiceTool.issue.withEmailHint' : 'invoiceTool.issue.onlyHint')}
+                </span>
+              </span>
+            </Button>
+          ))}
+        </div>
+      ) : null}
+      {emailing ? (
+        <RecipientsInput id="send-recipients" value={to} onChange={setTo} original={invoice.recipients} />
+      ) : null}
       {older.length > 0 ? (
         <label className="flex items-start gap-2 text-sm" htmlFor="void-older">
           <Checkbox
@@ -222,11 +355,7 @@ export function SendInvoiceDialog({
         </p>
       ) : null}
       <p className="rounded-md bg-muted p-2 text-xs" data-testid="send-warning">
-        {t(
-          mailsBill(invoice) && invoice.recipients.length > 0
-            ? 'invoices.draft.sendWarning'
-            : 'invoices.draft.sendWarningNoMail',
-        )}
+        {t(emailing ? 'invoices.draft.sendWarning' : 'invoiceTool.issue.warningOnly')}
       </p>
     </IssuePinDialog>
   );

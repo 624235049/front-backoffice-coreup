@@ -66,6 +66,10 @@ const invoice = (over: Record<string, unknown> = {}) => ({
   selfServe: false,
   addon: null,
   recipients: ['owner@spa.test'],
+  planLines: [] as unknown[],
+  note: null,
+  emailedAt: null,
+  paidMethod: null,
   otherLines: [
     { description: 'ค่าย้ายระบบ', quantity: 1.5, unitMinor: 200_000, amountMinor: 300_000, note: null },
     { description: 'ค่าพัฒนาเพิ่ม', quantity: 2, unitMinor: 50_000, amountMinor: 100_000, note: null },
@@ -91,16 +95,22 @@ afterEach(() => {
 });
 
 describe('draft invoice: nothing is sent until the team confirms', () => {
-  it('the row shows "ฉบับร่าง" instead of the placeholder number; "send" opens a confirm with recipient, total and lines', () => {
+  it('the row shows "ฉบับร่าง" instead of the placeholder number; "ออกใบ" opens a confirm with total and lines, and emailing the shop is a choice that starts OFF', () => {
     render(<InvoicesPage />);
     expect(document.body.textContent).not.toContain('DRAFT-abc');
     fireEvent.click(screen.getAllByTestId('row-send')[0] as HTMLElement);
     const dlg = screen.getByTestId('send-invoice');
-    expect(within(dlg).getByTestId('recipients').textContent).toBe('owner@spa.test');
     expect(within(dlg).getByTestId('total').textContent).toContain('4,280');
     const items = within(dlg).getByTestId('items').textContent ?? '';
     expect(items).toContain('ค่าย้ายระบบ × 1.5');
     expect(items).toContain('ค่าพัฒนาเพิ่ม × 2');
+    // default: issue only, no email box, and it says nothing is sent
+    expect(within(dlg).getByTestId('issue-mode-only').getAttribute('aria-checked')).toBe('true');
+    expect(within(dlg).queryByTestId('recipients')).toBeNull();
+    expect(within(dlg).getByTestId('send-warning').textContent).toContain('invoiceTool.issue.warningOnly');
+    // choosing the email shows the owners' address to edit and the "goes out at once" warning
+    fireEvent.click(within(dlg).getByTestId('issue-mode-email'));
+    expect((within(dlg).getByTestId('recipients-input') as HTMLInputElement).value).toBe('owner@spa.test');
     expect(within(dlg).getByTestId('send-warning').textContent).toContain('invoices.draft.sendWarning');
     // opening the dialog sent nothing
     expect(h.sendAsync).not.toHaveBeenCalled();
@@ -123,7 +133,12 @@ describe('draft invoice: nothing is sent until the team confirms', () => {
     typePin('send-invoice');
     expect(confirm.disabled).toBe(false);
     fireEvent.keyDown(pin, { key: 'Enter' });
-    expect(h.sendAsync).toHaveBeenCalledWith({ id: 'inv-1', pin: '1111' });
+    expect(h.sendAsync).toHaveBeenCalledWith({
+      id: 'inv-1',
+      pin: '1111',
+      email: false,
+      recipients: undefined,
+    });
     // a fast second go never sends twice
     fireEvent.click(confirm);
     fireEvent.keyDown(pin, { key: 'Enter' });
@@ -171,13 +186,34 @@ describe('draft invoice: nothing is sent until the team confirms', () => {
     expect(h.send).not.toHaveBeenCalled();
   });
 
-  it('a shop with no owner email is told that no email will go out', () => {
+  it('a shop with no owner email: choosing the email asks for an address; issuing only is still possible', () => {
     h.invoices = [invoice({ recipients: [] })];
     render(<InvoicesPage />);
     fireEvent.click(screen.getAllByTestId('row-send')[0] as HTMLElement);
     const dlg = screen.getByTestId('send-invoice');
-    expect(within(dlg).getByTestId('recipients').textContent).toContain('invoices.draft.noRecipients');
-    expect(within(dlg).getByTestId('send-warning').textContent).toContain('sendWarningNoMail');
+    fireEvent.click(within(dlg).getByTestId('issue-mode-email'));
+    expect(within(dlg).getByTestId('recipients-problem').textContent).toContain(
+      'invoiceTool.recipients.empty',
+    );
+  });
+
+  it('an edited address is sent with the issue (and only then)', () => {
+    h.sendAsync.mockImplementationOnce(() => new Promise(() => {}));
+    render(<InvoicesPage />);
+    fireEvent.click(screen.getAllByTestId('row-send')[0] as HTMLElement);
+    const dlg = screen.getByTestId('send-invoice');
+    fireEvent.click(within(dlg).getByTestId('issue-mode-email'));
+    fireEvent.change(within(dlg).getByTestId('recipients-input'), {
+      target: { value: 'accounts@hipurify.example' },
+    });
+    typePin('send-invoice');
+    fireEvent.click(screen.getByTestId('send-invoice-confirm'));
+    expect(h.sendAsync).toHaveBeenCalledWith({
+      id: 'inv-1',
+      pin: '1111',
+      email: true,
+      recipients: ['accounts@hipurify.example'],
+    });
   });
 
   it('the detail shows the draft banner with edit / delete / send / void; delete and void ask first', () => {

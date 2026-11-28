@@ -11,14 +11,17 @@ import { useCan } from '@/lib/permissions';
 import { type Invoice, useConfirmPayment, usePlans, useRejectSlip } from '../api';
 import { dmyBE } from '../billing-docs';
 import { formatDate, formatDateTime, formatMoney, useIntlLocale } from '../format';
-import { hasPendingSlip, isOtherInvoice, slipCheckTone } from '../invoice-slip';
+import { hasPendingSlip, isOtherInvoice, mailsBill, slipCheckTone } from '../invoice-slip';
 import {
   ConfirmPaymentDialog,
   DeleteDraftDialog,
+  MailStatusLine,
+  PayLinkBox,
   SendInvoiceDialog,
   useNumberLabel,
   VoidInvoiceDialog,
 } from './invoice-actions';
+import { EmailInvoiceDialog, RecordPaymentDialog } from './invoice-money-dialogs';
 import { copyLineMessage } from './issue-invoice-dialog';
 import { OtherInvoiceDialog } from './other-invoice-dialog';
 
@@ -134,7 +137,9 @@ function Review({
   // sales issues bills; confirming money, rejecting a slip and voiding stay with `platform:billing` (the API says 403 too)
   const canBilling = useCan('platform:billing');
   const [note, setNote] = useState('');
-  const [dialog, setDialog] = useState<'send' | 'void' | 'delete' | 'edit' | 'pay' | null>(null);
+  const [dialog, setDialog] = useState<
+    'send' | 'void' | 'delete' | 'edit' | 'pay' | 'email' | 'record' | null
+  >(null);
   const busy = confirm.isPending || reject.isPending;
   const pending = hasPendingSlip(invoice);
   const draft = invoice.status === 'draft';
@@ -168,6 +173,12 @@ function Review({
               : invoice.receiptNumber,
           ],
         ] as [string, string][])
+      : []),
+    ...(invoice.paidMethod
+      ? ([[t('invoiceTool.detail.method'), t(`invoiceTool.paidMethod.${invoice.paidMethod}`)]] as [
+          string,
+          string,
+        ][])
       : []),
     ...(invoice.slipUploadedAt
       ? ([[t('invoices.slip.sentAt'), formatDateTime(invoice.slipUploadedAt, locale)]] as [string, string][])
@@ -214,6 +225,29 @@ function Review({
           </ul>
         </div>
       ) : null}
+      {invoice.planLines.length > 0 || invoice.note ? (
+        <div className="grid gap-2" data-testid="plan-lines">
+          {invoice.planLines.length > 0 ? (
+            <>
+              <p className="text-sm font-medium">{t('invoiceTool.detail.lines')}</p>
+              <ul className="grid gap-1 text-sm">
+                {invoice.planLines.map((l, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: read-only list, no reordering
+                  <li key={i} className="flex items-baseline justify-between gap-3 rounded-md border p-2">
+                    <span className="min-w-0 break-words">{l.description}</span>
+                    <span className="whitespace-nowrap">{formatMoney(l.amountMinor, locale)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          {invoice.note ? (
+            <p className="whitespace-pre-line break-words text-sm">
+              <span className="font-medium">{t('invoiceTool.detail.note')}:</span> {invoice.note}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       {!draft && (invoice.source === 'subscription' || other) ? (
         invoice.termsAcceptance ? (
           <Acceptance a={invoice.termsAcceptance} />
@@ -235,6 +269,18 @@ function Review({
           }
         >
           {t('issueInvoice.copyLine')}
+        </Button>
+      ) : null}
+      {open || invoice.status === 'paid' ? <MailStatusLine invoice={invoice} /> : null}
+      {open ? <PayLinkBox invoice={invoice} /> : null}
+      {open && mailsBill(invoice) && !invoice.emailedAt ? (
+        <Button variant="outline" data-testid="email-open" onClick={() => setDialog('email')}>
+          {t('invoiceTool.mail.send')}
+        </Button>
+      ) : null}
+      {open && canBilling ? (
+        <Button data-testid="record-open" onClick={() => setDialog('record')}>
+          {t('invoiceTool.record.button')}
         </Button>
       ) : null}
       {draft ? (
@@ -330,6 +376,12 @@ function Review({
       ) : null}
       {dialog === 'void' ? (
         <VoidInvoiceDialog invoice={invoice} onClose={() => setDialog(null)} onDone={onClose} />
+      ) : null}
+      {dialog === 'email' ? (
+        <EmailInvoiceDialog invoice={invoice} onClose={() => setDialog(null)} onDone={onUpdated} />
+      ) : null}
+      {dialog === 'record' ? (
+        <RecordPaymentDialog invoice={invoice} onClose={() => setDialog(null)} onDone={onUpdated} />
       ) : null}
       {dialog === 'pay' ? (
         <ConfirmPaymentDialog

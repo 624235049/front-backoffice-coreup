@@ -349,6 +349,30 @@ export const useCreateQuoteLink = () =>
 export const useRevokeQuoteLink = () =>
   useMut((id: string) => unwrap(api.DELETE(`${B}/documents/{id}/link`, { params: { path: { id } } })));
 
+/** The CoreUp bill ("ลิงก์ชำระเงิน") made from a quotation / invoice for the shop its contact is linked to; `invoice` null = not made yet. */
+export const usePayLink = (id: string | undefined) =>
+  useTenantQuery(
+    [part, 'pay-link', id],
+    async () =>
+      (await unwrap(api.GET(`${B}/documents/{id}/pay-link`, { params: { path: { id: id as string } } })))
+        .data,
+    { enabled: id !== undefined },
+  );
+
+/** Issues the bill to the shop WITHOUT any email or notification; needs the team PIN (called from the PIN dialog). */
+export const useCreatePayLink = () =>
+  useMut(
+    async (v: { id: string; pin: string }) =>
+      (
+        await unwrap(
+          api.POST(`${B}/documents/{id}/pay-link`, {
+            params: { path: { id: v.id } },
+            body: { confirm: true, pin: v.pin },
+          }),
+        )
+      ).data,
+  );
+
 export const useConvertDocument = () =>
   useMut(
     async (v: { id: string; to: 'invoice' | 'credit_note'; issue?: boolean }) =>

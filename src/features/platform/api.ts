@@ -500,15 +500,76 @@ export const usePatchInvoice = () =>
     unwrap(api.PATCH('/v1/platform/invoices/{id}', { params: { path: { id: v.id } }, body: v.body })),
   );
 
-/** The only way a draft reaches the shop: issues it and queues the bill email. Called only from the PIN dialogs (`pin` = the team's issue PIN). */
+/**
+ * The only way a draft reaches the shop: gives it its INV number and pay link. `email` true mails the bill (+ a bell in the
+ * shop's app) to `recipients` (else the shop's owners); false issues only: nobody is mailed or told. Called only from the PIN
+ * dialogs (`pin` = the team's issue PIN).
+ */
 export const useSendInvoice = () =>
-  useMut((v: { id: string; pin: string }) =>
+  useMut((v: { id: string; pin: string; email?: boolean; recipients?: string[] }) =>
     unwrap(
       api.POST('/v1/platform/invoices/{id}/send', {
         params: { path: { id: v.id } },
-        body: { confirm: true, pin: v.pin },
+        body: { confirm: true, pin: v.pin, email: v.email ?? true, recipients: v.recipients },
       }),
     ),
+  );
+
+/** "ส่งอีเมลใบนี้": mails an issued invoice that was issued without email, once (PIN needed). */
+export const useEmailInvoice = () =>
+  useMut((v: { id: string; pin: string; recipients?: string[] }) =>
+    unwrap(
+      api.POST('/v1/platform/invoices/{id}/email', {
+        params: { path: { id: v.id } },
+        body: { confirm: true, pin: v.pin, recipients: v.recipients },
+      }),
+    ),
+  );
+
+const SLIP_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const;
+export const isSlipMime = (m: string): m is (typeof SLIP_MIMES)[number] =>
+  (SLIP_MIMES as readonly string[]).includes(m);
+export const SLIP_MAX_BYTES = 10 * 1024 * 1024;
+
+/** "บันทึกรับเงิน": uploads the optional slip straight to storage, then records the payment (the shop is mailed only with `sendReceipt`). */
+export const useRecordPayment = () =>
+  useMut(
+    async (v: {
+      id: string;
+      paidOn: string;
+      method: 'transfer' | 'cash';
+      sendReceipt: boolean;
+      recipients?: string[];
+      slip?: File;
+    }) => {
+      let slipFileId: string | undefined;
+      if (v.slip && isSlipMime(v.slip.type)) {
+        const signed = (
+          await unwrap(
+            api.POST('/v1/platform/invoices/{id}/slip/upload-url', {
+              params: { path: { id: v.id } },
+              body: { mime: v.slip.type, size: v.slip.size },
+            }),
+          )
+        ).data;
+        const put = await fetch(signed.uploadUrl, { method: 'PUT', headers: signed.headers, body: v.slip });
+        if (!put.ok) throw new Error(`UPLOAD_FAILED_${put.status}`);
+        slipFileId = signed.fileId;
+      }
+      return unwrap(
+        api.POST('/v1/platform/invoices/{id}/record-payment', {
+          params: { path: { id: v.id } },
+          body: {
+            confirm: true,
+            paidOn: v.paidOn,
+            method: v.method,
+            sendReceipt: v.sendReceipt,
+            recipients: v.sendReceipt ? v.recipients : undefined,
+            slipFileId,
+          },
+        }),
+      );
+    },
   );
 
 export const useDeleteInvoice = () =>

@@ -1,3 +1,4 @@
+import { addDays, format, parseISO } from 'date-fns';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -32,6 +33,7 @@ import {
 import { dmyBE, prorateDifference, renewalLineMessage } from '../billing-docs';
 import { formatMoney, parseBahtToMinor, todayBangkok, useIntlLocale, usePlanLabel } from '../format';
 import { orderPlans } from '../plan-families';
+import { type ExtraRow, ExtrasEditor, extrasPayload, extrasProblem } from './plan-extras-editor';
 
 type Kind = 'renewal' | 'upgrade';
 
@@ -82,11 +84,13 @@ export function IssueInvoiceDialog({
   const [planCode, setPlanCode] = useState('');
   const [kind, setKind] = useState<Kind>('renewal');
   const [amount, setAmount] = useState('');
+  const [extras, setExtras] = useState<ExtraRow[]>([]);
+  const [note, setNote] = useState('');
 
   const shop: ShopChoice | undefined = tenant ?? (shops.data ?? []).find((s) => s.id === pickedShop);
   const all = plans.data ?? [];
   const { sold, rest } = orderPlans(all.filter((p) => p.active && p.priceMinor > 0));
-  const plan = all.find((p) => p.code === planCode);
+  const plan = all.find((p) => p.code === (planCode || shop?.planCode));
   const current = all.find((p) => p.code === shop?.planCode);
 
   const running =
@@ -109,6 +113,8 @@ export function IssueInvoiceDialog({
       setPlanCode('');
       setKind('renewal');
       setAmount('');
+      setExtras([]);
+      setNote('');
       setPickedShop('');
     }
   };
@@ -116,13 +122,18 @@ export function IssueInvoiceDialog({
   const issue = () => {
     if (!shop || !plan) return;
     const upgrade = kind === 'upgrade' && running;
+    const lines = extrasPayload(extras);
     create.mutate(
       {
         tenantId: shop.id,
         source: 'subscription',
         sourceId: plan.id,
         amountMinor: upgrade ? (upgradeMinor ?? 0) : plan.priceMinor,
+        // the shop has 7 days to pay
+        dueOn: format(addDays(parseISO(todayBangkok()), 7), 'yyyy-MM-dd'),
         ...(upgrade ? { periodStart: todayBangkok(), periodEnd: running.end } : {}),
+        ...(lines.length > 0 ? { extras: lines } : {}),
+        ...(note.trim() ? { note: note.trim() } : {}),
       },
       {
         onSuccess: (res) => {
@@ -171,7 +182,7 @@ export function IssueInvoiceDialog({
           ) : null}
           <div>
             <Label>{t('issueInvoice.package')}</Label>
-            <Select value={planCode} onValueChange={setPlanCode}>
+            <Select value={planCode || shop?.planCode || ''} onValueChange={setPlanCode}>
               <SelectTrigger aria-label={t('issueInvoice.package')}>
                 <SelectValue placeholder={t('issueInvoice.pickPlan')} />
               </SelectTrigger>
@@ -231,6 +242,7 @@ export function IssueInvoiceDialog({
               {t('issueInvoice.amountIs', { amount: formatMoney(plan.priceMinor, locale) })}
             </p>
           ) : null}
+          <ExtrasEditor rows={extras} onRows={setExtras} note={note} onNote={setNote} />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => close(false)}>
@@ -244,7 +256,8 @@ export function IssueInvoiceDialog({
               (!plan && t('issueInvoice.pickPlan')) ||
               (kind === 'upgrade' &&
                 (upgradeMinor === null || upgradeMinor <= 0) &&
-                t('invoices.amountNeeded'))
+                t('invoices.amountNeeded')) ||
+              (extrasProblem(extras) && t('invoiceTool.extras.invalid'))
             }
             onClick={issue}
           >

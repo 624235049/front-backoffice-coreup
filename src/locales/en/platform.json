@@ -1356,6 +1356,91 @@
     "copied": "Message copied — paste it into the customer's LINE chat",
     "copyFailed": "Could not copy, please try again"
   },
+  "invoiceTool": {
+    "extras": {
+      "title": "Extra lines on the invoice (optional)",
+      "hint": "Set-up fee, data migration or lines given free. Total = package price + these lines. Paying still sets the package and period as before.",
+      "add": "Add line",
+      "remove": "Remove line",
+      "description": "Line name",
+      "descriptionPlaceholder": "e.g. System installation",
+      "price": "Price (THB, before VAT)",
+      "free": "Free (the invoice shows the normal price, then an equal discount)",
+      "discountHint": "Type a discount as a negative number, e.g. -500. A price of 0 is allowed.",
+      "invalid": "Check the line names and prices. A free line needs a normal price above 0.",
+      "negativeTotal": "The total cannot be negative. Check the discounts.",
+      "noteLabel": "Note on the invoice (optional)",
+      "notePlaceholder": "e.g. New-shop promotion, installation free",
+      "noteHint": "Shown on the invoice, the receipt, the pay page and the email to the shop.",
+      "total": "Total before VAT {{amount}}"
+    },
+    "issue": {
+      "choose": "After issuing",
+      "withEmail": "Issue and email the shop",
+      "withEmailHint": "The shop gets the email with the pay link now, and a notification in its app.",
+      "only": "Issue only (no email / notification)",
+      "onlyHint": "You get the INV number and the pay link to review first. The shop is not emailed or notified. Email it later with \"Email this invoice\".",
+      "pick": "Choose first whether the shop is emailed",
+      "confirmEmail": "Issue and email",
+      "confirmOnly": "Issue only",
+      "warningOnly": "The invoice gets its real number and a shop that opens its package page will see it, but no email and no notification go out. Items can no longer be edited.",
+      "doneTitle": "Invoice {{number}} issued; nothing was sent to the shop",
+      "doneHint": "Copy the link to check the pay page, or send it to the shop on LINE yourself. You can email it later from the invoice detail.",
+      "close": "Close"
+    },
+    "recipients": {
+      "label": "Email to",
+      "hint": "Up to 3 addresses, comma separated. Starts as the shop owner's email; change it to another address (the shop's login email is not changed).",
+      "empty": "Enter at least 1 email",
+      "invalid": "Invalid email: {{list}}",
+      "tooMany": "At most 3 emails",
+      "changed": "This invoice will use the edited addresses instead of the shop owner's"
+    },
+    "link": {
+      "label": "Pay link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Could not copy, please try again",
+      "open": "Open pay page"
+    },
+    "mail": {
+      "notSent": "Nothing has been sent to the customer yet",
+      "sent": "Emailed to {{to}} at {{at}}",
+      "send": "Email this invoice",
+      "title": "Email this invoice to the shop?",
+      "hint": "It can be sent once. Check the recipients before you send.",
+      "confirm": "Send email",
+      "warning": "The email goes out immediately and cannot be recalled. The shop also gets a notification in its app.",
+      "toast": "Invoice {{number}} emailed"
+    },
+    "record": {
+      "button": "Record payment",
+      "title": "Record payment {{number}}",
+      "hint": "Use this when the shop paid outside the pay page, e.g. a transfer in LINE or cash. The invoice is closed, the receipt is issued, and the package is set for a package invoice.",
+      "date": "Date received",
+      "method": "How it was paid",
+      "transfer": "Transfer",
+      "cash": "Cash",
+      "slip": "Attach slip (optional)",
+      "slipBad": "The file must be a JPG, PNG, WebP image or a PDF, up to 10 MB",
+      "sendReceipt": "Email the receipt",
+      "sendReceiptOff": "If unticked, no email and no notification go to the shop. The shop can see the receipt on its package page.",
+      "confirm": "Record payment",
+      "toast": "Payment of {{number}} recorded, receipt {{receipt}}",
+      "futureDate": "The payment date cannot be in the future",
+      "beforeIssued": "The payment date cannot be before the issue date. If the shop paid before you issued it, use the issue date"
+    },
+    "paidMethod": {
+      "transfer": "Transfer (recorded by the team)",
+      "cash": "Cash (recorded by the team)"
+    },
+    "detail": {
+      "lines": "Lines on the invoice",
+      "note": "Note",
+      "method": "Paid by",
+      "sendState": "Email to the shop"
+    }
+  },
   "aiChat": {
     "title": "AI chat on LINE OA",
     "hint": "Add-on at {{monthly}} a month with {{included}} messages; top-up {{topupMessages}} messages for {{topup}}. Any plan; the shop must have LINE OA connected. Charges appear on the next invoice automatically.",

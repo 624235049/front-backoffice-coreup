@@ -35,7 +35,9 @@ export function useReasonMessage() {
   return (e: unknown): string => {
     if (!isApiError(e)) return generic(e);
     const reasonKey = reasonKeyOf(e.details);
-    if (reasonKey && i18n.exists(reasonKey, { ns: 'errors' })) return t(reasonKey);
+    if (reasonKey && i18n.exists(reasonKey, { ns: 'errors' }))
+      // the API's own details (e.g. the invoice `number`) fill the {{…}} of the sentence
+      return t(reasonKey, typeof e.details === 'object' && !Array.isArray(e.details) ? { ...e.details } : {});
     const field = failingFields(e.details).find((f) => i18n.exists(`field.${f}`, { ns: 'errors' }));
     if (field) return t(`field.${field}`);
     return generic(e);
