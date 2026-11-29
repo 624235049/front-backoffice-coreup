@@ -579,6 +579,23 @@
       "missing": "missing"
     }
   },
+  "accessLog": {
+    "when": "When",
+    "who": "Who",
+    "action": "Action",
+    "reason": "Reason",
+    "impersonating": "Viewing as the shop",
+    "actions": {
+      "platform.impersonate_started": "Started viewing as the shop",
+      "platform.impersonate_ended": "Stopped viewing as the shop",
+      "platform.report_viewed": "Opened a shop report",
+      "platform.tenant_updated": "Edited shop details",
+      "platform.modules_changed": "Changed the shop's modules",
+      "platform.limit_changed": "Changed a shop limit",
+      "platform.extras_changed": "Changed shop extras",
+      "platform.rental_reset": "Reset rental data"
+    }
+  },
   "access": {
     "ok": "Active",
     "grace": "Grace period",
@@ -587,7 +604,7 @@
   "impersonate": {
     "button": "View as shop",
     "title": "View {{name}} as CoreUp",
-    "description": "You will see the shop's data for 60 minutes. Your reason is recorded and the shop's owner can see this access.",
+    "description": "You will see the shop's data for 60 minutes. Your reason is recorded for the team to review. The shop does not see what the team does.",
     "reason": "Why do you need access?",
     "reasonPlaceholder": "e.g. helping the owner set up shift checklists",
     "reasonHint": "At least {{min}} characters",
@@ -599,7 +616,7 @@
     "allBranches": "All branches (whole shop)",
     "startedBranch": "Opened the shop at {{branch}} in a new tab. Expires {{until}}",
     "popupBlocked": "The browser blocked the new tab. Press “Open again” to view the shop.",
-    "reasonNeeded": "Type a reason of at least {{min}} characters first (the shop owner sees it)"
+    "reasonNeeded": "Type a reason of at least {{min}} characters first (recorded for the team only; the shop does not see it)"
   },
   "leads": {
     "title": "Leads (sales CRM)",

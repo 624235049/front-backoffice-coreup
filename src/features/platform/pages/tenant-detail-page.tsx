@@ -472,10 +472,10 @@ function AccessTab({ id }: { id: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t('access.when')}</TableHead>
-                <TableHead>{t('access.who')}</TableHead>
-                <TableHead>{t('access.action')}</TableHead>
-                <TableHead>{t('access.reason')}</TableHead>
+                <TableHead>{t('accessLog.when')}</TableHead>
+                <TableHead>{t('accessLog.who')}</TableHead>
+                <TableHead>{t('accessLog.action')}</TableHead>
+                <TableHead>{t('accessLog.reason')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -484,8 +484,8 @@ function AccessTab({ id }: { id: string }) {
                   <TableCell>{formatDateTime(r.createdAt, locale)}</TableCell>
                   <TableCell>{r.actorName ?? '–'}</TableCell>
                   <TableCell>
-                    {t(`access.actions.${r.action}`, { defaultValue: r.action })}{' '}
-                    {r.impersonating ? <Badge variant="warning">{t('access.impersonating')}</Badge> : null}
+                    {t(`accessLog.actions.${r.action}`, { defaultValue: r.action })}{' '}
+                    {r.impersonating ? <Badge variant="warning">{t('accessLog.impersonating')}</Badge> : null}
                   </TableCell>
                   <TableCell>{r.reason ?? '–'}</TableCell>
                 </TableRow>
