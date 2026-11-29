@@ -118,6 +118,7 @@ Layout: `/_auth/*` (ไม่ต้องล็อกอิน), `/_app/*` (ต�
 | `/settings/*` | ร้าน สาขา ห้อง ตำแหน่ง role terminology custom fields LINE OA แพ็กเกจ | tenant:write | คอม |
 | `/platform` | ภาพรวมธุรกิจ CoreUp | platform:shops (ทีมขายไม่เห็น: เมนูซ่อม + เปิด URL ตรงได้หน้า "ไม่มีสิทธิ์ดูหน้านี้" + ลิงก์กลับหน้าหลักของตัวเอง; ทีมขายลงหน้า `/platform/leads`) | คอม |
 | `/platform/tenants` · `/:id` · `/platform/usage` | ร้านลูกค้า, โมดูล, impersonate, รายงานการใช้งาน | platform:shops | |
+| `/platform/assistant` | ผู้ช่วย AI: แชทถามข้อมูลจริงของ CoreUp (อ่านอย่างเดียว) ตอบพร้อมหลักฐาน "ข้อมูลที่ใช้", ป้ายว่าใครต้องทำ (ร้าน/ทีม/แก้ข้อมูล/แก้โค้ด), ร่างข้อความถึงร้านและข้อความส่งต่อผู้พัฒนา (คัดลอกเอง ระบบไม่ส่งให้) · การ์ด "การใช้งานวันนี้" (`GET /platform/assistant/usage`) | platform:read + `platform_owner` เท่านั้น (เมนูซ่อม + เปิด URL ตรงได้หน้า "ไม่มีสิทธิ์") | คอม |
 | `/platform/leads` | CRM การขาย (kanban 6 stage) | platform_sales | |
 | `/platform/audits` · `/:id` | ออดิท: rubric, findings, แผน 90 วัน, สร้างรายงาน | platform_consultant | |
 | `/platform/templates` · `/question-bank` · `/plans` | ตั้งค่ากลาง | platform_admin | |

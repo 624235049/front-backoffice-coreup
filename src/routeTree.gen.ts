@@ -28,6 +28,7 @@ import { Route as AppMailSettingsRouteImport } from './routes/_app/mail.settings
 import { Route as AppPlatformIndexRouteImport } from './routes/_app/platform.index'
 import { Route as AppPlatformAdsRouteImport } from './routes/_app/platform.ads'
 import { Route as AppPlatformAiDemoRouteImport } from './routes/_app/platform.ai-demo'
+import { Route as AppPlatformAssistantRouteImport } from './routes/_app/platform.assistant'
 import { Route as AppPlatformChatCasesRouteImport } from './routes/_app/platform.chat-cases'
 import { Route as AppPlatformInvoicesRouteImport } from './routes/_app/platform.invoices'
 import { Route as AppPlatformLeadsRouteImport } from './routes/_app/platform.leads'
@@ -156,6 +157,11 @@ const AppPlatformAdsRoute = AppPlatformAdsRouteImport.update({
 const AppPlatformAiDemoRoute = AppPlatformAiDemoRouteImport.update({
   id: '/platform/ai-demo',
   path: '/platform/ai-demo',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlatformAssistantRoute = AppPlatformAssistantRouteImport.update({
+  id: '/platform/assistant',
+  path: '/platform/assistant',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPlatformChatCasesRoute = AppPlatformChatCasesRouteImport.update({
@@ -368,6 +374,7 @@ export interface FileRoutesByFullPath {
   '/mail/settings': typeof AppMailSettingsRoute
   '/platform/ads': typeof AppPlatformAdsRoute
   '/platform/ai-demo': typeof AppPlatformAiDemoRoute
+  '/platform/assistant': typeof AppPlatformAssistantRoute
   '/platform/chat-cases': typeof AppPlatformChatCasesRoute
   '/platform/invoices': typeof AppPlatformInvoicesRoute
   '/platform/leads': typeof AppPlatformLeadsRoute
@@ -423,6 +430,7 @@ export interface FileRoutesByTo {
   '/mail/settings': typeof AppMailSettingsRoute
   '/platform/ads': typeof AppPlatformAdsRoute
   '/platform/ai-demo': typeof AppPlatformAiDemoRoute
+  '/platform/assistant': typeof AppPlatformAssistantRoute
   '/platform/chat-cases': typeof AppPlatformChatCasesRoute
   '/platform/invoices': typeof AppPlatformInvoicesRoute
   '/platform/leads': typeof AppPlatformLeadsRoute
@@ -481,6 +489,7 @@ export interface FileRoutesById {
   '/_app/mail/settings': typeof AppMailSettingsRoute
   '/_app/platform/ads': typeof AppPlatformAdsRoute
   '/_app/platform/ai-demo': typeof AppPlatformAiDemoRoute
+  '/_app/platform/assistant': typeof AppPlatformAssistantRoute
   '/_app/platform/chat-cases': typeof AppPlatformChatCasesRoute
   '/_app/platform/invoices': typeof AppPlatformInvoicesRoute
   '/_app/platform/leads': typeof AppPlatformLeadsRoute
@@ -538,6 +547,7 @@ export interface FileRouteTypes {
     | '/mail/settings'
     | '/platform/ads'
     | '/platform/ai-demo'
+    | '/platform/assistant'
     | '/platform/chat-cases'
     | '/platform/invoices'
     | '/platform/leads'
@@ -593,6 +603,7 @@ export interface FileRouteTypes {
     | '/mail/settings'
     | '/platform/ads'
     | '/platform/ai-demo'
+    | '/platform/assistant'
     | '/platform/chat-cases'
     | '/platform/invoices'
     | '/platform/leads'
@@ -650,6 +661,7 @@ export interface FileRouteTypes {
     | '/_app/mail/settings'
     | '/_app/platform/ads'
     | '/_app/platform/ai-demo'
+    | '/_app/platform/assistant'
     | '/_app/platform/chat-cases'
     | '/_app/platform/invoices'
     | '/_app/platform/leads'
@@ -830,6 +842,13 @@ declare module '@tanstack/react-router' {
       path: '/platform/ai-demo'
       fullPath: '/platform/ai-demo'
       preLoaderRoute: typeof AppPlatformAiDemoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/platform/assistant': {
+      id: '/_app/platform/assistant'
+      path: '/platform/assistant'
+      fullPath: '/platform/assistant'
+      preLoaderRoute: typeof AppPlatformAssistantRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/platform/chat-cases': {
@@ -1098,6 +1117,7 @@ interface AppRouteChildren {
   AppMailSettingsRoute: typeof AppMailSettingsRoute
   AppPlatformAdsRoute: typeof AppPlatformAdsRoute
   AppPlatformAiDemoRoute: typeof AppPlatformAiDemoRoute
+  AppPlatformAssistantRoute: typeof AppPlatformAssistantRoute
   AppPlatformChatCasesRoute: typeof AppPlatformChatCasesRoute
   AppPlatformInvoicesRoute: typeof AppPlatformInvoicesRoute
   AppPlatformLeadsRoute: typeof AppPlatformLeadsRoute
@@ -1150,6 +1170,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMailSettingsRoute: AppMailSettingsRoute,
   AppPlatformAdsRoute: AppPlatformAdsRoute,
   AppPlatformAiDemoRoute: AppPlatformAiDemoRoute,
+  AppPlatformAssistantRoute: AppPlatformAssistantRoute,
   AppPlatformChatCasesRoute: AppPlatformChatCasesRoute,
   AppPlatformInvoicesRoute: AppPlatformInvoicesRoute,
   AppPlatformLeadsRoute: AppPlatformLeadsRoute,

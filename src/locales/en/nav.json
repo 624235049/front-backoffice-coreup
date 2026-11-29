@@ -60,5 +60,6 @@
   "chatCaseCount": "{{count}} chat cases waiting",
   "pageInbox": "Page chats",
   "pageInboxCount": "{{count}} unread page chats",
-  "mail": "Sent emails"
+  "mail": "Sent emails",
+  "assistant": "AI assistant"
 }

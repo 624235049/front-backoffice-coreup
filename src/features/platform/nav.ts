@@ -11,6 +11,7 @@ import {
   Package,
   Receipt,
   Rocket,
+  Sparkles,
   Store,
   TrendingUp,
   UserRoundSearch,
@@ -30,6 +31,15 @@ function useDueOnboardingCount(): number {
 }
 
 export const navItems: NavItem[] = [
+  {
+    to: '/platform/assistant',
+    labelKey: 'nav:assistant',
+    icon: Sparkles,
+    permission: 'platform:read',
+    role: 'platform_owner',
+    module: 'platform',
+    order: 23,
+  },
   {
     to: '/platform',
     labelKey: 'nav:dashboard',

@@ -60,5 +60,6 @@
   "chatCaseCount": "เคสรอตอบจากแชท {{count}}",
   "pageInbox": "แชทลูกค้าจากเพจ",
   "pageInboxCount": "แชทลูกค้าจากเพจยังไม่อ่าน {{count}}",
-  "mail": "Email ที่ส่ง"
+  "mail": "Email ที่ส่ง",
+  "assistant": "ผู้ช่วย AI"
 }

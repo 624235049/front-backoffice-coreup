@@ -1,0 +1,72 @@
+{
+  "title": "AI assistant",
+  "hint": "Ask about shops and CoreUp data. The assistant looks up live data and answers with its evidence.",
+  "empty": "Ask anything, or tap a quick question below.",
+  "thinking": "Looking up data…",
+  "inputLabel": "Type your question for the AI assistant",
+  "placeholder": "Type a question or paste a shop's message (Enter to send · Shift+Enter for a new line)",
+  "send": "Send question",
+  "reset": "Start over",
+  "notice": "The assistant only reads data; it never edits anything or sends messages for you · every question is logged",
+  "tooLong": "Message too long ({{count}}/{{max}} characters). Please shorten it.",
+  "quick": {
+    "shopToday": "What did this shop report today?",
+    "unanswered": "Which chats are still unanswered?",
+    "unpaidBills": "Which bills are unpaid?",
+    "billCheck": "Check this shop's bill totals",
+    "cantSave": "Why can't they save?"
+  },
+  "triage": {
+    "shop": "Shop can do it themselves",
+    "team": "CoreUp team fixes it in the back office",
+    "data_fix": "Data fix needed (send to developer)",
+    "code_fix": "Code fix needed (send to developer)"
+  },
+  "draft": {
+    "title": "Draft message to the shop (not sent)"
+  },
+  "handoff": {
+    "title": "Hand-off to developer"
+  },
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyFailed": "Could not copy; select the text and copy it manually",
+  "evidence": "Data used ({{count}})",
+  "noLookup": "Answered without looking up more data",
+  "tokens": "Tokens in {{input}} · cache {{cacheRead}} · out {{output}} · approx. {{cost}}",
+  "usage": {
+    "title": "Usage today",
+    "empty": "Nobody has asked the assistant today.",
+    "totals": "{{questions}} questions · tokens in {{input}} · out {{output}} · approx. {{cost}}",
+    "user": "User",
+    "questions": "Questions",
+    "tokensIn": "Tokens in",
+    "tokensOut": "Tokens out",
+    "cost": "Cost"
+  },
+  "ip": {
+    "title": "Allowed IPs",
+    "hint": "Empty = no IP limit · one IP (e.g. 203.0.113.7) or a range (e.g. 203.0.113.0/24) · IPv6 works too",
+    "yours": "Your IP right now: {{ip}}",
+    "addYours": "Add this IP",
+    "empty": "Nothing listed: every IP may use the assistant.",
+    "cidr": "IP or IP range",
+    "label": "Name (e.g. Office, my phone)",
+    "add": "Add",
+    "remove": "Remove {{cidr}}",
+    "addedBy": "Added by {{name}}",
+    "save": "Save list",
+    "saved": "IP list saved",
+    "unsaved": "Unsaved changes",
+    "reset": "Discard changes",
+    "dup": "This IP is already listed",
+    "invalid": "Not a valid IP or IP range",
+    "full": "At most {{max}} entries",
+    "warnTitle": "Your IP is not on the list",
+    "warnBody": "If you save this, you ({{ip}}) cannot use the assistant right away (you can still open this page to fix the list). Save anyway?",
+    "warnConfirm": "Save anyway",
+    "myLabel": "My IP",
+    "unchanged": "Nothing changed yet",
+    "weak": "ORIGIN_SECRET is not set on the API: a direct call can forge its IP, so this list is weak (an owner login is still required)"
+  }
+}
