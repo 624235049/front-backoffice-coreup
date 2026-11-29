@@ -164227,8 +164227,8 @@ export interface paths {
                         "application/json": {
                             data: {
                                 answer: string;
-                                /** @enum {string|null} */
-                                triage: "shop" | "team" | "data_fix" | "code_fix" | null;
+                                /** @enum {string} */
+                                triage: "shop" | "team" | "data_fix" | "code_fix" | "none" | "unknown";
                                 draft: string | null;
                                 handoff: string | null;
                                 toolCalls: {

@@ -20,7 +20,9 @@
     "shop": "Shop can do it themselves",
     "team": "CoreUp team fixes it in the back office",
     "data_fix": "Data fix needed (send to developer)",
-    "code_fix": "Code fix needed (send to developer)"
+    "code_fix": "Code fix needed (send to developer)",
+    "none": "Nobody needs to act",
+    "unknown": "Could not tell who acts"
   },
   "draft": {
     "title": "Draft message to the shop (not sent)"

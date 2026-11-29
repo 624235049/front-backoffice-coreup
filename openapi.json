@@ -356050,16 +356050,14 @@
                           "type": "string"
                         },
                         "triage": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": "string",
                           "enum": [
                             "shop",
                             "team",
                             "data_fix",
                             "code_fix",
-                            null
+                            "none",
+                            "unknown"
                           ]
                         },
                         "draft": {

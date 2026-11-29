@@ -16,6 +16,8 @@ const TRIAGE_STYLE: Record<
   team: { variant: 'outline', cls: 'border-transparent bg-blue-100 text-blue-700' },
   data_fix: { variant: 'warning' },
   code_fix: { variant: 'destructive' },
+  none: { variant: 'outline' },
+  unknown: { variant: 'outline', cls: 'text-muted-foreground' },
 };
 
 /** Satang → "฿1.23" (always 2 decimals, an estimate); "—" while the model's price is unknown. */
