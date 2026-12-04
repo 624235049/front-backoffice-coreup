@@ -21,6 +21,7 @@ import { Route as AppAccountSecurityRouteImport } from './routes/_app/account.se
 import { Route as AppAccountingIndexRouteImport } from './routes/_app/accounting.index'
 import { Route as AppAccountingContactsRouteImport } from './routes/_app/accounting.contacts'
 import { Route as AppAccountingProductsRouteImport } from './routes/_app/accounting.products'
+import { Route as AppAccountingProfitShareRouteImport } from './routes/_app/accounting.profit-share'
 import { Route as AppAccountingReportsRouteImport } from './routes/_app/accounting.reports'
 import { Route as AppAccountingSettingsRouteImport } from './routes/_app/accounting.settings'
 import { Route as AppMailIndexRouteImport } from './routes/_app/mail.index'
@@ -124,6 +125,12 @@ const AppAccountingProductsRoute = AppAccountingProductsRouteImport.update({
   path: '/accounting/products',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAccountingProfitShareRoute =
+  AppAccountingProfitShareRouteImport.update({
+    id: '/accounting/profit-share',
+    path: '/accounting/profit-share',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppAccountingReportsRoute = AppAccountingReportsRouteImport.update({
   id: '/accounting/reports',
   path: '/accounting/reports',
@@ -369,6 +376,7 @@ export interface FileRoutesByFullPath {
   '/account/security': typeof AppAccountSecurityRoute
   '/accounting/contacts': typeof AppAccountingContactsRoute
   '/accounting/products': typeof AppAccountingProductsRoute
+  '/accounting/profit-share': typeof AppAccountingProfitShareRoute
   '/accounting/reports': typeof AppAccountingReportsRoute
   '/accounting/settings': typeof AppAccountingSettingsRoute
   '/mail/settings': typeof AppMailSettingsRoute
@@ -425,6 +433,7 @@ export interface FileRoutesByTo {
   '/account/security': typeof AppAccountSecurityRoute
   '/accounting/contacts': typeof AppAccountingContactsRoute
   '/accounting/products': typeof AppAccountingProductsRoute
+  '/accounting/profit-share': typeof AppAccountingProfitShareRoute
   '/accounting/reports': typeof AppAccountingReportsRoute
   '/accounting/settings': typeof AppAccountingSettingsRoute
   '/mail/settings': typeof AppMailSettingsRoute
@@ -484,6 +493,7 @@ export interface FileRoutesById {
   '/_app/account/security': typeof AppAccountSecurityRoute
   '/_app/accounting/contacts': typeof AppAccountingContactsRoute
   '/_app/accounting/products': typeof AppAccountingProductsRoute
+  '/_app/accounting/profit-share': typeof AppAccountingProfitShareRoute
   '/_app/accounting/reports': typeof AppAccountingReportsRoute
   '/_app/accounting/settings': typeof AppAccountingSettingsRoute
   '/_app/mail/settings': typeof AppMailSettingsRoute
@@ -542,6 +552,7 @@ export interface FileRouteTypes {
     | '/account/security'
     | '/accounting/contacts'
     | '/accounting/products'
+    | '/accounting/profit-share'
     | '/accounting/reports'
     | '/accounting/settings'
     | '/mail/settings'
@@ -598,6 +609,7 @@ export interface FileRouteTypes {
     | '/account/security'
     | '/accounting/contacts'
     | '/accounting/products'
+    | '/accounting/profit-share'
     | '/accounting/reports'
     | '/accounting/settings'
     | '/mail/settings'
@@ -656,6 +668,7 @@ export interface FileRouteTypes {
     | '/_app/account/security'
     | '/_app/accounting/contacts'
     | '/_app/accounting/products'
+    | '/_app/accounting/profit-share'
     | '/_app/accounting/reports'
     | '/_app/accounting/settings'
     | '/_app/mail/settings'
@@ -793,6 +806,13 @@ declare module '@tanstack/react-router' {
       path: '/accounting/products'
       fullPath: '/accounting/products'
       preLoaderRoute: typeof AppAccountingProductsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/accounting/profit-share': {
+      id: '/_app/accounting/profit-share'
+      path: '/accounting/profit-share'
+      fullPath: '/accounting/profit-share'
+      preLoaderRoute: typeof AppAccountingProfitShareRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/accounting/reports': {
@@ -1112,6 +1132,7 @@ interface AppRouteChildren {
   AppAccountSecurityRoute: typeof AppAccountSecurityRoute
   AppAccountingContactsRoute: typeof AppAccountingContactsRoute
   AppAccountingProductsRoute: typeof AppAccountingProductsRoute
+  AppAccountingProfitShareRoute: typeof AppAccountingProfitShareRoute
   AppAccountingReportsRoute: typeof AppAccountingReportsRoute
   AppAccountingSettingsRoute: typeof AppAccountingSettingsRoute
   AppMailSettingsRoute: typeof AppMailSettingsRoute
@@ -1165,6 +1186,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAccountSecurityRoute: AppAccountSecurityRoute,
   AppAccountingContactsRoute: AppAccountingContactsRoute,
   AppAccountingProductsRoute: AppAccountingProductsRoute,
+  AppAccountingProfitShareRoute: AppAccountingProfitShareRoute,
   AppAccountingReportsRoute: AppAccountingReportsRoute,
   AppAccountingSettingsRoute: AppAccountingSettingsRoute,
   AppMailSettingsRoute: AppMailSettingsRoute,

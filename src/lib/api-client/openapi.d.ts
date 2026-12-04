@@ -164704,6 +164704,234 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/platform/accounting/profit-share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Monthly profit share (CoreUp / ลดา / คุณโบ๊ท): income by paid date, costs, owner draws, prepaid yearly plans, left-out demo shops, open receivables
+         * @description Requires header `X-Tenant-Id`. Permission: `platform:accounting`. Module: `platform`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Profit share */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                from: string;
+                                to: string;
+                                rates: {
+                                    coreupBp: number;
+                                    ladaBp: number;
+                                    boatBp: number;
+                                };
+                                months: {
+                                    month: string;
+                                    incomeMinor: number;
+                                    incomeLines: {
+                                        date: string;
+                                        number: string | null;
+                                        name: string;
+                                        /** @enum {string} */
+                                        source: "shop_package" | "shop_engagement" | "accounting";
+                                        amountMinor: number;
+                                    }[];
+                                    expenseMinor: number;
+                                    expenseLines: {
+                                        date: string;
+                                        name: string;
+                                        note: string | null;
+                                        category: string;
+                                        /** @enum {string|null} */
+                                        partner: "lada" | "boat" | null;
+                                        amountMinor: number;
+                                    }[];
+                                    profitMinor: number;
+                                    coreupMinor: number;
+                                    ladaMinor: number;
+                                    boatMinor: number;
+                                    drawLines: {
+                                        date: string;
+                                        name: string;
+                                        note: string | null;
+                                        category: string;
+                                        /** @enum {string|null} */
+                                        partner: "lada" | "boat" | null;
+                                        amountMinor: number;
+                                    }[];
+                                    ladaDrawMinor: number;
+                                    boatDrawMinor: number;
+                                    unassignedDrawMinor: number;
+                                    ladaOwedMinor: number;
+                                    boatOwedMinor: number;
+                                    prepaidMinor: number;
+                                    prepaidLines: {
+                                        date: string;
+                                        number: string | null;
+                                        name: string;
+                                        /** @enum {string} */
+                                        source: "shop_package" | "shop_engagement" | "accounting";
+                                        amountMinor: number;
+                                    }[];
+                                    excludedLines: {
+                                        date: string;
+                                        number: string | null;
+                                        name: string;
+                                        /** @enum {string} */
+                                        source: "shop_package" | "shop_engagement" | "accounting";
+                                        amountMinor: number;
+                                    }[];
+                                }[];
+                                totals: {
+                                    incomeMinor: number;
+                                    expenseMinor: number;
+                                    profitMinor: number;
+                                    coreupMinor: number;
+                                    ladaMinor: number;
+                                    boatMinor: number;
+                                    ladaDrawMinor: number;
+                                    boatDrawMinor: number;
+                                    ladaOwedMinor: number;
+                                    boatOwedMinor: number;
+                                    unassignedDrawMinor: number;
+                                    prepaidMinor: number;
+                                };
+                                recurring: {
+                                    rows: {
+                                        tenantName: string;
+                                        planName: string;
+                                        /** @enum {string} */
+                                        interval: "month" | "year";
+                                        dayOfMonth: number;
+                                        invoiceNumber: string;
+                                        paidOn: string;
+                                        periodStart: string;
+                                        periodEnd: string;
+                                        packageMinor: number;
+                                        monthlyMinor: number;
+                                    }[];
+                                    totalMinor: number;
+                                    serverCostMinor: number;
+                                    profitMinor: number;
+                                    coreupMinor: number;
+                                    ladaMinor: number;
+                                    boatMinor: number;
+                                };
+                                receivables: {
+                                    totalMinor: number;
+                                    rows: {
+                                        /** @enum {string} */
+                                        source: "accounting" | "shop_package" | "shop_engagement";
+                                        number: string | null;
+                                        contactName: string;
+                                        dueDate: string | null;
+                                        balanceMinor: number;
+                                        daysPastDue: number;
+                                    }[];
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {

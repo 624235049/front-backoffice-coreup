@@ -35,6 +35,7 @@ export type Dashboard = ApiItem<'/v1/platform/accounting/reports/dashboard'>;
 export type ProfitLoss = ApiItem<'/v1/platform/accounting/reports/profit-loss'>;
 export type ExpensesByCategory = ApiItem<'/v1/platform/accounting/reports/expenses-by-category'>;
 export type Receivables = ApiItem<'/v1/platform/accounting/reports/receivables'>;
+export type ProfitShare = ApiItem<'/v1/platform/accounting/profit-share'>;
 export type SalesTaxReport = ApiItem<'/v1/platform/accounting/reports/sales-tax'>;
 export type PurchaseTaxReport = ApiItem<'/v1/platform/accounting/reports/purchase-tax'>;
 export type WithholdingReport = ApiItem<'/v1/platform/accounting/reports/withholding'>;
@@ -184,6 +185,13 @@ export const useExpensesByCategory = (query: Range) =>
   useTenantQuery(
     [part, 'report', 'expenses-by-category', query],
     async () => (await unwrap(api.GET(`${B}/reports/expenses-by-category`, { params: { query } }))).data,
+  );
+
+/** Whole history (the API starts at the first month with money, so the owners' running balance is complete). */
+export const useProfitShare = () =>
+  useTenantQuery(
+    [part, 'profit-share'],
+    async () => (await unwrap(api.GET(`${B}/profit-share`, { params: { query: {} } }))).data,
   );
 
 export const useReceivables = (asOf?: string) =>

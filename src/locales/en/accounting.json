@@ -688,5 +688,60 @@
     "shareText": "Quotation {{number}} {{project}} total {{total}} THB valid until {{until}} view and accept here:"
   },
   "nothingToExport": "Nothing to export. Try other filters or dates",
-  "fileSaved": "File downloaded"
+  "fileSaved": "File downloaded",
+  "profitShare": {
+    "title": "Monthly owner profit share",
+    "description": "Profit split on money actually received each month: CoreUp 40%, the rest shared equally by Boat and Lada.",
+    "empty": "No income or expenses yet",
+    "emptyHint": "Figures appear here once money comes in or an expense is recorded.",
+    "noLines": "No items",
+    "months": "By month",
+    "monthsHint": "Counted by the date the money was paid. Tap a month to see its items.",
+    "month": "Month",
+    "income": "Income",
+    "expenses": "Expenses",
+    "draws": "Owner draws",
+    "profit": "Profit",
+    "coreup": "CoreUp {{pct}}",
+    "lada": "Lada",
+    "boat": "Boat",
+    "entitled": "Entitled",
+    "drawn": "Drawn",
+    "owed": "Still owed",
+    "unassigned": "{{amount}} THB of owner draws has a payee name that is neither Lada nor Boat, so it is not deducted from anyone. Fix the payee name on the expenses page.",
+    "recurring": {
+      "title": "Recurring income per month (paid shops)",
+      "hint": "Shops that have paid and whose period has not ended. Only the package price counts: set-up fees and one-off lines are left out, and so are demo shops.",
+      "empty": "No shop has paid with a period still running.",
+      "shop": "Shop",
+      "plan": "Package",
+      "day": "Every day",
+      "invoice": "Latest invoice",
+      "cycle": "Cycle",
+      "perMonth": "Per month",
+      "month": "Monthly",
+      "year": "Yearly",
+      "paidOn": "Paid {{date}}",
+      "until": "until {{date}}",
+      "yearDiv": "(yearly ÷12)",
+      "total": "Total per month",
+      "server": "Server cost",
+      "profit": "Profit"
+    },
+    "prepaid": {
+      "title": "Prepaid (reserve)",
+      "hint": "Yearly packages paid in advance. Not income of the month they were paid.",
+      "lines": "Items"
+    },
+    "excluded": {
+      "title": "Left out (demo / test shops)",
+      "hint": "Money from shops flagged as demo. Not counted as income. Check no real shop is in this list.",
+      "lines": "Items left out"
+    },
+    "receivables": {
+      "title": "Receivables",
+      "hint": "Issued but not yet paid. Not income until paid.",
+      "empty": "Nothing outstanding."
+    }
+  }
 }

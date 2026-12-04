@@ -356792,6 +356792,645 @@
           }
         }
       }
+    },
+    "/v1/platform/accounting/profit-share": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "Monthly profit share (CoreUp / ลดา / คุณโบ๊ท): income by paid date, costs, owner draws, prepaid yearly plans, left-out demo shops, open receivables",
+        "description": "Requires header `X-Tenant-Id`. Permission: `platform:accounting`. Module: `platform`.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profit share",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string"
+                        },
+                        "to": {
+                          "type": "string"
+                        },
+                        "rates": {
+                          "type": "object",
+                          "properties": {
+                            "coreupBp": {
+                              "type": "integer"
+                            },
+                            "ladaBp": {
+                              "type": "integer"
+                            },
+                            "boatBp": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "coreupBp",
+                            "ladaBp",
+                            "boatBp"
+                          ]
+                        },
+                        "months": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "month": {
+                                "type": "string"
+                              },
+                              "incomeMinor": {
+                                "type": "integer"
+                              },
+                              "incomeLines": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "date": {
+                                      "type": "string"
+                                    },
+                                    "number": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "source": {
+                                      "type": "string",
+                                      "enum": [
+                                        "shop_package",
+                                        "shop_engagement",
+                                        "accounting"
+                                      ]
+                                    },
+                                    "amountMinor": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "number",
+                                    "name",
+                                    "source",
+                                    "amountMinor"
+                                  ]
+                                }
+                              },
+                              "expenseMinor": {
+                                "type": "integer"
+                              },
+                              "expenseLines": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "date": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "note": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "category": {
+                                      "type": "string"
+                                    },
+                                    "partner": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "lada",
+                                        "boat",
+                                        null
+                                      ]
+                                    },
+                                    "amountMinor": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "name",
+                                    "note",
+                                    "category",
+                                    "partner",
+                                    "amountMinor"
+                                  ]
+                                }
+                              },
+                              "profitMinor": {
+                                "type": "integer"
+                              },
+                              "coreupMinor": {
+                                "type": "integer"
+                              },
+                              "ladaMinor": {
+                                "type": "integer"
+                              },
+                              "boatMinor": {
+                                "type": "integer"
+                              },
+                              "drawLines": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "date": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "note": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "category": {
+                                      "type": "string"
+                                    },
+                                    "partner": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "lada",
+                                        "boat",
+                                        null
+                                      ]
+                                    },
+                                    "amountMinor": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "name",
+                                    "note",
+                                    "category",
+                                    "partner",
+                                    "amountMinor"
+                                  ]
+                                }
+                              },
+                              "ladaDrawMinor": {
+                                "type": "integer"
+                              },
+                              "boatDrawMinor": {
+                                "type": "integer"
+                              },
+                              "unassignedDrawMinor": {
+                                "type": "integer"
+                              },
+                              "ladaOwedMinor": {
+                                "type": "integer"
+                              },
+                              "boatOwedMinor": {
+                                "type": "integer"
+                              },
+                              "prepaidMinor": {
+                                "type": "integer"
+                              },
+                              "prepaidLines": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "date": {
+                                      "type": "string"
+                                    },
+                                    "number": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "source": {
+                                      "type": "string",
+                                      "enum": [
+                                        "shop_package",
+                                        "shop_engagement",
+                                        "accounting"
+                                      ]
+                                    },
+                                    "amountMinor": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "number",
+                                    "name",
+                                    "source",
+                                    "amountMinor"
+                                  ]
+                                }
+                              },
+                              "excludedLines": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "date": {
+                                      "type": "string"
+                                    },
+                                    "number": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "source": {
+                                      "type": "string",
+                                      "enum": [
+                                        "shop_package",
+                                        "shop_engagement",
+                                        "accounting"
+                                      ]
+                                    },
+                                    "amountMinor": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "number",
+                                    "name",
+                                    "source",
+                                    "amountMinor"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "month",
+                              "incomeMinor",
+                              "incomeLines",
+                              "expenseMinor",
+                              "expenseLines",
+                              "profitMinor",
+                              "coreupMinor",
+                              "ladaMinor",
+                              "boatMinor",
+                              "drawLines",
+                              "ladaDrawMinor",
+                              "boatDrawMinor",
+                              "unassignedDrawMinor",
+                              "ladaOwedMinor",
+                              "boatOwedMinor",
+                              "prepaidMinor",
+                              "prepaidLines",
+                              "excludedLines"
+                            ]
+                          }
+                        },
+                        "totals": {
+                          "type": "object",
+                          "properties": {
+                            "incomeMinor": {
+                              "type": "integer"
+                            },
+                            "expenseMinor": {
+                              "type": "integer"
+                            },
+                            "profitMinor": {
+                              "type": "integer"
+                            },
+                            "coreupMinor": {
+                              "type": "integer"
+                            },
+                            "ladaMinor": {
+                              "type": "integer"
+                            },
+                            "boatMinor": {
+                              "type": "integer"
+                            },
+                            "ladaDrawMinor": {
+                              "type": "integer"
+                            },
+                            "boatDrawMinor": {
+                              "type": "integer"
+                            },
+                            "ladaOwedMinor": {
+                              "type": "integer"
+                            },
+                            "boatOwedMinor": {
+                              "type": "integer"
+                            },
+                            "unassignedDrawMinor": {
+                              "type": "integer"
+                            },
+                            "prepaidMinor": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "incomeMinor",
+                            "expenseMinor",
+                            "profitMinor",
+                            "coreupMinor",
+                            "ladaMinor",
+                            "boatMinor",
+                            "ladaDrawMinor",
+                            "boatDrawMinor",
+                            "ladaOwedMinor",
+                            "boatOwedMinor",
+                            "unassignedDrawMinor",
+                            "prepaidMinor"
+                          ]
+                        },
+                        "recurring": {
+                          "type": "object",
+                          "properties": {
+                            "rows": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "tenantName": {
+                                    "type": "string"
+                                  },
+                                  "planName": {
+                                    "type": "string"
+                                  },
+                                  "interval": {
+                                    "type": "string",
+                                    "enum": [
+                                      "month",
+                                      "year"
+                                    ]
+                                  },
+                                  "dayOfMonth": {
+                                    "type": "integer"
+                                  },
+                                  "invoiceNumber": {
+                                    "type": "string"
+                                  },
+                                  "paidOn": {
+                                    "type": "string"
+                                  },
+                                  "periodStart": {
+                                    "type": "string"
+                                  },
+                                  "periodEnd": {
+                                    "type": "string"
+                                  },
+                                  "packageMinor": {
+                                    "type": "integer"
+                                  },
+                                  "monthlyMinor": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "tenantName",
+                                  "planName",
+                                  "interval",
+                                  "dayOfMonth",
+                                  "invoiceNumber",
+                                  "paidOn",
+                                  "periodStart",
+                                  "periodEnd",
+                                  "packageMinor",
+                                  "monthlyMinor"
+                                ]
+                              }
+                            },
+                            "totalMinor": {
+                              "type": "integer"
+                            },
+                            "serverCostMinor": {
+                              "type": "integer"
+                            },
+                            "profitMinor": {
+                              "type": "integer"
+                            },
+                            "coreupMinor": {
+                              "type": "integer"
+                            },
+                            "ladaMinor": {
+                              "type": "integer"
+                            },
+                            "boatMinor": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "rows",
+                            "totalMinor",
+                            "serverCostMinor",
+                            "profitMinor",
+                            "coreupMinor",
+                            "ladaMinor",
+                            "boatMinor"
+                          ]
+                        },
+                        "receivables": {
+                          "type": "object",
+                          "properties": {
+                            "totalMinor": {
+                              "type": "integer"
+                            },
+                            "rows": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "accounting",
+                                      "shop_package",
+                                      "shop_engagement"
+                                    ]
+                                  },
+                                  "number": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "contactName": {
+                                    "type": "string"
+                                  },
+                                  "dueDate": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "balanceMinor": {
+                                    "type": "integer"
+                                  },
+                                  "daysPastDue": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "source",
+                                  "number",
+                                  "contactName",
+                                  "dueDate",
+                                  "balanceMinor",
+                                  "daysPastDue"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "totalMinor",
+                            "rows"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to",
+                        "rates",
+                        "months",
+                        "totals",
+                        "recurring",
+                        "receivables"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "webhooks": {}
