@@ -26177,6 +26177,20 @@
                           },
                           "maxItems": 10
                         },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "claude-haiku-5-5",
+                            "claude-sonnet-5-5",
+                            null
+                          ]
+                        },
+                        "defaultModel": {
+                          "type": "string"
+                        },
                         "knowledge": {
                           "type": "string"
                         },
@@ -26309,6 +26323,8 @@
                         "active",
                         "mode",
                         "testers",
+                        "model",
+                        "defaultModel",
                         "knowledge",
                         "demoShops",
                         "monthlyQuota",
@@ -26478,6 +26494,17 @@
                       "everyone"
                     ]
                   },
+                  "model": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "claude-haiku-5-5",
+                      "claude-sonnet-5-5",
+                      null
+                    ]
+                  },
                   "testers": {
                     "type": "array",
                     "items": {
@@ -26595,6 +26622,20 @@
                             ]
                           },
                           "maxItems": 10
+                        },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "claude-haiku-5-5",
+                            "claude-sonnet-5-5",
+                            null
+                          ]
+                        },
+                        "defaultModel": {
+                          "type": "string"
                         },
                         "knowledge": {
                           "type": "string"
@@ -26728,6 +26769,8 @@
                         "active",
                         "mode",
                         "testers",
+                        "model",
+                        "defaultModel",
                         "knowledge",
                         "demoShops",
                         "monthlyQuota",
@@ -26929,6 +26972,20 @@
                           },
                           "maxItems": 10
                         },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "claude-haiku-5-5",
+                            "claude-sonnet-5-5",
+                            null
+                          ]
+                        },
+                        "defaultModel": {
+                          "type": "string"
+                        },
                         "knowledge": {
                           "type": "string"
                         },
@@ -27061,6 +27118,8 @@
                         "active",
                         "mode",
                         "testers",
+                        "model",
+                        "defaultModel",
                         "knowledge",
                         "demoShops",
                         "monthlyQuota",

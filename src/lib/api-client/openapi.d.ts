@@ -14433,6 +14433,9 @@ export interface paths {
                                     lineUserId: string;
                                     label: string;
                                 }[];
+                                /** @enum {string|null} */
+                                model: "claude-haiku-5-5" | "claude-sonnet-5-5" | null;
+                                defaultModel: string;
                                 knowledge: string;
                                 demoShops: {
                                     tenantId: string;
@@ -14571,6 +14574,8 @@ export interface paths {
                         active?: boolean;
                         /** @enum {string} */
                         mode?: "off" | "testers" | "everyone";
+                        /** @enum {string|null} */
+                        model?: "claude-haiku-5-5" | "claude-sonnet-5-5" | null;
                         testers?: {
                             lineUserId: string;
                             label: string;
@@ -14604,6 +14609,9 @@ export interface paths {
                                     lineUserId: string;
                                     label: string;
                                 }[];
+                                /** @enum {string|null} */
+                                model: "claude-haiku-5-5" | "claude-sonnet-5-5" | null;
+                                defaultModel: string;
                                 knowledge: string;
                                 demoShops: {
                                     tenantId: string;
@@ -14760,6 +14768,9 @@ export interface paths {
                                     lineUserId: string;
                                     label: string;
                                 }[];
+                                /** @enum {string|null} */
+                                model: "claude-haiku-5-5" | "claude-sonnet-5-5" | null;
+                                defaultModel: string;
                                 knowledge: string;
                                 demoShops: {
                                     tenantId: string;

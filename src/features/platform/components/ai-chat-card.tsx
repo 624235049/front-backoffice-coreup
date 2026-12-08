@@ -22,6 +22,7 @@ import { formatMoney, useIntlLocale } from '../format';
 import { AiAudienceCard } from './ai-audience-card';
 import { AiDemoShops } from './ai-demo-shops';
 import { AiFreeGrant } from './ai-free-grant';
+import { AiModelSelect } from './ai-model-select';
 import { AiTestChat } from './ai-test-chat';
 
 /** Tenant detail › "AI ตอบแชท": switch the add-on on a shop, set its quota, add a ฿290 top-up, see usage and cost. */
@@ -122,6 +123,7 @@ function Body({ id, d, demo }: { id: string; d: AiChatAdmin; demo: boolean }) {
       )}
 
       {on ? <AiAudienceCard id={id} settings={d} /> : null}
+      {on ? <AiModelSelect id={id} d={d} /> : null}
       {on && demo ? <AiDemoShops id={id} shops={d.demoShops} /> : null}
 
       {on ? (

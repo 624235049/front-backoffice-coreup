@@ -1483,6 +1483,14 @@
     "topupConfirmBody": "The quota grows by {{topupMessages}} now and {{topup}} appears on the shop's next invoice.",
     "topupConfirm": "Add messages",
     "topupDone": "Messages added.",
+    "model": {
+      "label": "AI model for customer replies",
+      "default": "System default ({{model}})",
+      "hint": "Sonnet answers more flexibly (long messages, follow-ups) but is slower (about 5-8 seconds) and costs roughly 10-20 times Haiku per reply. Takes effect on the next message; try it in \"Try the AI\" first.",
+      "ownerOnly": "Only the CoreUp owner and admins can change the model.",
+      "saved": "AI model changed.",
+      "usage": "{{month}}: {{replies}} replies so far, estimated cost {{cost}} ({{avg}} per reply) at {{model}} prices"
+    },
     "grant": {
       "title": "Free access or an end date",
       "hint": "The add-on switches itself off after the last day. A free grant never puts an AI line on the invoice, and the shop owners are told 3 days before it ends.",
