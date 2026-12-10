@@ -1483,10 +1483,16 @@
     "topupConfirmBody": "The quota grows by {{topupMessages}} now and {{topup}} appears on the shop's next invoice.",
     "topupConfirm": "Add messages",
     "topupDone": "Messages added.",
+    "sale": {
+      "label": "AI Sale",
+      "hint": "Turn on once the shop pays for the AI Sale package: the AI answers like a salesperson with the shop's data and guides the booking",
+      "onToast": "AI Sale turned on.",
+      "offToast": "AI Sale turned off."
+    },
     "model": {
       "label": "AI model for customer replies",
       "default": "System default ({{model}})",
-      "hint": "Sonnet answers more flexibly (long messages, follow-ups) but is slower (about 5-8 seconds) and costs roughly 10-20 times Haiku per reply. Takes effect on the next message; try it in \"Try the AI\" first.",
+      "hint": "Cheap models (Haiku, GPT-6 Luna) are the best value for the AI Sale package; the big ones are smarter but cost far more. Takes effect on the next message; try it in \"Try the AI\" first.",
       "ownerOnly": "Only the CoreUp owner and admins can change the model.",
       "saved": "AI model changed.",
       "usage": "{{month}}: {{replies}} replies so far, estimated cost {{cost}} ({{avg}} per reply) at {{model}} prices"

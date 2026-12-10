@@ -6,13 +6,24 @@ import { type AiChatAdmin, usePatchAiChatAdmin } from '../ai-chat-api';
 import { formatMoney, useIntlLocale } from '../format';
 
 const DEFAULT = 'default';
-const MODELS = { 'claude-haiku-5-5': 'Haiku 5.5', 'claude-sonnet-5-5': 'Sonnet 5.5' } as const;
+// Claude first, then OpenAI; the Select renders straight from this order
+const MODELS = {
+  'claude-haiku-5-5': 'Claude Haiku 5.5',
+  'claude-sonnet-5-5': 'Claude Sonnet 5.5',
+  'claude-opus-5-5': 'Claude Opus 5.5',
+  'gpt-6-luna': 'GPT-6 Luna',
+  'gpt-5.6-luna': 'GPT-5.6 Luna',
+  'gpt-6.1-terra': 'GPT-6.1 Terra',
+  'gpt-6.2-sol': 'GPT-6.2 Sol',
+  'gpt-6.2-astra': 'GPT-6.2 Astra',
+} as const satisfies Record<NonNullable<AiChatAdmin['model']>, string>;
 const labelOf = (model: string) => MODELS[model as keyof typeof MODELS] ?? model;
 
 /**
- * Tenant detail › AI: which model answers this shop's customers. "ค่าเริ่มต้นของระบบ" = the platform default (env `AI_CHAT_MODEL`,
- * now Haiku); Sonnet 5.5 answers more flexibly but is slower and about 20 times the price per token. Only the platform owner / admin
- * (`platform:manage`) may change it; the API records who and when in the audit log.
+ * Tenant detail › AI: which model answers this shop's customers (any Claude or OpenAI chat model). "ค่าเริ่มต้นของระบบ" = the
+ * platform default (env `AI_CHAT_MODEL`). Cheap models (Haiku, GPT-6 Luna) fit the AI Sale package best; the big ones are
+ * smarter but cost far more per reply. Only the platform owner / admin (`platform:manage`) may change it; the API records who
+ * and when in the audit log.
  */
 export function AiModelSelect({ id, d }: { id: string; d: AiChatAdmin }) {
   const { t } = useTranslation('platform');
@@ -41,10 +52,11 @@ export function AiModelSelect({ id, d }: { id: string; d: AiChatAdmin }) {
           <SelectItem value={DEFAULT}>
             {t('aiChat.model.default', { model: labelOf(d.defaultModel) })}
           </SelectItem>
-          <SelectItem value="claude-sonnet-5-5">{labelOf('claude-sonnet-5-5')}</SelectItem>
-          {d.model === 'claude-haiku-5-5' ? (
-            <SelectItem value="claude-haiku-5-5">{labelOf('claude-haiku-5-5')}</SelectItem>
-          ) : null}
+          {Object.entries(MODELS).map(([value, label]) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
       <p className="text-xs text-muted-foreground">

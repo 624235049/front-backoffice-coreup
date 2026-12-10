@@ -45,18 +45,18 @@ describe('AiModelSelect', () => {
   it("no override shows the system default with the default model, and this month's replies and cost", () => {
     h.manage = true;
     view(card());
-    expect(screen.getByRole('combobox').textContent).toContain('ค่าเริ่มต้นของระบบ (Haiku 5.5)');
+    expect(screen.getByRole('combobox').textContent).toContain('ค่าเริ่มต้นของระบบ (Claude Haiku 5.5)');
     const usage = screen.getByTestId('ai-model-usage').textContent ?? '';
     expect(usage).toContain('223');
     expect(usage).toContain('Haiku 5.5');
     expect((screen.getByRole('combobox') as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('a shop on Sonnet shows Sonnet 5.5', () => {
+  it('a shop on an OpenAI model shows its label', () => {
     h.manage = true;
-    view(card({ model: 'claude-sonnet-5-5' }));
-    expect(screen.getByRole('combobox').textContent).toContain('Sonnet 5.5');
-    expect(screen.getByTestId('ai-model-usage').textContent).toContain('Sonnet 5.5');
+    view(card({ model: 'gpt-6.2-sol' }));
+    expect(screen.getByRole('combobox').textContent).toContain('GPT-6.2 Sol');
+    expect(screen.getByTestId('ai-model-usage').textContent).toContain('GPT-6.2 Sol');
   });
 
   it('only the owner / admin (platform:manage) can change it: others see it disabled with the reason', () => {

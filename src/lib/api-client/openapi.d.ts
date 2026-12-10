@@ -14434,7 +14434,8 @@ export interface paths {
                                     label: string;
                                 }[];
                                 /** @enum {string|null} */
-                                model: "claude-haiku-5-5" | "claude-sonnet-5-5" | null;
+                                model: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5" | "gpt-6-luna" | "gpt-5.6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol" | "gpt-6.2-astra" | null;
+                                sale: boolean;
                                 defaultModel: string;
                                 knowledge: string;
                                 demoShops: {
@@ -14575,7 +14576,8 @@ export interface paths {
                         /** @enum {string} */
                         mode?: "off" | "testers" | "everyone";
                         /** @enum {string|null} */
-                        model?: "claude-haiku-5-5" | "claude-sonnet-5-5" | null;
+                        model?: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5" | "gpt-6-luna" | "gpt-5.6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol" | "gpt-6.2-astra" | null;
+                        sale?: boolean;
                         testers?: {
                             lineUserId: string;
                             label: string;
@@ -14610,7 +14612,8 @@ export interface paths {
                                     label: string;
                                 }[];
                                 /** @enum {string|null} */
-                                model: "claude-haiku-5-5" | "claude-sonnet-5-5" | null;
+                                model: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5" | "gpt-6-luna" | "gpt-5.6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol" | "gpt-6.2-astra" | null;
+                                sale: boolean;
                                 defaultModel: string;
                                 knowledge: string;
                                 demoShops: {
@@ -14769,7 +14772,8 @@ export interface paths {
                                     label: string;
                                 }[];
                                 /** @enum {string|null} */
-                                model: "claude-haiku-5-5" | "claude-sonnet-5-5" | null;
+                                model: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5" | "gpt-6-luna" | "gpt-5.6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol" | "gpt-6.2-astra" | null;
+                                sale: boolean;
                                 defaultModel: string;
                                 knowledge: string;
                                 demoShops: {

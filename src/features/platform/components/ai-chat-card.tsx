@@ -109,6 +109,30 @@ function Body({ id, d, demo }: { id: string; d: AiChatAdmin; demo: boolean }) {
         </span>
       </label>
 
+      {on ? (
+        <label htmlFor="ai-chat-sale" className="flex min-h-11 items-start gap-2 text-sm">
+          <Checkbox
+            id="ai-chat-sale"
+            className="mt-0.5"
+            checked={d.sale}
+            disabled={!canWrite || patch.isPending}
+            onCheckedChange={(next) =>
+              patch.mutate(
+                { sale: next === true },
+                {
+                  onSuccess: () =>
+                    toast.success(t(next === true ? 'aiChat.sale.onToast' : 'aiChat.sale.offToast')),
+                },
+              )
+            }
+          />
+          <span className="grid gap-0.5">
+            <span className="font-medium">{t('aiChat.sale.label')}</span>
+            <span className="text-xs text-muted-foreground">{t('aiChat.sale.hint')}</span>
+          </span>
+        </label>
+      ) : null}
+
       {demo ? null : (
         <AiFreeGrant
           enabledUntil={d.enabledUntil}
