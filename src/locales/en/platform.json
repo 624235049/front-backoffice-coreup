@@ -1514,36 +1514,32 @@
       "freeDone": "AI opened free for the shop.",
       "done": "End date set."
     },
-    "audience": {
-      "title": "Who does the AI answer",
-      "hint": "Start with a few testers, then open it to every customer.",
-      "nowOff": "The AI is off and answers nobody",
-      "nowEveryone": "The AI answers every customer",
-      "nowTesters": "The AI answers only: {{names}}",
-      "nowNobody": "Test mode, but nobody is chosen yet, so the AI answers nobody",
-      "modes": {
-        "off": {
-          "name": "Off",
-          "hint": "Answers nobody"
-        },
-        "testers": {
-          "name": "Test",
-          "hint": "Only the people you pick"
-        },
-        "everyone": {
-          "name": "Everyone",
-          "hint": "Every customer who writes in"
-        }
+    "who": {
+      "label": "Who the AI answers",
+      "options": {
+        "off": "Off (answers nobody)",
+        "testers": "Testers only",
+        "everyone": "Every customer"
+      },
+      "now": {
+        "off": "Off",
+        "testers": "Testers only",
+        "everyone": "Every customer"
       },
       "set": {
-        "off": "AI switched off",
-        "testers": "Test mode on: the AI answers only the people you picked",
-        "everyone": "The AI now answers every customer"
+        "off": "AI switched off.",
+        "testers": "The AI now answers testers only.",
+        "everyone": "The AI now answers every customer."
       },
-      "testFirst": "Turn on test mode and try it with your testers first; then you can open it to everyone.",
-      "confirmTitle": "Let the AI answer every customer?",
-      "confirmBody": "From now on every customer who writes on LINE gets the AI's answer. If you are not sure, finish trying the chat below first. You can go back to test mode or off any time.",
-      "confirmYes": "Answer everyone",
+      "testFirst": "Set it to \"Testers only\" and try it with your testers first; then you can open it to every customer.",
+      "confirmTitle": "The AI will answer every real customer of this shop. Confirm?",
+      "confirmBody": "From now on every customer who writes on LINE gets the AI's answer. You can go back to testers only or off any time.",
+      "confirmYes": "Yes, answer everyone"
+    },
+    "audience": {
+      "title": "Testers",
+      "hint": "Start with a few testers, then open it to every customer.",
+      "nowNobody": "Testers only, but nobody is chosen yet, so the AI answers nobody",
       "testersTitle": "Testers {{n}}/{{max}}",
       "remove": "Remove {{name}}",
       "search": "Search your LINE friends by name",
@@ -1588,11 +1584,6 @@
         "check_availability": "Check free slots",
         "booking_link": "Booking link"
       }
-    },
-    "modeNow": {
-      "off": "Off",
-      "testers": "Test mode",
-      "everyone": "Everyone"
     },
     "avgCost": "Average cost per AI reply",
     "testUsage": "AI tries this month ({{n}})",

@@ -1,8 +1,6 @@
 import { ChevronLeft, ChevronRight, Search, UserMinus, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { ConfirmDialog } from '@/components/confirm-dialog';
 import { QueryState } from '@/components/query-state';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -10,21 +8,16 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
 import { type AiChatAdmin, useAiFollowersAdmin, usePatchAiChatAdmin } from '../ai-chat-api';
 
 const MAX_TESTERS = 10;
 /** followers shown per page: a shop with hundreds of LINE followers is paged, not one endless list */
 const PAGE_SIZE = 10;
-const MODES = ['off', 'testers', 'everyone'] as const;
 
-/** Who the AI answers: nobody (default), only the chosen testers, or every customer. Never off → everyone in one step. */
+/** Testers the AI answers in test mode (the mode itself is `AiModeSelect`); hidden once it answers everyone. */
 export function AiAudienceCard({ id, settings }: { id: string; settings: AiChatAdmin }) {
   const { t } = useTranslation('platform');
-  const patch = usePatchAiChatAdmin(id);
-  const [confirmAll, setConfirmAll] = useState(false);
-  const names = settings.testers.map((x) => x.label).join(', ');
-
+  if (settings.mode === 'everyone') return null;
   return (
     <Card data-testid="ai-audience">
       <CardHeader>
@@ -32,76 +25,11 @@ export function AiAudienceCard({ id, settings }: { id: string; settings: AiChatA
         <CardDescription>{t('aiChat.audience.hint')}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
-        <p
-          className={cn(
-            'rounded-lg border p-3 text-sm font-medium',
-            settings.mode === 'everyone' && 'border-success/40 bg-success/10',
-            settings.mode === 'testers' && 'border-warning/40 bg-warning/10',
-          )}
-          data-testid="ai-audience-now"
-        >
-          {settings.mode === 'off'
-            ? t('aiChat.audience.nowOff')
-            : settings.mode === 'everyone'
-              ? t('aiChat.audience.nowEveryone')
-              : names
-                ? t('aiChat.audience.nowTesters', { names })
-                : t('aiChat.audience.nowNobody')}
-        </p>
-
-        <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t('aiChat.audience.title')}>
-          {MODES.map((m) => {
-            const blocked = m === 'everyone' && settings.mode === 'off';
-            return (
-              <Button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={settings.mode === m}
-                variant={settings.mode === m ? 'default' : 'outline'}
-                className="h-auto min-h-11 flex-col items-start gap-0.5 whitespace-normal py-2 text-left"
-                disabled={patch.isPending || blocked}
-                onClick={() => {
-                  if (m === settings.mode) return;
-                  if (m === 'everyone') return setConfirmAll(true);
-                  patch.mutate(
-                    { mode: m },
-                    { onSuccess: () => toast.success(t(`aiChat.audience.set.${m}`)) },
-                  );
-                }}
-              >
-                <span className="font-semibold">{t(`aiChat.audience.modes.${m}.name`)}</span>
-                <span className="text-xs font-normal opacity-80">{t(`aiChat.audience.modes.${m}.hint`)}</span>
-              </Button>
-            );
-          })}
-        </div>
-        {settings.mode === 'off' ? (
-          <p className="text-xs text-muted-foreground">{t('aiChat.audience.testFirst')}</p>
+        {settings.mode === 'testers' && settings.testers.length === 0 ? (
+          <p className="text-xs text-muted-foreground">{t('aiChat.audience.nowNobody')}</p>
         ) : null}
-
-        {settings.mode !== 'everyone' ? <Testers id={id} settings={settings} /> : null}
+        <Testers id={id} settings={settings} />
       </CardContent>
-
-      <ConfirmDialog
-        open={confirmAll}
-        onOpenChange={setConfirmAll}
-        title={t('aiChat.audience.confirmTitle')}
-        description={t('aiChat.audience.confirmBody')}
-        confirmLabel={t('aiChat.audience.confirmYes')}
-        pending={patch.isPending}
-        onConfirm={() =>
-          patch.mutate(
-            { mode: 'everyone' },
-            {
-              onSuccess: () => {
-                toast.success(t('aiChat.audience.set.everyone'));
-                setConfirmAll(false);
-              },
-            },
-          )
-        }
-      />
     </Card>
   );
 }

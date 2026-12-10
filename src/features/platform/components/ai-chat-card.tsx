@@ -22,6 +22,7 @@ import { formatMoney, useIntlLocale } from '../format';
 import { AiAudienceCard } from './ai-audience-card';
 import { AiDemoShops } from './ai-demo-shops';
 import { AiFreeGrant } from './ai-free-grant';
+import { AiModeSelect } from './ai-mode-select';
 import { AiModelSelect } from './ai-model-select';
 import { AiTestChat } from './ai-test-chat';
 
@@ -101,10 +102,7 @@ function Body({ id, d, demo }: { id: string; d: AiChatAdmin; demo: boolean }) {
           }
         />
         <span className="grid gap-0.5">
-          <span className="flex flex-wrap items-center gap-2 font-medium">
-            {t('aiChat.active')}
-            {d.active ? <Badge variant="outline">{t(`aiChat.modeNow.${d.mode}`)}</Badge> : null}
-          </span>
+          <span className="font-medium">{t('aiChat.active')}</span>
           <span className="text-xs text-muted-foreground">{t('aiChat.activeHint', price)}</span>
         </span>
       </label>
@@ -132,6 +130,8 @@ function Body({ id, d, demo }: { id: string; d: AiChatAdmin; demo: boolean }) {
           </span>
         </label>
       ) : null}
+
+      {on ? <AiModeSelect id={id} d={d} /> : null}
 
       {demo ? null : (
         <AiFreeGrant
