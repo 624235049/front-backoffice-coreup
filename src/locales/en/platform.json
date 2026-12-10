@@ -1547,7 +1547,10 @@
       "unnamed": "No name",
       "noFollowers": "No LINE friends to pick yet. Ask the testers to add your shop on LINE first.",
       "noMatch": "No one with this name",
-      "followersHint": "These are the people who added your shop on LINE after it was connected to CoreUp."
+      "followersHint": "These are the people who added your shop on LINE after it was connected to CoreUp.",
+      "page": "Page {{page}}/{{pages}} · {{total}} people",
+      "prev": "Previous page",
+      "next": "Next page"
     },
     "test": {
       "title": "Try the AI",

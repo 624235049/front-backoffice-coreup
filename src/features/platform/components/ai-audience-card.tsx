@@ -1,4 +1,4 @@
-import { Search, UserMinus, UserPlus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, UserMinus, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -14,6 +14,8 @@ import { cn } from '@/lib/utils';
 import { type AiChatAdmin, useAiFollowersAdmin, usePatchAiChatAdmin } from '../ai-chat-api';
 
 const MAX_TESTERS = 10;
+/** followers shown per page: a shop with hundreds of LINE followers is paged, not one endless list */
+const PAGE_SIZE = 10;
 const MODES = ['off', 'testers', 'everyone'] as const;
 
 /** Who the AI answers: nobody (default), only the chosen testers, or every customer. Never off → everyone in one step. */
@@ -110,8 +112,12 @@ function Testers({ id, settings }: { id: string; settings: AiChatAdmin }) {
   const patch = usePatchAiChatAdmin(id);
   const [q, setQ] = useState('');
   const [debounced, setDebounced] = useState('');
+  const [page, setPage] = useState(0);
   useEffect(() => {
-    const id = setTimeout(() => setDebounced(q.trim()), 300);
+    const id = setTimeout(() => {
+      setDebounced(q.trim());
+      setPage(0);
+    }, 300);
     return () => clearTimeout(id);
   }, [q]);
   const followers = useAiFollowersAdmin(id, debounced);
@@ -127,8 +133,8 @@ function Testers({ id, settings }: { id: string; settings: AiChatAdmin }) {
         <ul className="flex flex-wrap gap-2">
           {settings.testers.map((x) => (
             <li key={x.lineUserId}>
-              <Badge variant="secondary" className="h-9 gap-1.5 pl-3 pr-1 text-sm">
-                {x.label}
+              <Badge variant="secondary" className="h-9 max-w-64 gap-1.5 pl-3 pr-1 text-sm">
+                <span className="truncate">{x.label}</span>
                 <button
                   type="button"
                   className="grid size-7 place-items-center rounded-full hover:bg-background/60"
@@ -167,45 +173,80 @@ function Testers({ id, settings }: { id: string; settings: AiChatAdmin }) {
           </p>
         }
       >
-        {(list) => (
-          <ul className="grid gap-1.5" data-testid="ai-followers">
-            {list.map((f) => {
-              const on = chosen.has(f.lineUserId);
-              const name = f.name ?? t('aiChat.audience.unnamed');
-              return (
-                <li key={f.lineUserId} className="flex items-center gap-3 rounded-lg border p-2">
-                  <Avatar className="size-9">
-                    {f.pictureUrl ? <AvatarImage src={f.pictureUrl} alt="" /> : null}
-                    <AvatarFallback>{name.slice(0, 1)}</AvatarFallback>
-                  </Avatar>
-                  <span className="min-w-0 flex-1 truncate text-sm">{name}</span>
+        {(list) => {
+          const pages = Math.ceil(list.length / PAGE_SIZE);
+          const at = Math.min(page, pages - 1);
+          return (
+            <div className="grid gap-2">
+              <ul className="grid gap-1.5" data-testid="ai-followers">
+                {list.slice(at * PAGE_SIZE, (at + 1) * PAGE_SIZE).map((f) => {
+                  const on = chosen.has(f.lineUserId);
+                  const name = f.name ?? t('aiChat.audience.unnamed');
+                  return (
+                    <li key={f.lineUserId} className="flex items-center gap-3 rounded-lg border p-2">
+                      <Avatar className="size-9">
+                        {f.pictureUrl ? <AvatarImage src={f.pictureUrl} alt="" /> : null}
+                        <AvatarFallback>{name.slice(0, 1)}</AvatarFallback>
+                      </Avatar>
+                      <span className="min-w-0 flex-1 truncate text-sm">{name}</span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={on ? 'secondary' : 'outline'}
+                        className="h-9 shrink-0"
+                        disabled={patch.isPending || (!on && settings.testers.length >= MAX_TESTERS)}
+                        onClick={() =>
+                          save(
+                            on
+                              ? settings.testers.filter((y) => y.lineUserId !== f.lineUserId)
+                              : [...settings.testers, { lineUserId: f.lineUserId, label: name.slice(0, 60) }],
+                          )
+                        }
+                      >
+                        {on ? (
+                          t('aiChat.audience.picked')
+                        ) : (
+                          <>
+                            <UserPlus aria-hidden /> {t('aiChat.audience.pick')}
+                          </>
+                        )}
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {pages > 1 ? (
+                <div className="flex items-center justify-end gap-2 text-sm" data-testid="ai-followers-pager">
+                  <span className="text-muted-foreground">
+                    {t('aiChat.audience.page', { page: at + 1, pages, total: list.length })}
+                  </span>
                   <Button
                     type="button"
-                    size="sm"
-                    variant={on ? 'secondary' : 'outline'}
-                    className="h-9 shrink-0"
-                    disabled={patch.isPending || (!on && settings.testers.length >= MAX_TESTERS)}
-                    onClick={() =>
-                      save(
-                        on
-                          ? settings.testers.filter((y) => y.lineUserId !== f.lineUserId)
-                          : [...settings.testers, { lineUserId: f.lineUserId, label: name.slice(0, 60) }],
-                      )
-                    }
+                    size="icon"
+                    variant="outline"
+                    className="size-9"
+                    aria-label={t('aiChat.audience.prev')}
+                    disabled={at === 0}
+                    onClick={() => setPage(at - 1)}
                   >
-                    {on ? (
-                      t('aiChat.audience.picked')
-                    ) : (
-                      <>
-                        <UserPlus aria-hidden /> {t('aiChat.audience.pick')}
-                      </>
-                    )}
+                    <ChevronLeft aria-hidden />
                   </Button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="outline"
+                    className="size-9"
+                    aria-label={t('aiChat.audience.next')}
+                    disabled={at >= pages - 1}
+                    onClick={() => setPage(at + 1)}
+                  >
+                    <ChevronRight aria-hidden />
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          );
+        }}
       </QueryState>
       <p className="text-xs text-muted-foreground">{t('aiChat.audience.followersHint')}</p>
     </div>
