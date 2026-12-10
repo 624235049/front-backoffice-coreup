@@ -49,6 +49,12 @@ const part = 'platform';
 export const useOverview = () =>
   useTenantQuery([part, 'overview'], () => unwrap(api.GET('/v1/platform/overview')));
 
+export const useSlipUsage = () =>
+  useTenantQuery(
+    [part, 'slip-usage'],
+    async () => (await unwrap(api.GET('/v1/platform/slip-checks/usage'))).data,
+  );
+
 export const useTenants = (query: TenantsQuery) =>
   useTenantQuery(
     [part, 'tenants', query],

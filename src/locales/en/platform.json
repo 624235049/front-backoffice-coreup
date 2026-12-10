@@ -218,6 +218,13 @@
     "invoicedMonth": "Invoiced this month",
     "atRisk": "Shops at risk",
     "atRiskEmpty": "No shops at risk right now",
+    "slipUsage": {
+      "title": "Automatic slip checks this month",
+      "left": "{{left}} checks left",
+      "used": "Used {{used}} of {{cap}} · month {{month}}",
+      "off": "Automatic slip checking is not turned on",
+      "hint": "Top up the package at easyslip.com, then tell the team to raise the cap"
+    },
     "reason": {
       "usage_drop": "Usage down > 50%",
       "no_appointments": "No new appointments in 7 days"

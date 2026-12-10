@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useOverview } from '../api';
 import { Stat } from '../components/common';
+import { SlipUsageCard } from '../components/slip-usage-card';
 import { formatMoney, useIntlLocale } from '../format';
 
 const STAGES = ['new', 'contacted', 'checked', 'proposal', 'won', 'lost', 'nurture'] as const;
@@ -78,6 +79,8 @@ export function DashboardPage() {
                 />
               </div>
             ) : null}
+
+            <SlipUsageCard />
 
             <div className="grid gap-4">
               <Card>
