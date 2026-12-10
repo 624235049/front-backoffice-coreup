@@ -1,17 +1,20 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OtherInvoiceDialog } from '@/features/platform/components/other-invoice-dialog';
 
 const h = vi.hoisted(() => ({ create: vi.fn(), patch: vi.fn(), warning: vi.fn() }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: h.warning } }));
+vi.mock('@/features/accounting/components/shop-details', () => ({ ShopDetails: () => null }));
 vi.mock('@/features/platform/api', () => ({
-  useShopPicker: () => ({
+  // the picker searches on the server: the mock filters by `q` the same way
+  useShopPicker: ({ q }: { q?: string } = {}) => ({
     data: [
       { id: 'shop-1', name: 'ร้านสปา' },
       { id: 'shop-2', name: 'ร้านกาแฟ' },
-    ],
+    ].filter((s) => !q || s.name.includes(q)),
     isPending: false,
+    isFetching: false,
   }),
   usePlans: () => ({
     data: [{ code: 'pro', name: 'Pro', priceMinor: 99_000, interval: 'month', active: true }],
@@ -139,7 +142,7 @@ describe('OtherInvoiceDialog: free-form lines', () => {
     expect(h.warning).toHaveBeenCalledWith('otherInvoice.quantityNeeded', expect.anything());
   });
 
-  it('the shop is picked by typing its name', () => {
+  it('the shop is picked by typing its name', async () => {
     render(<OtherInvoiceDialog open onOpenChange={() => undefined} />);
     fireEvent.click(screen.getByTestId('preset-move'));
     type('otherInvoice.unitPrice', '100');
@@ -148,7 +151,7 @@ describe('OtherInvoiceDialog: free-form lines', () => {
     const box = screen.getByRole('combobox');
     fireEvent.focus(box);
     fireEvent.change(box, { target: { value: 'กาแฟ' } });
-    expect(screen.queryByText('ร้านสปา')).toBeNull();
+    await waitFor(() => expect(screen.queryByText('ร้านสปา')).toBeNull());
     fireEvent.click(screen.getByText('ร้านกาแฟ'));
     fireEvent.click(screen.getByTestId('other-submit'));
     expect(h.create).toHaveBeenCalledWith(expect.objectContaining({ tenantId: 'shop-2' }), expect.anything());

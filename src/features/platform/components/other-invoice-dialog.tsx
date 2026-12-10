@@ -13,7 +13,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Combobox } from '@/features/accounting/components/combobox';
+import { ShopDetails } from '@/features/accounting/components/shop-details';
+import { ShopPicker } from '@/features/accounting/components/shop-picker';
 import {
   type Invoice,
   type TenantRow,
@@ -21,7 +22,6 @@ import {
   useCreateOtherInvoice,
   usePatchInvoice,
   usePlans,
-  useShopPicker,
 } from '../api';
 import { formatMoney, parseBahtToMinor, useIntlLocale, usePlanLabel } from '../format';
 
@@ -79,13 +79,11 @@ export function OtherInvoiceDialog({
   const { t } = useTranslation('platform');
   const locale = useIntlLocale();
   const planLabel = usePlanLabel();
-  const shops = useShopPicker();
   const plans = usePlans();
   const addons = useAddons();
   const create = useCreateOtherInvoice();
   const patch = usePatchInvoice();
   const [pickedShop, setPickedShop] = useState<{ id: string; name: string } | null>(null);
-  const [shopQuery, setShopQuery] = useState('');
   const [lines, setLines] = useState<Line[]>(() =>
     draft
       ? draft.otherLines.map((l) => ({
@@ -103,11 +101,6 @@ export function OtherInvoiceDialog({
   const firstError = parsed.find((p): p is Exclude<typeof p, { quantity: number }> => typeof p === 'string');
   const subtotal = parsed.reduce((s, p) => (typeof p === 'string' ? s : s + lineTotal(p)), 0);
   const pending = create.isPending || patch.isPending;
-  const q = shopQuery.trim().toLowerCase();
-  const shopOptions = (shops.data ?? [])
-    .filter((s) => q === '' || s.name.toLowerCase().includes(q))
-    .slice(0, 30)
-    .map((s) => ({ value: s.id, label: s.name }));
 
   const close = (o: boolean) => {
     onOpenChange(o);
@@ -216,19 +209,10 @@ export function OtherInvoiceDialog({
           ) : (
             <div>
               <Label>{t('invoices.col.shop')}</Label>
-              <Combobox
-                aria-label={t('invoices.col.shop')}
-                value={pickedShop?.id ?? null}
-                selectedLabel={pickedShop?.name}
-                options={shopOptions}
-                onSearch={setShopQuery}
-                onSelect={(o) => setPickedShop({ id: o.value, name: o.label })}
-                placeholder={t('otherInvoice.searchShop')}
-                emptyText={t('otherInvoice.noShop')}
-                loading={shops.isPending}
-              />
+              <ShopPicker value={pickedShop} onPick={setPickedShop} label={t('invoices.col.shop')} />
             </div>
           )}
+          {shop ? <ShopDetails tenantId={shop.id} /> : null}
           <div>
             <p className="mb-1.5 text-xs text-muted-foreground">{t('otherInvoice.presets')}</p>
             <div className="flex flex-wrap gap-2" data-testid="chips">

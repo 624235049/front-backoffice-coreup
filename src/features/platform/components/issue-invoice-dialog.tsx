@@ -21,15 +21,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  type Invoice,
-  type Plan,
-  type ShopChoice,
-  type TenantRow,
-  useCreateInvoice,
-  usePlans,
-  useShopPicker,
-} from '../api';
+import { ShopDetails } from '@/features/accounting/components/shop-details';
+import { ShopPicker } from '@/features/accounting/components/shop-picker';
+import { type Invoice, type Plan, type ShopChoice, type TenantRow, useCreateInvoice, usePlans } from '../api';
 import { dmyBE, prorateDifference, renewalLineMessage } from '../billing-docs';
 import { formatMoney, parseBahtToMinor, todayBangkok, useIntlLocale, usePlanLabel } from '../format';
 import { orderPlans } from '../plan-families';
@@ -78,16 +72,15 @@ export function IssueInvoiceDialog({
   const locale = useIntlLocale();
   const planLabel = usePlanLabel();
   const plans = usePlans();
-  const shops = useShopPicker();
   const create = useCreateInvoice();
-  const [pickedShop, setPickedShop] = useState('');
+  const [pickedShop, setPickedShop] = useState<ShopChoice | null>(null);
   const [planCode, setPlanCode] = useState('');
   const [kind, setKind] = useState<Kind>('renewal');
   const [amount, setAmount] = useState('');
   const [extras, setExtras] = useState<ExtraRow[]>([]);
   const [note, setNote] = useState('');
 
-  const shop: ShopChoice | undefined = tenant ?? (shops.data ?? []).find((s) => s.id === pickedShop);
+  const shop: ShopChoice | null = tenant ?? pickedShop;
   const all = plans.data ?? [];
   const { sold, rest } = orderPlans(all.filter((p) => p.active && p.priceMinor > 0));
   const plan = all.find((p) => p.code === (planCode || shop?.planCode));
@@ -115,7 +108,7 @@ export function IssueInvoiceDialog({
       setAmount('');
       setExtras([]);
       setNote('');
-      setPickedShop('');
+      setPickedShop(null);
     }
   };
 
@@ -158,20 +151,10 @@ export function IssueInvoiceDialog({
           ) : (
             <div>
               <Label>{t('invoices.col.shop')}</Label>
-              <Select value={pickedShop} onValueChange={setPickedShop}>
-                <SelectTrigger aria-label={t('invoices.col.shop')}>
-                  <SelectValue placeholder={t('engagements.pickShop')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {(shops.data ?? []).map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <ShopPicker value={pickedShop} onPick={setPickedShop} label={t('invoices.col.shop')} />
             </div>
           )}
+          {shop ? <ShopDetails tenantId={shop.id} /> : null}
           {running ? (
             <p className="text-xs text-muted-foreground">
               {t('issueInvoice.running', {

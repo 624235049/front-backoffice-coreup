@@ -31,6 +31,7 @@ import { FormField } from '../components/form-field';
 import { LinesEditor } from '../components/lines-editor';
 import { MoneyInput } from '../components/money-input';
 import { PaymentDialog } from '../components/payment-dialog';
+import { ShopPicker } from '../components/shop-picker';
 import { TotalsPanel } from '../components/totals-panel';
 import { DOC_KINDS, detailPath, kindOf, listPath } from '../lib/doc-meta';
 import {
@@ -46,6 +47,7 @@ import {
   validateEditor,
 } from '../lib/editor';
 import { formatBp } from '../lib/format';
+import { fetchShopCustomer } from '../lib/shop-customer';
 
 const WHT_OPTIONS: readonly WhtBp[] = [0, 100, 200, 300, 500];
 
@@ -83,6 +85,7 @@ export function DocumentEditor({
       defaultNote: company.defaultNote,
     });
   });
+  const [shop, setShop] = useState<{ id: string; name: string } | null>(null);
   const [touched, setTouched] = useState(false);
   const [confirmIssue, setConfirmIssue] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -100,6 +103,17 @@ export function DocumentEditor({
   const setCustomer = (k: keyof CustomerFields, v: string) =>
     setState((s) => ({ ...s, customer: { ...s.customer, [k]: v } }));
   const customer = state.customer;
+  /** Picking a CoreUp shop fills the customer (its existing contact when there is one, so no duplicate is made); every field stays editable. */
+  const pickShop = async (picked: { id: string; name: string }) => {
+    try {
+      const { contactId, customer: fields } = await fetchShopCustomer(picked.id);
+      setShop(picked);
+      setState((s) => ({ ...s, customer: fields, linked: contactId ? { id: contactId, fields } : null }));
+      if (contactId) toast.info(t('doc.shopContactReused'));
+    } catch {
+      toast.error(t('contacts.prefillFailed'));
+    }
+  };
   const defaultVat = vatEnabled && state.vatMode !== 'none' ? 'vat' : 'none';
 
   const goTo = (saved: { id: string; type: DocType }) =>
@@ -207,6 +221,14 @@ export function DocumentEditor({
             </CardHeader>
             <CardContent className="grid gap-4">
               <p className="text-sm text-muted-foreground">{t('doc.customerHint')}</p>
+              <FormField label={t('doc.pickShop')} hint={t('doc.pickShopHint')}>
+                <ShopPicker
+                  value={shop}
+                  onPick={(p) => void pickShop(p)}
+                  onClear={() => setShop(null)}
+                  label={t('doc.pickShop')}
+                />
+              </FormField>
               <FormField
                 label={t('doc.customerName')}
                 htmlFor="cu-name"

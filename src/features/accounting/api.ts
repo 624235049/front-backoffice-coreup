@@ -435,6 +435,10 @@ export const useDeleteExpense = () =>
 export const fetchContactPrefill = async (tenantId: string) =>
   (await unwrap(api.GET(`${B}/contacts/prefill`, { params: { query: { tenantId } } }))).data;
 
+/** Fetch one contact by id (imperative twin of `useContact`). */
+export const fetchContact = async (id: string) =>
+  (await unwrap(api.GET(`${B}/contacts/{id}`, { params: { path: { id } } }))).data;
+
 export type PdfMode = 'original' | 'copy' | 'both';
 
 /**

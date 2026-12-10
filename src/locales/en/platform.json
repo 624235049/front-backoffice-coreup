@@ -1320,8 +1320,6 @@
     "title": "Create an “Other” payment notice",
     "editTitle": "Edit draft",
     "description": "A one-off charge with as many items as you need. Saved as a draft first; no email goes to the customer until you press \"Send to customer\". The shop's package and period do not change.",
-    "searchShop": "Type to search shops",
-    "noShop": "No such shop",
     "moveUp": "Move item up",
     "moveDown": "Move item down",
     "lineTotal": "Item total",
