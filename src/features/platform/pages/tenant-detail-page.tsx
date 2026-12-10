@@ -53,6 +53,7 @@ import { MetaChannelsCard } from '../components/meta-channels-card';
 import { ModulesCard } from '../components/modules-card';
 import { NoticesPanel } from '../components/notices-panel';
 import { OwnerPhone } from '../components/owner-phone';
+import { TeamReplySwitch } from '../components/team-reply-switch';
 import { UsersPanel } from '../components/users-panel';
 import { formatDate, formatDateTime, formatMoney, useIntlLocale, usePlanLabel } from '../format';
 import { orderPlans, planFrontName } from '../plan-families';
@@ -264,7 +265,9 @@ function OverviewTab({ d }: { d: TenantDetail }) {
       <ModulesCard d={d} />
       <BusinessTypeCard d={d} />
       <LimitsCard id={d.id} />
-      <AiChatCard id={d.id} />
+      <AiChatCard id={d.id}>
+        <TeamReplySwitch d={d} />
+      </AiChatCard>
       <MetaChannelsCard id={d.id} />
       <DemoDataCard d={d} />
       <Card>

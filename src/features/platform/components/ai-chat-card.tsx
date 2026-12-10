@@ -42,7 +42,16 @@ export function useAddonParams() {
 }
 
 /** `demo` = the CoreUp tenant's own card: the OA that plays demo shops to prospects (the list of shops is edited here). */
-export function AiChatCard({ id, demo = false }: { id: string; demo?: boolean }) {
+export function AiChatCard({
+  id,
+  demo = false,
+  children,
+}: {
+  id: string;
+  demo?: boolean;
+  /** extra switches shown next to the AI Sale switch (the shop's `teamCanReply`, which is not an AI setting) */
+  children?: React.ReactNode;
+}) {
   const { t } = useTranslation('platform');
   const price = useAddonParams();
   const q = useAiChatAdmin(id);
@@ -53,13 +62,29 @@ export function AiChatCard({ id, demo = false }: { id: string; demo?: boolean })
         <p className="text-sm text-muted-foreground">{t('aiChat.hint', price)}</p>
       </CardHeader>
       <CardContent className="grid gap-4">
-        <QueryState query={q}>{(d) => <Body id={id} d={d} demo={demo} />}</QueryState>
+        <QueryState query={q}>
+          {(d) => (
+            <Body id={id} d={d} demo={demo}>
+              {children}
+            </Body>
+          )}
+        </QueryState>
       </CardContent>
     </Card>
   );
 }
 
-function Body({ id, d, demo }: { id: string; d: AiChatAdmin; demo: boolean }) {
+function Body({
+  id,
+  d,
+  demo,
+  children,
+}: {
+  id: string;
+  d: AiChatAdmin;
+  demo: boolean;
+  children: React.ReactNode;
+}) {
   const { t } = useTranslation('platform');
   const price = useAddonParams();
   const locale = useIntlLocale();
@@ -130,6 +155,8 @@ function Body({ id, d, demo }: { id: string; d: AiChatAdmin; demo: boolean }) {
           </span>
         </label>
       ) : null}
+
+      {children}
 
       {on ? <AiModeSelect id={id} d={d} /> : null}
 

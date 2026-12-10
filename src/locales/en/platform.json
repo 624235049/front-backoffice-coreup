@@ -1463,6 +1463,12 @@
       "sendState": "Email to the shop"
     }
   },
+  "teamReply": {
+    "label": "Let the CoreUp team reply to customers for the shop",
+    "hint": "When on, CoreUp team members viewing the shop can answer its customers in the inbox. Messages show as \"CoreUp team\" and record who sent them. The shop can change this itself in its settings.",
+    "onToast": "The CoreUp team may now reply to the shop's customers.",
+    "offToast": "The CoreUp team can no longer reply to the shop's customers."
+  },
   "aiChat": {
     "title": "AI chat on LINE OA",
     "hint": "Add-on at {{monthly}} a month with {{included}} messages; top-up {{topupMessages}} messages for {{topup}}. Any plan; the shop must have LINE OA connected. Charges appear on the next invoice automatically.",
