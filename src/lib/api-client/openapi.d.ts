@@ -1529,6 +1529,16 @@ export interface paths {
                                     } | null;
                                     /** @enum {string|null} */
                                     payMethod: "hand_fee_percent" | "per_case_fixed" | "per_class_fixed" | "salary_only" | "custom" | null;
+                                    tax: {
+                                        vatRegistered: boolean;
+                                        rateBp: number;
+                                        pricesIncludeVat: boolean;
+                                        legalName: string;
+                                        taxId: string;
+                                        branchCode: string;
+                                        branchName: string;
+                                        address: string;
+                                    };
                                     subscription: {
                                         /** @enum {string} */
                                         state: "ok" | "grace" | "locked";
@@ -14489,6 +14499,10 @@ export interface paths {
                                 pendingTopups: number;
                                 chatBooking: boolean;
                                 sale: boolean;
+                                urgentToCoreupLine: {
+                                    enabled: boolean;
+                                    lineUserIds: string[];
+                                };
                             };
                         };
                     };
@@ -14608,6 +14622,10 @@ export interface paths {
                         }[];
                         chatBooking?: boolean;
                         sale?: boolean;
+                        urgentToCoreupLine?: {
+                            enabled: boolean;
+                            lineUserIds: string[];
+                        };
                         knowledge?: string;
                         monthlyQuota?: number;
                         enabledUntil?: string;
@@ -14669,6 +14687,10 @@ export interface paths {
                                 pendingTopups: number;
                                 chatBooking: boolean;
                                 sale: boolean;
+                                urgentToCoreupLine: {
+                                    enabled: boolean;
+                                    lineUserIds: string[];
+                                };
                             };
                         };
                     };
@@ -14830,6 +14852,10 @@ export interface paths {
                                 pendingTopups: number;
                                 chatBooking: boolean;
                                 sale: boolean;
+                                urgentToCoreupLine: {
+                                    enabled: boolean;
+                                    lineUserIds: string[];
+                                };
                             };
                         };
                     };
@@ -14952,6 +14978,126 @@ export interface paths {
                                 followedAt: string | null;
                                 customerName: string | null;
                                 customerCode: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/tenants/{id}/ai-chat/coreup-contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contacts of CoreUp's own LINE OA linked to the shop (chat's shop, sales lead, one-time code), by the team's name for them, to pick who gets the shop's urgent hand-over alerts
+         * @description Requires header `X-Tenant-Id`. Permission: `platform:read`. Module: `platform`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Contacts */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                lineUserId: string;
+                                name: string | null;
+                                pictureUrl: string | null;
+                                linked: boolean;
                             }[];
                         };
                     };
@@ -62288,7 +62434,7 @@ export interface paths {
                         extraServiceIds?: string[];
                         optionChoiceIds?: string[];
                         /** @enum {string} */
-                        source?: "front_desk" | "liff" | "phone" | "walk_in" | "import" | "ai_chat";
+                        source?: "front_desk" | "liff" | "phone" | "walk_in" | "import";
                         overrideReason?: string;
                         deposit?: {
                             amountMinor: number;
@@ -83006,6 +83152,1297 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tax/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The shop's VAT settings (seller data of its tax invoices)
+         * @description Defaults when never set (`vatRegistered` false). The free-text tax id once typed on the rental receipt is shown as `taxId` until the shop saves its own.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `bills:read`. Module: `checkout`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @default false */
+                                vatRegistered: boolean;
+                                /** @default 700 */
+                                rateBp: number;
+                                /** @default true */
+                                pricesIncludeVat: boolean;
+                                /** @default  */
+                                legalName: string;
+                                /** @default  */
+                                taxId: string;
+                                /** @default 00000 */
+                                branchCode: string;
+                                /** @default  */
+                                branchName: string;
+                                /** @default  */
+                                address: string;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        /**
+         * Save the shop's VAT settings
+         * @description The whole object. With `vatRegistered` the legal name, a 13-digit tax id with a valid checksum and the address are required (400). Never changes an amount already charged. Audited `tax.settings_updated`.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `tenant:manage`. Module: `core`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @default false */
+                        vatRegistered?: boolean;
+                        /** @default 700 */
+                        rateBp?: number;
+                        /** @default true */
+                        pricesIncludeVat?: boolean;
+                        /** @default  */
+                        legalName?: string;
+                        /** @default  */
+                        taxId?: string;
+                        /** @default 00000 */
+                        branchCode?: string;
+                        /** @default  */
+                        branchName?: string;
+                        /** @default  */
+                        address?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @default false */
+                                vatRegistered: boolean;
+                                /** @default 700 */
+                                rateBp: number;
+                                /** @default true */
+                                pricesIncludeVat: boolean;
+                                /** @default  */
+                                legalName: string;
+                                /** @default  */
+                                taxId: string;
+                                /** @default 00000 */
+                                branchCode: string;
+                                /** @default  */
+                                branchName: string;
+                                /** @default  */
+                                address: string;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tax/bill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The VAT of a rental bill, worked out for the bill screen and the printed bill
+         * @description `appointmentId` = any piece of the bill. `tax` null while the shop is not VAT registered (never 409: the screen may ask unconditionally) or the bill has no live piece. Otherwise the lines (VAT-able ones, the discount negative, the refundable deposit apart as `vatable` false), `baseMinor` (ราคาก่อนภาษี) + `vatMinor` = `totalMinor`, `nonVatMinor` (เงินประกัน ไม่มีภาษี), `grandTotalMinor` = total + non-VAT, and the `seller` (legal name, tax id, branch, address, `rateBp`, `pricesIncludeVat`) as it prints in the header. The same figures a tax invoice issued now would carry.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `bills:read`. Module: `checkout`.
+         */
+        get: {
+            parameters: {
+                query: {
+                    appointmentId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                tax: {
+                                    seller: {
+                                        legalName: string;
+                                        taxId: string;
+                                        branchCode: string;
+                                        branchName: string;
+                                        address: string;
+                                        rateBp: number;
+                                        pricesIncludeVat: boolean;
+                                    };
+                                    lines: {
+                                        description: string;
+                                        qty: number;
+                                        unitMinor: number;
+                                        amountMinor: number;
+                                        vatable: boolean;
+                                    }[];
+                                    baseMinor: number;
+                                    vatMinor: number;
+                                    totalMinor: number;
+                                    nonVatMinor: number;
+                                    grandTotalMinor: number;
+                                } | null;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tax/buyer-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The buyer the customer asked a full tax invoice for (online booking), to prefill the form
+         * @description Needs `customers:read` as well (403 without). `buyer` null when the bill has no request or it cannot be read. Audited `tax.buyer_request_read`.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `bills:read`. Module: `checkout`.
+         */
+        get: {
+            parameters: {
+                query: {
+                    appointmentId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                buyer: {
+                                    name: string;
+                                    taxId: string;
+                                    branch: string;
+                                    address: string;
+                                } | null;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tax/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tax documents of a month and / or of one rental bill
+         * @description `month` = shop-local `YYYY-MM`; `appointmentId` = any piece of a bill (its documents, credit notes included). Oldest first. 409 `TAX_NOT_REGISTERED`.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `bills:read`. Module: `checkout`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    month?: string;
+                    appointmentId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                /** @enum {string} */
+                                kind: "full" | "abbreviated" | "credit_note";
+                                number: string;
+                                issuedAt: string;
+                                appointmentId: string;
+                                orderNo: string | null;
+                                baseMinor: number;
+                                vatMinor: number;
+                                totalMinor: number;
+                                nonVatMinor: number;
+                                refDocumentId: string | null;
+                                refNumber: string | null;
+                                reason: string | null;
+                                creditedMinor: number;
+                                voidedAt: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Issue a full or abbreviated tax invoice from a rental bill
+         * @description `appointmentId` = any piece of the bill; the document covers every live piece (rent, shipping, fees, a deposit the shop kept: VAT; the refundable security deposit: separate non-VAT line). Idempotent per bill and kind: pressing again returns the document already issued, unless it was credited in full / voided. A full invoice takes `buyer`, else the customer's online request, else 400. 409 `TAX_NOT_REGISTERED` when the shop is not VAT registered; 409 `CONFLICT` `nothing_to_invoice`. Numbers `INV69-000001` / `ABB69-000001` (Buddhist year), gap-free. Audited `tax.document_issued`.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `bills:write`. Module: `checkout`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind: "full" | "abbreviated";
+                        appointmentId: string;
+                        buyer?: {
+                            name: string;
+                            taxId: string;
+                            branch: string;
+                            address: string;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                /** @enum {string} */
+                                kind: "full" | "abbreviated" | "credit_note";
+                                number: string;
+                                issuedAt: string;
+                                appointmentId: string;
+                                orderNo: string | null;
+                                baseMinor: number;
+                                vatMinor: number;
+                                totalMinor: number;
+                                nonVatMinor: number;
+                                refDocumentId: string | null;
+                                refNumber: string | null;
+                                reason: string | null;
+                                creditedMinor: number;
+                                voidedAt: string | null;
+                                buyer: {
+                                    name: string;
+                                    taxId: string;
+                                    branch: string;
+                                    address: string;
+                                } | null;
+                                seller: {
+                                    legalName: string;
+                                    taxId: string;
+                                    branchCode: string;
+                                    branchName: string;
+                                    address: string;
+                                    rateBp: number;
+                                    pricesIncludeVat: boolean;
+                                };
+                                lines: {
+                                    description: string;
+                                    qty: number;
+                                    unitMinor: number;
+                                    amountMinor: number;
+                                    vatable: boolean;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tax/documents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One tax document with its lines, seller (as at the issue) and buyer
+         * @description `buyer` is opened only with `customers:read` (null otherwise, and for an abbreviated invoice); that read is audited `tax.document_read`.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `bills:read`. Module: `checkout`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                /** @enum {string} */
+                                kind: "full" | "abbreviated" | "credit_note";
+                                number: string;
+                                issuedAt: string;
+                                appointmentId: string;
+                                orderNo: string | null;
+                                baseMinor: number;
+                                vatMinor: number;
+                                totalMinor: number;
+                                nonVatMinor: number;
+                                refDocumentId: string | null;
+                                refNumber: string | null;
+                                reason: string | null;
+                                creditedMinor: number;
+                                voidedAt: string | null;
+                                buyer: {
+                                    name: string;
+                                    taxId: string;
+                                    branch: string;
+                                    address: string;
+                                } | null;
+                                seller: {
+                                    legalName: string;
+                                    taxId: string;
+                                    branchCode: string;
+                                    branchName: string;
+                                    address: string;
+                                    rateBp: number;
+                                    pricesIncludeVat: boolean;
+                                };
+                                lines: {
+                                    description: string;
+                                    qty: number;
+                                    unitMinor: number;
+                                    amountMinor: number;
+                                    vatable: boolean;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tax/documents/{id}/credit-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Issue a credit note (ใบลดหนี้) against a tax invoice
+         * @description `amountMinor` = the VAT-part total (base + VAT) to credit, default everything left on the invoice; the VAT in it is the invoice's own share. Several credit notes may follow one invoice until it is credited in full (then 409 `CONFLICT` `already_credited`; a new invoice may be issued for the bill). 400 above what is left. Number `CN69-000001`. The report counts it negative. Audited `tax.credit_note_issued`.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `bills:void`. Module: `checkout`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                        amountMinor?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                /** @enum {string} */
+                                kind: "full" | "abbreviated" | "credit_note";
+                                number: string;
+                                issuedAt: string;
+                                appointmentId: string;
+                                orderNo: string | null;
+                                baseMinor: number;
+                                vatMinor: number;
+                                totalMinor: number;
+                                nonVatMinor: number;
+                                refDocumentId: string | null;
+                                refNumber: string | null;
+                                reason: string | null;
+                                creditedMinor: number;
+                                voidedAt: string | null;
+                                buyer: {
+                                    name: string;
+                                    taxId: string;
+                                    branch: string;
+                                    address: string;
+                                } | null;
+                                seller: {
+                                    legalName: string;
+                                    taxId: string;
+                                    branchCode: string;
+                                    branchName: string;
+                                    address: string;
+                                    rateBp: number;
+                                    pricesIncludeVat: boolean;
+                                };
+                                lines: {
+                                    description: string;
+                                    qty: number;
+                                    unitMinor: number;
+                                    amountMinor: number;
+                                    vatable: boolean;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tax/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * ภาษีขาย (output tax) of a month for the ภ.พ.30
+         * @description One row per document of the shop-local month, oldest first; credit notes negative, in the totals too. Buyer name / tax id / branch only with `customers:read` (null otherwise; one audit row `tax.report_read`). 409 `TAX_NOT_REGISTERED`.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `bills:read`. Module: `checkout`.
+         */
+        get: {
+            parameters: {
+                query: {
+                    month: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                month: string;
+                                rows: {
+                                    date: string;
+                                    number: string;
+                                    /** @enum {string} */
+                                    kind: "full" | "abbreviated" | "credit_note";
+                                    buyerName: string | null;
+                                    buyerTaxId: string | null;
+                                    branch: string | null;
+                                    baseMinor: number;
+                                    vatMinor: number;
+                                    totalMinor: number;
+                                }[];
+                                totals: {
+                                    baseMinor: number;
+                                    vatMinor: number;
+                                    totalMinor: number;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ratings/summary": {
         parameters: {
             query?: never;
@@ -85907,7 +87344,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    filter?: "needs_action" | "done" | "all" | "unread" | "case_pending" | "case_taken";
+                    filter?: "needs_action" | "done" | "all" | "unread" | "case_pending" | "case_taken" | "ai_handoff";
                     q?: string;
                     limit?: number;
                 };
@@ -85942,6 +87379,10 @@ export interface paths {
                                     actionReason: string | null;
                                     actionAt: string | null;
                                     actionBy: string | null;
+                                    handoff: {
+                                        reason: string;
+                                        at: string;
+                                    } | null;
                                     paused: boolean;
                                     pausedUntil: string | null;
                                     /** @enum {string|null} */
@@ -86162,6 +87603,122 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ai-chat/inbox/socket-ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A one-time ticket (valid 60 seconds) for the live socket `GET /ai-chat/inbox/socket?ticket=…` (a WebSocket upgrade, not listed here): a browser cannot set the tenant / impersonation headers on a WebSocket, so the ticket carries who and which shop. The socket sends `{type: "message.created" | "conversation.updated", threadId?}` when the shop’s inbox changes and `{type: "ping"}` every 25 seconds
+         * @description Requires header `X-Tenant-Id`. Permission: `ai_chat:read`. Module: `core`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Ticket */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                ticket: string;
+                                expiresIn: number;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ai-chat/inbox/stickers": {
         parameters: {
             query?: never;
@@ -86330,6 +87887,10 @@ export interface paths {
                                     actionReason: string | null;
                                     actionAt: string | null;
                                     actionBy: string | null;
+                                    handoff: {
+                                        reason: string;
+                                        at: string;
+                                    } | null;
                                     paused: boolean;
                                     pausedUntil: string | null;
                                     /** @enum {string|null} */
@@ -86695,6 +88256,10 @@ export interface paths {
                                 actionReason: string | null;
                                 actionAt: string | null;
                                 actionBy: string | null;
+                                handoff: {
+                                    reason: string;
+                                    at: string;
+                                } | null;
                                 paused: boolean;
                                 pausedUntil: string | null;
                                 /** @enum {string|null} */
@@ -86840,6 +88405,10 @@ export interface paths {
                                 actionReason: string | null;
                                 actionAt: string | null;
                                 actionBy: string | null;
+                                handoff: {
+                                    reason: string;
+                                    at: string;
+                                } | null;
                                 paused: boolean;
                                 pausedUntil: string | null;
                                 /** @enum {string|null} */
@@ -86985,6 +88554,10 @@ export interface paths {
                                 actionReason: string | null;
                                 actionAt: string | null;
                                 actionBy: string | null;
+                                handoff: {
+                                    reason: string;
+                                    at: string;
+                                } | null;
                                 paused: boolean;
                                 pausedUntil: string | null;
                                 /** @enum {string|null} */
@@ -87137,6 +88710,10 @@ export interface paths {
                                     actionReason: string | null;
                                     actionAt: string | null;
                                     actionBy: string | null;
+                                    handoff: {
+                                        reason: string;
+                                        at: string;
+                                    } | null;
                                     paused: boolean;
                                     pausedUntil: string | null;
                                     /** @enum {string|null} */
@@ -87307,6 +88884,10 @@ export interface paths {
                                     actionReason: string | null;
                                     actionAt: string | null;
                                     actionBy: string | null;
+                                    handoff: {
+                                        reason: string;
+                                        at: string;
+                                    } | null;
                                     paused: boolean;
                                     pausedUntil: string | null;
                                     /** @enum {string|null} */
@@ -87543,6 +89124,10 @@ export interface paths {
                                     actionReason: string | null;
                                     actionAt: string | null;
                                     actionBy: string | null;
+                                    handoff: {
+                                        reason: string;
+                                        at: string;
+                                    } | null;
                                     paused: boolean;
                                     pausedUntil: string | null;
                                     /** @enum {string|null} */
@@ -87874,6 +89459,10 @@ export interface paths {
                                     actionReason: string | null;
                                     actionAt: string | null;
                                     actionBy: string | null;
+                                    handoff: {
+                                        reason: string;
+                                        at: string;
+                                    } | null;
                                     paused: boolean;
                                     pausedUntil: string | null;
                                     /** @enum {string|null} */
@@ -94298,6 +95887,30 @@ export interface paths {
                                     phone: string | null;
                                     footer: string | null;
                                 } | null;
+                                tax: {
+                                    seller: {
+                                        legalName: string;
+                                        taxId: string;
+                                        branchCode: string;
+                                        branchName: string;
+                                        address: string;
+                                        rateBp: number;
+                                        pricesIncludeVat: boolean;
+                                    };
+                                    lines: {
+                                        description: string;
+                                        qty: number;
+                                        unitMinor: number;
+                                        amountMinor: number;
+                                        vatable: boolean;
+                                    }[];
+                                    baseMinor: number;
+                                    vatMinor: number;
+                                    totalMinor: number;
+                                    nonVatMinor: number;
+                                    grandTotalMinor: number;
+                                } | null;
+                                abbreviatedTaxNumber: string | null;
                             };
                         };
                     };
@@ -168876,7 +170489,7 @@ export interface components {
         ErrorBody: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "MODULE_DISABLED" | "PLAN_LIMIT_REACHED" | "PLAN_FEATURE_REQUIRED" | "TENANT_REQUIRED" | "TENANT_ACCESS_DENIED" | "NOT_FOUND" | "CONFLICT" | "APPOINTMENT_SLOT_TAKEN" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "VERSION_MISMATCH" | "SETTINGS_CHANGED" | "INVITE_INVALID" | "INVITE_EXPIRED" | "INVITE_ALREADY_ACCEPTED" | "TURNSTILE_FAILED" | "RULE_INVALID" | "ANONYMITY_THRESHOLD" | "RATE_LIMITED" | "INVALID_TRANSITION" | "SLOT_NOT_BOOKABLE" | "PACKAGE_NOT_USABLE" | "IF_MATCH_REQUIRED" | "PIN_INVALID" | "ISSUE_PIN_REQUIRED" | "ISSUE_PIN_WRONG" | "PERIOD_CLOSED" | "RECORD_LOCKED" | "LEDGER_PENDING" | "CLOSE_BLOCKED" | "ALREADY_CLOSED" | "BILL_NOT_EDITABLE" | "APPROVAL_PENDING" | "APPROVAL_REQUIRED" | "APPROVAL_INVALID" | "APPROVAL_EXPIRED" | "APPROVAL_USED" | "APPROVAL_MISMATCH" | "APPROVAL_PIN_LOCKED" | "CHECKOUT_RULE" | "PRODUCT_CODE_TAKEN" | "PRODUCT_IN_USE" | "PRODUCT_UNIT_LOCKED" | "STOCK_INSUFFICIENT" | "PERFORMER_REQUIRED" | "CLINICAL_CONSENT_REQUIRED" | "CLINICAL_RECORD_LOCKED" | "CASH_SESSION_REQUIRED" | "CASH_SESSION_OPEN" | "DEPOSIT_ALREADY_TAKEN" | "NOT_A_DEMO_TENANT" | "NOT_A_RENTAL_TENANT" | "DEMO_PREREQUISITE_MISSING" | "PROMPTPAY_NOT_CONFIGURED" | "TWO_FACTOR_REQUIRED" | "TWO_FACTOR_INVALID" | "EMAIL_NOT_VERIFIED" | "IMPORT_INVALID" | "CHANNEL_NOT_CONFIGURED" | "AI_NOT_CONFIGURED" | "AI_TEST_LIMIT_REACHED" | "AI_UNAVAILABLE" | "CHANNEL_VERIFY_FAILED" | "CANCELLATION_WINDOW_PASSED" | "LIFF_LINK_FAILED" | "ONLINE_BOOKING_DISABLED" | "WALK_IN_DISABLED" | "CONSENT_REQUIRED" | "TERMS_NOT_ACCEPTED" | "ATTACHMENTS_REQUIRED" | "TEMPLATE_INVALID" | "PAY_TERMS_REQUIRED" | "PAYMENT_FAILED" | "SUBSCRIPTION_REQUIRED" | "IP_NOT_ALLOWED" | "INTERNAL";
+                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "MODULE_DISABLED" | "PLAN_LIMIT_REACHED" | "PLAN_FEATURE_REQUIRED" | "TENANT_REQUIRED" | "TENANT_ACCESS_DENIED" | "NOT_FOUND" | "CONFLICT" | "APPOINTMENT_SLOT_TAKEN" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "VERSION_MISMATCH" | "SETTINGS_CHANGED" | "INVITE_INVALID" | "INVITE_EXPIRED" | "INVITE_ALREADY_ACCEPTED" | "TURNSTILE_FAILED" | "RULE_INVALID" | "ANONYMITY_THRESHOLD" | "RATE_LIMITED" | "INVALID_TRANSITION" | "SLOT_NOT_BOOKABLE" | "PACKAGE_NOT_USABLE" | "IF_MATCH_REQUIRED" | "PIN_INVALID" | "ISSUE_PIN_REQUIRED" | "ISSUE_PIN_WRONG" | "PERIOD_CLOSED" | "RECORD_LOCKED" | "LEDGER_PENDING" | "CLOSE_BLOCKED" | "ALREADY_CLOSED" | "BILL_NOT_EDITABLE" | "APPROVAL_PENDING" | "APPROVAL_REQUIRED" | "APPROVAL_INVALID" | "APPROVAL_EXPIRED" | "APPROVAL_USED" | "APPROVAL_MISMATCH" | "APPROVAL_PIN_LOCKED" | "CHECKOUT_RULE" | "PRODUCT_CODE_TAKEN" | "PRODUCT_IN_USE" | "PRODUCT_UNIT_LOCKED" | "STOCK_INSUFFICIENT" | "PERFORMER_REQUIRED" | "CLINICAL_CONSENT_REQUIRED" | "CLINICAL_RECORD_LOCKED" | "CASH_SESSION_REQUIRED" | "CASH_SESSION_OPEN" | "DEPOSIT_ALREADY_TAKEN" | "NOT_A_DEMO_TENANT" | "NOT_A_RENTAL_TENANT" | "DEMO_PREREQUISITE_MISSING" | "PROMPTPAY_NOT_CONFIGURED" | "TAX_NOT_REGISTERED" | "TWO_FACTOR_REQUIRED" | "TWO_FACTOR_INVALID" | "EMAIL_NOT_VERIFIED" | "IMPORT_INVALID" | "CHANNEL_NOT_CONFIGURED" | "AI_NOT_CONFIGURED" | "AI_TEST_LIMIT_REACHED" | "AI_UNAVAILABLE" | "CHANNEL_VERIFY_FAILED" | "CANCELLATION_WINDOW_PASSED" | "LIFF_LINK_FAILED" | "ONLINE_BOOKING_DISABLED" | "WALK_IN_DISABLED" | "CONSENT_REQUIRED" | "TERMS_NOT_ACCEPTED" | "ATTACHMENTS_REQUIRED" | "TEMPLATE_INVALID" | "PAY_TERMS_REQUIRED" | "PAYMENT_FAILED" | "SUBSCRIPTION_REQUIRED" | "IP_NOT_ALLOWED" | "INTERNAL";
                 message: string;
                 details?: unknown;
                 requestId: string;

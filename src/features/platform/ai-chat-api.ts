@@ -34,6 +34,7 @@ export const useAiChatTopup = (id: string) =>
 export type AiTestBody = ApiBody<'/v1/platform/tenants/{id}/ai-chat/test', 'post'>;
 export type AiTestResult = ApiItem<'/v1/platform/tenants/{id}/ai-chat/test', 'post'>;
 export type AiFollower = ApiItem<'/v1/platform/tenants/{id}/ai-chat/followers'>[number];
+export type CoreupContact = ApiItem<'/v1/platform/tenants/{id}/ai-chat/coreup-contacts'>[number];
 
 /** "ลองคุยกับ AI" as the CoreUp team: the real AI on the shop's data; no LINE, no history, no quota (audited). */
 export const useAiTestAdmin = (id: string) =>
@@ -53,6 +54,18 @@ export const useAiFollowersAdmin = (id: string, q: string) =>
           api.GET('/v1/platform/tenants/{id}/ai-chat/followers', {
             params: { path: { id }, query: q ? { q } : {} },
           }),
+        )
+      ).data,
+  );
+
+/** Contacts of CoreUp's own LINE OA linked to the shop: who may get its urgent hand-over alerts. */
+export const useCoreupContacts = (id: string) =>
+  useTenantQuery(
+    ['platform', 'tenant', id, 'ai-chat', 'coreup-contacts'],
+    async () =>
+      (
+        await unwrap(
+          api.GET('/v1/platform/tenants/{id}/ai-chat/coreup-contacts', { params: { path: { id } } }),
         )
       ).data,
   );

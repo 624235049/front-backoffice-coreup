@@ -1469,6 +1469,19 @@
     "onToast": "The CoreUp team may now reply to the shop's customers.",
     "offToast": "The CoreUp team can no longer reply to the shop's customers."
   },
+  "urgentLine": {
+    "label": "Urgent alerts on CoreUp's LINE",
+    "hint": "When the AI hands a shop's chat over as urgent (red \"AI handed over\" badge), CoreUp sends a private message on CoreUp's LINE to the people picked below, at most once per customer per 30 minutes. Things the AI handled itself are not sent.",
+    "onToast": "Urgent alerts on CoreUp's LINE are on.",
+    "offToast": "Urgent alerts on CoreUp's LINE are off.",
+    "nobody": "Switched on but nobody is picked, so no message will be sent.",
+    "pickTitle": "Who gets the message ({{n}}/{{max}})",
+    "noContacts": "No contact of CoreUp's LINE is linked to this shop yet. Link this person's chat to the shop in the customer chats page first.",
+    "unnamed": "No name",
+    "unlinked": "No longer linked to this shop",
+    "pick": "Pick",
+    "remove": "Remove"
+  },
   "aiChat": {
     "title": "AI chat on LINE OA",
     "hint": "Add-on at {{monthly}} a month with {{included}} messages; top-up {{topupMessages}} messages for {{topup}}. Any plan; the shop must have LINE OA connected. Charges appear on the next invoice automatically.",

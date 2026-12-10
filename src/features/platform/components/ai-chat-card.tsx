@@ -25,6 +25,7 @@ import { AiFreeGrant } from './ai-free-grant';
 import { AiModeSelect } from './ai-mode-select';
 import { AiModelSelect } from './ai-model-select';
 import { AiTestChat } from './ai-test-chat';
+import { UrgentCoreupLine } from './urgent-coreup-line';
 
 /** Tenant detail › "AI ตอบแชท": switch the add-on on a shop, set its quota, add a ฿290 top-up, see usage and cost. */
 /** Add-on prices as the admin edited them, formatted for the card texts. */
@@ -157,6 +158,8 @@ function Body({
       ) : null}
 
       {children}
+
+      {demo ? null : <UrgentCoreupLine id={id} d={d} />}
 
       {on ? <AiModeSelect id={id} d={d} /> : null}
 
