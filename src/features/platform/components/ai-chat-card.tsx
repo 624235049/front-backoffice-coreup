@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { useCan } from '@/lib/permissions';
 import {
   type AiChatAdmin,
@@ -22,6 +21,7 @@ import { formatMoney, useIntlLocale } from '../format';
 import { AiAudienceCard } from './ai-audience-card';
 import { AiDemoShops } from './ai-demo-shops';
 import { AiFreeGrant } from './ai-free-grant';
+import { AiKnowledgeTopics, topicsValid } from './ai-knowledge-topics';
 import { AiModeSelect } from './ai-mode-select';
 import { AiModelSelect } from './ai-model-select';
 import { AiTestChat } from './ai-test-chat';
@@ -95,8 +95,11 @@ function Body({
   const [quota, setQuota] = useState(String(d.monthlyQuota));
   const [confirmTopup, setConfirmTopup] = useState(false);
   const test = useAiTestAdmin(id);
-  const [knowledge, setKnowledge] = useState(d.knowledge);
-  useEffect(() => setKnowledge(d.knowledge), [d.knowledge]);
+  const [topics, setTopics] = useState(d.knowledgeTopics);
+  const savedTopics = JSON.stringify(d.knowledgeTopics);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset only when the saved list really changes, not on every refetch
+  useEffect(() => setTopics(d.knowledgeTopics), [savedTopics]);
+  const topicsDirty = JSON.stringify(topics) !== savedTopics;
   const quotaValue = /^\d+$/.test(quota.trim()) ? Number(quota.trim()) : null;
   const n = (v: number) => v.toLocaleString(locale);
   // the package includes the AI messages (`ai_messages_month`): the AI runs without the add-on switch
@@ -298,35 +301,30 @@ function Body({
       {demo ? null : (
         <>
           <section className="grid gap-2" data-testid="ai-knowledge">
-            <label htmlFor="ai-chat-knowledge" className="text-sm font-medium">
-              {t('aiChat.knowledge')}
-            </label>
+            <span className="text-sm font-medium">{t('aiChat.knowledge')}</span>
             <p className="text-xs text-muted-foreground">{t('aiChat.knowledgeHint')}</p>
-            <Textarea
-              id="ai-chat-knowledge"
-              rows={5}
-              maxLength={3000}
-              value={knowledge}
-              disabled={!canWrite}
-              onChange={(e) => setKnowledge(e.target.value)}
-            />
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-muted-foreground">
-                {knowledge.length.toLocaleString(locale)} / 3,000
-              </span>
-              <Button
-                variant="outline"
-                disabled={!canWrite || patch.isPending || knowledge === d.knowledge}
-                onClick={() =>
-                  patch.mutate({ knowledge }, { onSuccess: () => toast.success(t('aiChat.saved')) })
-                }
-              >
-                {t('aiChat.knowledgeSave')}
-              </Button>
-            </div>
+            <AiKnowledgeTopics topics={topics} onChange={setTopics} disabled={!canWrite} />
+            <Button
+              variant="outline"
+              className="w-fit justify-self-end"
+              disabled={!canWrite || patch.isPending || !topicsDirty || !topicsValid(topics)}
+              onClick={() =>
+                patch.mutate(
+                  // the old single text keeps no special id once saved as a topic
+                  {
+                    knowledgeTopics: topics.map((x) =>
+                      x.id === 'legacy' ? { ...x, id: crypto.randomUUID() } : x,
+                    ),
+                  },
+                  { onSuccess: () => toast.success(t('aiChat.saved')) },
+                )
+              }
+            >
+              {t('aiChat.knowledgeSave')}
+            </Button>
           </section>
 
-          <AiTestChat send={test.mutateAsync} knowledge={knowledge} savedKnowledge={d.knowledge} />
+          <AiTestChat send={test.mutateAsync} knowledge={topics} savedKnowledge={d.knowledgeTopics} />
         </>
       )}
     </>

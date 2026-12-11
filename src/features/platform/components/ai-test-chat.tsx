@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import type { AiTestBody, AiTestResult } from '../ai-chat-api';
+import type { KnowledgeTopic } from './ai-knowledge-topics';
 
 const MAX_TURNS = 12;
 const PRESETS = [
@@ -26,7 +27,7 @@ const baht = (minor: number) =>
 /**
  * "ลองคุยกับ AI": a chat box with LINE-style bubbles. Every AI answer carries what the AI looked up ("ข้อมูลที่ AI ใช้ตอบ"),
  * so a wrong answer can be traced to its data. Nothing here reaches a customer or the quota.
- * `knowledge` = the extra-knowledge text on screen (sent as an unsaved override when it differs from the saved one).
+ * `knowledge` = the knowledge topics on screen (sent as an unsaved override when they differ from the saved ones).
  */
 export function AiTestChat({
   send,
@@ -34,8 +35,8 @@ export function AiTestChat({
   savedKnowledge,
 }: {
   send: (body: AiTestBody) => Promise<AiTestResult>;
-  knowledge: string;
-  savedKnowledge: string;
+  knowledge: KnowledgeTopic[];
+  savedKnowledge: KnowledgeTopic[];
 }) {
   const { t } = useTranslation('platform');
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -43,7 +44,7 @@ export function AiTestChat({
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
   const end = useRef<HTMLDivElement>(null);
-  const tryingUnsaved = knowledge !== savedKnowledge;
+  const tryingUnsaved = JSON.stringify(knowledge) !== JSON.stringify(savedKnowledge);
 
   async function ask(text: string) {
     const said = text.trim();

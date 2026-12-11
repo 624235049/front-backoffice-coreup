@@ -14466,7 +14466,12 @@ export interface paths {
                                 /** @enum {string|null} */
                                 model: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5" | "gpt-6-luna" | "gpt-5.6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol" | "gpt-6.2-astra" | null;
                                 defaultModel: string;
-                                knowledge: string;
+                                knowledgeTopics: {
+                                    id: string;
+                                    title: string;
+                                    body: string;
+                                    on: boolean;
+                                }[];
                                 demoShops: {
                                     tenantId: string;
                                     label: string;
@@ -14628,7 +14633,12 @@ export interface paths {
                             enabled: boolean;
                             lineUserIds: string[];
                         };
-                        knowledge?: string;
+                        knowledgeTopics?: {
+                            id: string;
+                            title: string;
+                            body: string;
+                            on: boolean;
+                        }[];
                         monthlyQuota?: number;
                         enabledUntil?: string;
                         free?: boolean;
@@ -14656,7 +14666,12 @@ export interface paths {
                                 /** @enum {string|null} */
                                 model: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5" | "gpt-6-luna" | "gpt-5.6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol" | "gpt-6.2-astra" | null;
                                 defaultModel: string;
-                                knowledge: string;
+                                knowledgeTopics: {
+                                    id: string;
+                                    title: string;
+                                    body: string;
+                                    on: boolean;
+                                }[];
                                 demoShops: {
                                     tenantId: string;
                                     label: string;
@@ -14822,7 +14837,12 @@ export interface paths {
                                 /** @enum {string|null} */
                                 model: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5" | "gpt-6-luna" | "gpt-5.6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol" | "gpt-6.2-astra" | null;
                                 defaultModel: string;
-                                knowledge: string;
+                                knowledgeTopics: {
+                                    id: string;
+                                    title: string;
+                                    body: string;
+                                    on: boolean;
+                                }[];
                                 demoShops: {
                                     tenantId: string;
                                     label: string;
@@ -15226,7 +15246,12 @@ export interface paths {
                                 [key: string]: unknown;
                             } | null;
                         }[];
-                        knowledgeOverride?: string;
+                        knowledgeOverride?: {
+                            id: string;
+                            title: string;
+                            body: string;
+                            on: boolean;
+                        }[];
                         pictures?: {
                             /** @enum {string} */
                             mediaType: "image/jpeg" | "image/png" | "image/webp" | "image/gif";
@@ -86466,7 +86491,12 @@ export interface paths {
                                     lineUserId: string;
                                     label: string;
                                 }[];
-                                knowledge: string;
+                                knowledgeTopics: {
+                                    id: string;
+                                    title: string;
+                                    body: string;
+                                    on: boolean;
+                                }[];
                                 rentalShop: boolean;
                                 dress: {
                                     /** @default {} */
@@ -86600,7 +86630,7 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Switch the AI on/off and set the extra knowledge text (≤ 10,000 characters)
+         * Switch the AI on/off and set the knowledge topics (≤ 40, ≤ 10,000 characters together)
          * @description Requires header `X-Tenant-Id`. Permission: `ai_chat:manage`. Module: `core`.
          *
          *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
@@ -86624,7 +86654,12 @@ export interface paths {
                             lineUserId: string;
                             label: string;
                         }[];
-                        knowledge?: string;
+                        knowledgeTopics?: {
+                            id: string;
+                            title: string;
+                            body: string;
+                            on: boolean;
+                        }[];
                         dress?: {
                             /** @default {} */
                             facts?: {
@@ -86676,7 +86711,12 @@ export interface paths {
                                     lineUserId: string;
                                     label: string;
                                 }[];
-                                knowledge: string;
+                                knowledgeTopics: {
+                                    id: string;
+                                    title: string;
+                                    body: string;
+                                    on: boolean;
+                                }[];
                                 rentalShop: boolean;
                                 dress: {
                                     /** @default {} */
@@ -86848,7 +86888,12 @@ export interface paths {
                                     lineUserId: string;
                                     label: string;
                                 }[];
-                                knowledge: string;
+                                knowledgeTopics: {
+                                    id: string;
+                                    title: string;
+                                    body: string;
+                                    on: boolean;
+                                }[];
                                 rentalShop: boolean;
                                 dress: {
                                     /** @default {} */
@@ -88601,7 +88646,12 @@ export interface paths {
                                 [key: string]: unknown;
                             } | null;
                         }[];
-                        knowledgeOverride?: string;
+                        knowledgeOverride?: {
+                            id: string;
+                            title: string;
+                            body: string;
+                            on: boolean;
+                        }[];
                         pictures?: {
                             /** @enum {string} */
                             mediaType: "image/jpeg" | "image/png" | "image/webp" | "image/gif";
