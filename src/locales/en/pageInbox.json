@@ -40,7 +40,9 @@
     "typeLabel": "Shop type",
     "channel": "Channel",
     "status": "Work status",
-    "allStatuses": "All statuses"
+    "allStatuses": "All statuses",
+    "tagLabel": "Tag",
+    "allTags": "All tags"
   },
   "window": {
     "free": "Free reply: {{time}} left",
@@ -293,6 +295,24 @@
     "hint": "For the team only, never sent to the customer",
     "placeholder": "Note for the team, e.g. which shop, what is stuck",
     "add": "Add note",
-    "empty": "No notes yet"
+    "empty": "No notes yet",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "pinned": "Pinned",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this note?",
+    "count_one": "{{count}} note",
+    "count_other": "{{count}} notes"
+  },
+  "tags": {
+    "title": "Tags",
+    "empty": "No tags yet, e.g. the shop's name",
+    "placeholder": "Type or pick a tag",
+    "add": "Add tag",
+    "remove": "Remove tag {{name}}",
+    "max": "Up to 20 tags"
   }
 }

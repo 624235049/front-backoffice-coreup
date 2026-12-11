@@ -1,5 +1,14 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Flame, HandHelping, MailOpen, PanelRight, Store, UserRound } from 'lucide-react';
+import {
+  ArrowLeft,
+  Flame,
+  HandHelping,
+  MailOpen,
+  NotebookPen,
+  PanelRight,
+  Store,
+  UserRound,
+} from 'lucide-react';
 import { Fragment, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -18,6 +27,7 @@ import {
 } from '../api';
 import { useChatTime } from '../lib/time';
 import { ChannelIcon } from './channel-icon';
+import { TagChips } from './chat-notes';
 import { Composer } from './composer';
 import { LineComposer } from './line-composer';
 import { SidePanel } from './side-panel';
@@ -168,11 +178,14 @@ export function Conversation({
   onBack,
   panelOpen,
   onPanel,
+  allTags,
 }: {
   id: string;
   onBack: () => void;
   panelOpen: boolean;
   onPanel: () => void;
+  /** every tag the team uses (the list's), for the tag picker */
+  allTags: string[];
 }) {
   const { t } = useTranslation('pageInbox');
   const q = usePageConversation(id);
@@ -243,6 +256,10 @@ export function Conversation({
             {c.hot ? (
               <Flame className="size-4 shrink-0 text-warning" aria-label={t('conversation.hot')} />
             ) : null}
+            {/* phones: the name needs the room; the tags are on the list row and in the panel */}
+            <span className="min-w-0 max-lg:hidden">
+              <TagChips tags={c.tags} />
+            </span>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <ChannelIcon channel={c.channel} />
@@ -337,6 +354,26 @@ export function Conversation({
             <HandHelping aria-hidden /> {t('conversation.staffDone')}
           </Button>
         )}
+        {d.notes.length > 0 ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="gap-1 px-2"
+            aria-label={t('notes.count', { count: d.notes.length })}
+            title={t('notes.count', { count: d.notes.length })}
+            onClick={() => {
+              if (!panelOpen) onPanel();
+              requestAnimationFrame(() =>
+                document.getElementById('chat-notes')?.scrollIntoView({ block: 'start' }),
+              );
+            }}
+            data-testid="notes-count"
+          >
+            <NotebookPen aria-hidden />
+            <span className="tabular-nums">{d.notes.length}</span>
+          </Button>
+        ) : null}
         <Button
           type="button"
           variant="ghost"
@@ -395,7 +432,9 @@ export function Conversation({
           </div>
           {isLine ? <LineComposer detail={d} /> : <Composer detail={d} />}
         </div>
-        {panelOpen ? <SidePanel conversation={c} lead={d.line?.lead ?? null} notes={d.notes} /> : null}
+        {panelOpen ? (
+          <SidePanel conversation={c} lead={d.line?.lead ?? null} notes={d.notes} allTags={allTags} />
+        ) : null}
       </div>
     </>
   );

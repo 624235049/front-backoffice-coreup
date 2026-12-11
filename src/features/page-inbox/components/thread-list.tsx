@@ -18,6 +18,7 @@ import {
 } from '../api';
 import { useChatTime, useNow } from '../lib/time';
 import { ChannelIcon } from './channel-icon';
+import { TagChips } from './chat-notes';
 import { LineQuotaStrip } from './line-quota';
 import { StatusChip } from './status';
 import { WindowBadge } from './window-badge';
@@ -125,6 +126,7 @@ function Row({ c, active, onOpen }: { c: PageConversation; active: boolean; onOp
               <span className="truncate">{c.shop.name}</span>
             </span>
           ) : null}
+          <TagChips tags={c.tags} />
           <span className="flex flex-wrap items-center gap-1.5">
             <StatusChip status={c.status} assignee={c.assignee} />
             <StageChip stage={c.stage} labelled />
@@ -339,6 +341,24 @@ export function ThreadList({
           </select>
         </div>
       ) : null}
+      {(data?.tags.length ?? 0) > 0 || query.tag ? (
+        <div className="flex px-2 pb-1">
+          <select
+            className={selectCls}
+            aria-label={t('filters.tagLabel')}
+            value={query.tag ?? ''}
+            onChange={(e) => onQuery({ ...query, tag: e.target.value || undefined })}
+            data-testid="tag-filter"
+          >
+            <option value="">{t('filters.allTags')}</option>
+            {(data?.tags ?? []).map((tag) => (
+              <option key={tag} value={tag}>
+                {tag}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
       <div className="flex items-center gap-1.5 px-2 pb-2">
         <div className="relative min-w-0 flex-1">
           <Search
@@ -375,7 +395,7 @@ export function ThreadList({
           <div className="flex flex-col items-center gap-2 px-6 py-12 text-center text-sm text-muted-foreground">
             <Inbox className="size-8" aria-hidden />
             <div className="font-medium text-foreground">{t('list.empty')}</div>
-            {filter === 'all' && !query.stage && !query.q ? <p>{t('list.emptyAll')}</p> : null}
+            {filter === 'all' && !query.stage && !query.q && !query.tag ? <p>{t('list.emptyAll')}</p> : null}
           </div>
         )}
       </div>

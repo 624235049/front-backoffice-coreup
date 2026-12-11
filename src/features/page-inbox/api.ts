@@ -202,6 +202,35 @@ export const useAddNote = () =>
     ),
   );
 
+export const useUpdateNote = () =>
+  useMut(({ id, noteId, ...body }: { id: string; noteId: string; text?: string; pinned?: boolean }) =>
+    unwrap(
+      api.PATCH('/v1/platform/page-inbox/conversations/{id}/notes/{noteId}', {
+        params: { path: { id, noteId } },
+        body,
+      }),
+    ),
+  );
+
+export const useDeleteNote = () =>
+  useMut(({ id, noteId }: { id: string; noteId: string }) =>
+    unwrap(
+      api.DELETE('/v1/platform/page-inbox/conversations/{id}/notes/{noteId}', {
+        params: { path: { id, noteId } },
+      }),
+    ),
+  );
+
+export const useSetTags = () =>
+  useMut(({ id, tags }: { id: string; tags: string[] }) =>
+    unwrap(
+      api.PUT('/v1/platform/page-inbox/conversations/{id}/tags', {
+        params: { path: { id } },
+        body: { tags },
+      }),
+    ),
+  );
+
 /** Customer shops by name or slug for "ร้านที่เกี่ยวข้อง". */
 export const useShopSearch = (q: string) =>
   useTenantQuery(

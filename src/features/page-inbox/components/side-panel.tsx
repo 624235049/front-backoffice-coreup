@@ -9,9 +9,10 @@ import { useShopPicker } from '@/features/platform/api';
 import { OnboardDialog } from '@/features/platform/components/onboard-dialog';
 import { useCan } from '@/lib/permissions';
 import type { PageConversation, PageDetail, PageNote, PageShopType } from '../api';
-import { useAddNote, useLinkTenant, useSetShop, useShopSearch } from '../api';
+import { useLinkTenant, useSetShop, useShopSearch } from '../api';
 import { useChatTime } from '../lib/time';
 import { ChannelIcon } from './channel-icon';
+import { NotesSection, TagsSection } from './chat-notes';
 import { StageChip } from './thread-list';
 
 /** What the dress / salon / massage / barber lead most likely wants as a trial shop (the template keys of the onboarding dialog). */
@@ -131,60 +132,20 @@ function ShopSection({ conversation: c }: { conversation: PageConversation }) {
   );
 }
 
-/** "โน้ต": internal notes of the team (author + time), never sent to the customer; the newest is on top. */
-function NotesSection({ id, notes }: { id: string; notes: PageNote[] }) {
-  const { t } = useTranslation('pageInbox');
-  const clock = useChatTime(t);
-  const [text, setText] = useState('');
-  const add = useAddNote();
-  return (
-    <section className="mt-4 grid gap-2 border-t pt-3" data-testid="notes-section">
-      <h3 className="text-sm font-semibold">{t('notes.title')}</h3>
-      <p className="text-xs text-muted-foreground">{t('notes.hint')}</p>
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder={t('notes.placeholder')}
-        aria-label={t('notes.placeholder')}
-        maxLength={2000}
-        rows={3}
-        className="rounded-md border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        data-testid="note-text"
-      />
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        disabled={text.trim() === '' || add.isPending}
-        onClick={() => add.mutate({ id, text: text.trim() }, { onSuccess: () => setText('') })}
-        data-testid="note-add"
-      >
-        {t('notes.add')}
-      </Button>
-      {notes.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{t('notes.empty')}</p>
-      ) : (
-        <ul className="grid gap-2" data-testid="note-list">
-          {notes.map((n) => (
-            <li key={n.id} className="rounded-md bg-muted/60 p-2" data-testid="note">
-              <p className="whitespace-pre-wrap break-words text-sm">{n.text}</p>
-              <p className="mt-1 text-[0.7rem] text-muted-foreground">
-                {n.authorName} · {clock.full(n.createdAt)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
 /**
  * Right column: where the customer came from (the ad), their stage and send deadlines, and the shop that was opened for them:
  * "เปิดร้านทดลอง" reuses the team's onboarding dialog (the real create-shop flow) and links the new shop to this chat and its lead;
  * an existing shop can be linked by hand.
  */
-function MetaPanel({ conversation: c, notes }: { conversation: PageConversation; notes: PageNote[] }) {
+function MetaPanel({
+  conversation: c,
+  notes,
+  allTags,
+}: {
+  conversation: PageConversation;
+  notes: PageNote[];
+  allTags: string[];
+}) {
   const { t } = useTranslation('pageInbox');
   const clock = useChatTime(t);
   const canWrite = useCan('platform:write');
@@ -264,6 +225,7 @@ function MetaPanel({ conversation: c, notes }: { conversation: PageConversation;
         </div>
       ) : null}
       <ShopSection conversation={c} />
+      <TagsSection id={c.id} tags={c.tags} allTags={allTags} />
       <NotesSection id={c.id} notes={notes} />
       <OnboardDialog
         open={onboard}
@@ -282,10 +244,12 @@ function LinePanel({
   conversation: c,
   lead,
   notes,
+  allTags,
 }: {
   conversation: PageConversation;
   lead: Lead | null;
   notes: PageNote[];
+  allTags: string[];
 }) {
   const { t } = useTranslation('pageInbox');
   const clock = useChatTime(t);
@@ -322,6 +286,7 @@ function LinePanel({
         {c.blocked ? <Row label={t('side.status')}>{t('row.blocked')}</Row> : null}
       </dl>
       <ShopSection conversation={c} />
+      <TagsSection id={c.id} tags={c.tags} allTags={allTags} />
       <NotesSection id={c.id} notes={notes} />
     </aside>
   );
@@ -331,14 +296,16 @@ export function SidePanel({
   conversation,
   lead,
   notes,
+  allTags,
 }: {
   conversation: PageConversation;
   lead: Lead | null;
   notes: PageNote[];
+  allTags: string[];
 }) {
   return conversation.channel === 'line' ? (
-    <LinePanel conversation={conversation} lead={lead} notes={notes} />
+    <LinePanel conversation={conversation} lead={lead} notes={notes} allTags={allTags} />
   ) : (
-    <MetaPanel conversation={conversation} notes={notes} />
+    <MetaPanel conversation={conversation} notes={notes} allTags={allTags} />
   );
 }

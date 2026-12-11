@@ -110,6 +110,7 @@ function Inbox({ status }: { status: PageStatus }) {
             onBack={() => openChat(null)}
             panelOpen={panelOpen}
             onPanel={() => setPanelOpen((v) => !v)}
+            allTags={list.data?.tags ?? []}
           />
         ) : (
           <div className="grid flex-1 place-items-center p-6 text-sm text-muted-foreground">

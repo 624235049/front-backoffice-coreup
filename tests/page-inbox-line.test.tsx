@@ -13,6 +13,9 @@ const h = vi.hoisted(() => ({
   unread: vi.fn(),
   setShop: vi.fn(),
   addNote: vi.fn(),
+  updateNote: vi.fn(),
+  deleteNote: vi.fn(),
+  setTags: vi.fn(),
   shops: [] as { id: string; slug: string; name: string }[],
   detail: null as unknown,
 }));
@@ -60,6 +63,9 @@ vi.mock('@/features/page-inbox/api', async (orig) => ({
   useMarkUnread: () => ({ mutate: h.unread, isPending: false }),
   useSetShop: () => ({ mutate: h.setShop, isPending: false }),
   useAddNote: () => ({ mutate: h.addNote, isPending: false }),
+  useUpdateNote: () => ({ mutate: h.updateNote, isPending: false }),
+  useDeleteNote: () => ({ mutate: h.deleteNote, isPending: false }),
+  useSetTags: () => ({ mutate: h.setTags, isPending: false }),
   useShopSearch: () => ({ data: h.shops, isFetching: false }),
   uploadLineImage: vi.fn(),
 }));
@@ -101,6 +107,7 @@ const conv = (over: Partial<PageConversation> = {}): PageConversation => ({
   statusAt: null,
   assignee: null,
   shop: null,
+  tags: [],
   pictureUrl: null,
   blocked: false,
   ...over,
@@ -129,6 +136,7 @@ const list = (items: PageConversation[], q = quota(120)): PageList => ({
   },
   line: { accountName: 'CoreUP.Pro', quota: q },
   ads: [],
+  tags: [],
 });
 
 const q = (o: Partial<Record<string, unknown>> = {}) => ({ filter: 'all' as const, ...o });
@@ -470,7 +478,7 @@ describe('the LINE conversation', () => {
       ...detail({}, { needsStaff: true, aiPaused: true }),
       messages: [msg({ id: 'a', kind: 'text', text: 'ขอคุยคน' })],
     };
-    render(<Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} />);
+    render(<Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} allTags={[]} />);
     expect(screen.getByTestId('needs-staff-banner').textContent).toBe('conversation.needsStaff');
     fireEvent.click(screen.getByRole('button', { name: /conversation\.staffDone/ }));
     expect(h.patch).toHaveBeenCalledWith({ id: 'c1', body: { staffDone: true } });
@@ -499,7 +507,7 @@ describe('the LINE conversation', () => {
         }),
       ],
     };
-    render(<Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} />);
+    render(<Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} allTags={[]} />);
     expect(screen.getByTestId('msg-system').textContent).toContain('lineEvent.follow');
     expect(screen.getByTestId('msg-sticker').getAttribute('src')).toBe('https://s.test/1.png');
     expect(screen.getByTestId('msg-image').getAttribute('src')).toBe('https://s.test/p.jpg');
@@ -529,7 +537,7 @@ describe('the LINE conversation', () => {
         msg({ id: 'q', direction: 'out', sender: 'staff', text: 'รอ', delivery: 'queued' }),
       ],
     };
-    render(<Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} />);
+    render(<Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} allTags={[]} />);
     expect(screen.getByTestId('delivery-failed').textContent).toContain('lineErrors.not_friend');
     expect(screen.getByTestId('delivery-queued').textContent).toBe('conversation.sending');
     fireEvent.click(within(screen.getByTestId('delivery-failed')).getByRole('button'));
@@ -585,7 +593,7 @@ describe('read state in the list (one mark for the whole team)', () => {
     h.unread.mockReset();
     h.detail = detail({}, { unread: true });
     const onBack = vi.fn();
-    render(<Conversation id="c1" onBack={onBack} panelOpen={false} onPanel={vi.fn()} />);
+    render(<Conversation id="c1" onBack={onBack} panelOpen={false} onPanel={vi.fn()} allTags={[]} />);
     expect(h.read).toHaveBeenCalledWith('c1');
     fireEvent.click(screen.getByTestId('mark-unread'));
     expect(h.unread).toHaveBeenCalledTimes(1);
@@ -598,7 +606,7 @@ describe('read state in the list (one mark for the whole team)', () => {
 
   it('the header says who read it and when', () => {
     h.detail = detail({}, { unread: false, readAt: READ, readBy: 'สมชาย' });
-    render(<Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} />);
+    render(<Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} allTags={[]} />);
     expect(screen.getByTestId('read-info').textContent).toContain(
       'row.readBy{"name":"สมชาย","time":"10:32"}',
     );
@@ -658,7 +666,9 @@ describe('work status', () => {
   it('the header dropdown sets the status; the hand-over shows but cannot be picked', () => {
     h.patch.mockReset();
     h.detail = detail({}, { status: 'in_progress' });
-    const { unmount } = render(<Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} />);
+    const { unmount } = render(
+      <Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} allTags={[]} />,
+    );
     const select = screen.getByTestId('status-select') as HTMLSelectElement;
     expect([...select.options].map((o) => o.value)).toEqual([
       'new',
@@ -670,7 +680,7 @@ describe('work status', () => {
     expect(h.patch).toHaveBeenCalledWith({ id: 'c1', body: { workStatus: 'done' } });
     unmount();
     h.detail = detail({}, { status: 'needs_staff', needsStaff: true });
-    render(<Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} />);
+    render(<Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} allTags={[]} />);
     const staff = screen.getByTestId('status-select') as HTMLSelectElement;
     expect(staff.value).toBe('needs_staff');
     expect((staff.options[0] as HTMLOptionElement).disabled).toBe(true);
@@ -678,8 +688,11 @@ describe('work status', () => {
 });
 
 describe('shop link and notes in the side panel', () => {
-  const panel = (c: Partial<PageConversation> = {}, notes: PageDetail['notes'] = []) =>
-    render(<SidePanel conversation={conv(c)} lead={null} notes={notes} />);
+  const panel = (
+    c: Partial<PageConversation> = {},
+    notes: PageDetail['notes'] = [],
+    allTags: string[] = [],
+  ) => render(<SidePanel conversation={conv(c)} lead={null} notes={notes} allTags={allTags} />);
 
   it('the row shows the shop name; the panel says where it came from and links to the tenant page', () => {
     const { unmount } = render(
@@ -738,8 +751,14 @@ describe('shop link and notes in the side panel', () => {
   it('notes: the newest on top with author and time; adding trims, and an empty note cannot be added', () => {
     h.addNote.mockReset();
     panel({}, [
-      { id: 'n2', text: 'โทรกลับพรุ่งนี้', authorName: 'สมชาย', createdAt: READ },
-      { id: 'n1', text: 'ขอใบเสนอราคา', authorName: 'สมหญิง', createdAt: '2026-11-17T03:00:00Z' },
+      { id: 'n2', text: 'โทรกลับพรุ่งนี้', authorName: 'สมชาย', createdAt: READ, pinned: false },
+      {
+        id: 'n1',
+        text: 'ขอใบเสนอราคา',
+        authorName: 'สมหญิง',
+        createdAt: '2026-11-17T03:00:00Z',
+        pinned: false,
+      },
     ]);
     const notes = screen.getAllByTestId('note');
     expect(notes[0]?.textContent).toContain('โทรกลับพรุ่งนี้');
@@ -754,5 +773,71 @@ describe('shop link and notes in the side panel', () => {
   it('with no notes it says so', () => {
     panel();
     expect(screen.getByTestId('notes-section').textContent).toContain('notes.empty');
+  });
+
+  it('notes: a pinned note is marked; pin, edit and delete (after a confirm) each send the right change', () => {
+    h.updateNote.mockReset();
+    h.deleteNote.mockReset();
+    panel({}, [
+      { id: 'n2', text: 'ปักไว้', authorName: 'สมชาย', createdAt: READ, pinned: true },
+      { id: 'n1', text: 'ธรรมดา', authorName: 'สมหญิง', createdAt: READ, pinned: false },
+    ]);
+    const [pinned, plain] = screen.getAllByTestId('note') as HTMLElement[];
+    expect(pinned?.textContent).toContain('notes.pinned');
+    expect(plain?.textContent).not.toContain('notes.pinned');
+    expect(screen.getByTestId('notes-section').textContent).toContain('notes.title (2)');
+    fireEvent.click(within(plain as HTMLElement).getByTestId('note-pin'));
+    expect(h.updateNote.mock.calls[0]?.[0]).toEqual({ id: 'c1', noteId: 'n1', pinned: true });
+    fireEvent.click(within(pinned as HTMLElement).getByTestId('note-edit'));
+    fireEvent.change(within(pinned as HTMLElement).getByRole('textbox'), { target: { value: '  แก้แล้ว ' } });
+    fireEvent.click(within(pinned as HTMLElement).getByRole('button', { name: 'notes.save' }));
+    expect(h.updateNote.mock.calls[1]?.[0]).toEqual({ id: 'c1', noteId: 'n2', text: 'แก้แล้ว' });
+    fireEvent.click(within(plain as HTMLElement).getByTestId('note-delete'));
+    expect(h.deleteNote).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'notes.delete' }));
+    expect(h.deleteNote.mock.calls[0]?.[0]).toEqual({ id: 'c1', noteId: 'n1' });
+  });
+
+  it('tags: shown on the row and in the panel; adding reuses the spelling in use, × takes one off, no doubles', () => {
+    h.setTags.mockReset();
+    const { unmount } = render(
+      <ThreadList
+        data={list([conv({ tags: ['Softfit', 'VIP', 'ร้านเก่า', 'อื่น'] })])}
+        loading={false}
+        error={false}
+        query={q()}
+        onQuery={vi.fn()}
+        activeId={null}
+        onOpen={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('row-tags').textContent).toBe('SoftfitVIPร้านเก่า+1');
+    unmount();
+    panel({ tags: ['VIP'] }, [], ['Softfit', 'VIP']);
+    expect(screen.getAllByTestId('tag').map((t) => t.textContent)).toEqual(['VIP']);
+    fireEvent.change(screen.getByTestId('tag-input'), { target: { value: ' softfit ' } });
+    fireEvent.click(screen.getByTestId('tag-add'));
+    expect(h.setTags.mock.calls[0]?.[0]).toEqual({ id: 'c1', tags: ['VIP', 'Softfit'] });
+    fireEvent.change(screen.getByTestId('tag-input'), { target: { value: 'vip' } });
+    expect((screen.getByTestId('tag-add') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'tags.remove{"name":"VIP"}' }));
+    expect(h.setTags.mock.calls[1]?.[0]).toEqual({ id: 'c1', tags: [] });
+  });
+
+  it('the tag filter lists every tag in use and sets `tag`', () => {
+    const onQuery = vi.fn();
+    render(
+      <ThreadList
+        data={{ ...list([conv()]), tags: ['Softfit', 'VIP'] }}
+        loading={false}
+        error={false}
+        query={q()}
+        onQuery={onQuery}
+        activeId={null}
+        onOpen={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByTestId('tag-filter'), { target: { value: 'VIP' } });
+    expect(onQuery).toHaveBeenCalledWith(expect.objectContaining({ tag: 'VIP' }));
   });
 });
