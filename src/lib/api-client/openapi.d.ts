@@ -9867,7 +9867,7 @@ export interface paths {
                             data: {
                                 asOf: string;
                                 tenants: {
-                                    /** @description status=active and a member logged in within 14 days */
+                                    /** @description open (active or trial) shops where a member logged in within 14 days */
                                     active: number;
                                     byStatus: {
                                         trial: number;
@@ -9898,6 +9898,24 @@ export interface paths {
                                     upcoming: number;
                                 };
                                 messagesThisMonth: number;
+                                impact: {
+                                    thisMonth: {
+                                        /** @description appointments made */
+                                        bookings: number;
+                                        /** @description bills made, not void */
+                                        bills: number;
+                                        /** @description chat replies to customers (AI + staff) */
+                                        chats: number;
+                                        newCustomers: number;
+                                        newShops: number;
+                                    };
+                                    lastMonth: {
+                                        bookings: number;
+                                        bills: number;
+                                        newCustomers: number;
+                                        newShops: number;
+                                    };
+                                };
                                 revenue: {
                                     /** @description paying shops only (see `paying`): plan price (yearly / 12) + active AI add-on fee */
                                     mrrMinor: number;
@@ -9905,6 +9923,8 @@ export interface paths {
                                     invoicedThisMonthMinor: number;
                                     /** @description paid invoices of real shops, paid this Bangkok month */
                                     receivedThisMonthMinor: number;
+                                    /** @description the same, paid in the same days of last month */
+                                    receivedLastMonthMinor: number;
                                     /** @description CoreUp's own expenses this month in a category named like โฆษณา */
                                     adsThisMonthMinor: number;
                                     /** @description ads this month / shops signed up this month; null = none signed up */
@@ -9927,6 +9947,8 @@ export interface paths {
                                     /** @description members who logged in within 7 days */
                                     logins7d: number;
                                     periodEnd: string;
+                                    /** @description no work in 14 days yet, and it paid a getting-started invoice (engagement or a one-off setup line) */
+                                    startingUp: boolean;
                                 }[];
                                 lapsed: {
                                     tenantId: string;

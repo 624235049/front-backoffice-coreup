@@ -17410,7 +17410,7 @@
                           "properties": {
                             "active": {
                               "type": "integer",
-                              "description": "status=active and a member logged in within 14 days"
+                              "description": "open (active or trial) shops where a member logged in within 14 days"
                             },
                             "byStatus": {
                               "type": "object",
@@ -17512,6 +17512,68 @@
                         "messagesThisMonth": {
                           "type": "integer"
                         },
+                        "impact": {
+                          "type": "object",
+                          "properties": {
+                            "thisMonth": {
+                              "type": "object",
+                              "properties": {
+                                "bookings": {
+                                  "type": "integer",
+                                  "description": "appointments made"
+                                },
+                                "bills": {
+                                  "type": "integer",
+                                  "description": "bills made, not void"
+                                },
+                                "chats": {
+                                  "type": "integer",
+                                  "description": "chat replies to customers (AI + staff)"
+                                },
+                                "newCustomers": {
+                                  "type": "integer"
+                                },
+                                "newShops": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "bookings",
+                                "bills",
+                                "chats",
+                                "newCustomers",
+                                "newShops"
+                              ]
+                            },
+                            "lastMonth": {
+                              "type": "object",
+                              "properties": {
+                                "bookings": {
+                                  "type": "integer"
+                                },
+                                "bills": {
+                                  "type": "integer"
+                                },
+                                "newCustomers": {
+                                  "type": "integer"
+                                },
+                                "newShops": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "bookings",
+                                "bills",
+                                "newCustomers",
+                                "newShops"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "thisMonth",
+                            "lastMonth"
+                          ]
+                        },
                         "revenue": {
                           "type": [
                             "object",
@@ -17531,6 +17593,10 @@
                             "receivedThisMonthMinor": {
                               "type": "integer",
                               "description": "paid invoices of real shops, paid this Bangkok month"
+                            },
+                            "receivedLastMonthMinor": {
+                              "type": "integer",
+                              "description": "the same, paid in the same days of last month"
                             },
                             "adsThisMonthMinor": {
                               "type": "integer",
@@ -17560,6 +17626,7 @@
                             "engagementThisMonthMinor",
                             "invoicedThisMonthMinor",
                             "receivedThisMonthMinor",
+                            "receivedLastMonthMinor",
                             "adsThisMonthMinor",
                             "costPerNewShopMinor",
                             "aiCostThisMonthMinor",
@@ -17603,6 +17670,10 @@
                               "periodEnd": {
                                 "type": "string",
                                 "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                              },
+                              "startingUp": {
+                                "type": "boolean",
+                                "description": "no work in 14 days yet, and it paid a getting-started invoice (engagement or a one-off setup line)"
                               }
                             },
                             "required": [
@@ -17613,7 +17684,8 @@
                               "bills7d",
                               "chats7d",
                               "logins7d",
-                              "periodEnd"
+                              "periodEnd",
+                              "startingUp"
                             ]
                           }
                         },
@@ -17847,6 +17919,7 @@
                         "customers",
                         "appointments",
                         "messagesThisMonth",
+                        "impact",
                         "revenue",
                         "paying",
                         "lapsed",
