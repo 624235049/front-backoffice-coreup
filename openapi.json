@@ -17519,20 +17519,228 @@
                           ],
                           "properties": {
                             "mrrMinor": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "paying shops only (see `paying`): plan price (yearly / 12) + active AI add-on fee"
                             },
                             "engagementThisMonthMinor": {
                               "type": "integer"
                             },
                             "invoicedThisMonthMinor": {
                               "type": "integer"
+                            },
+                            "receivedThisMonthMinor": {
+                              "type": "integer",
+                              "description": "paid invoices of real shops, paid this Bangkok month"
+                            },
+                            "adsThisMonthMinor": {
+                              "type": "integer",
+                              "description": "CoreUp's own expenses this month in a category named like โฆษณา"
+                            },
+                            "costPerNewShopMinor": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "description": "ads this month / shops signed up this month; null = none signed up"
+                            },
+                            "aiCostThisMonthMinor": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "description": "what the AI cost CoreUp this month (all shops); null = no price set"
+                            },
+                            "aiRevenueThisMonthMinor": {
+                              "type": "integer",
+                              "description": "AI add-on and top-up lines of invoices paid this month"
                             }
                           },
                           "required": [
                             "mrrMinor",
                             "engagementThisMonthMinor",
-                            "invoicedThisMonthMinor"
+                            "invoicedThisMonthMinor",
+                            "receivedThisMonthMinor",
+                            "adsThisMonthMinor",
+                            "costPerNewShopMinor",
+                            "aiCostThisMonthMinor",
+                            "aiRevenueThisMonthMinor"
                           ]
+                        },
+                        "paying": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "tenantId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "planName": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "bookings7d": {
+                                "type": "integer",
+                                "description": "bookings created in the last 7 days"
+                              },
+                              "bills7d": {
+                                "type": "integer",
+                                "description": "bills opened in the last 7 days (void ones left out)"
+                              },
+                              "chats7d": {
+                                "type": "integer",
+                                "description": "messages customers wrote in the shop chat in the last 7 days"
+                              },
+                              "logins7d": {
+                                "type": "integer",
+                                "description": "members who logged in within 7 days"
+                              },
+                              "periodEnd": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                              }
+                            },
+                            "required": [
+                              "tenantId",
+                              "name",
+                              "planName",
+                              "bookings7d",
+                              "bills7d",
+                              "chats7d",
+                              "logins7d",
+                              "periodEnd"
+                            ]
+                          }
+                        },
+                        "lapsed": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "tenantId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "planName": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "bookings7d": {
+                                "type": "integer",
+                                "description": "bookings created in the last 7 days"
+                              },
+                              "bills7d": {
+                                "type": "integer",
+                                "description": "bills opened in the last 7 days (void ones left out)"
+                              },
+                              "chats7d": {
+                                "type": "integer",
+                                "description": "messages customers wrote in the shop chat in the last 7 days"
+                              },
+                              "logins7d": {
+                                "type": "integer",
+                                "description": "members who logged in within 7 days"
+                              },
+                              "periodEnd": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                              }
+                            },
+                            "required": [
+                              "tenantId",
+                              "name",
+                              "planName",
+                              "bookings7d",
+                              "bills7d",
+                              "chats7d",
+                              "logins7d",
+                              "periodEnd"
+                            ]
+                          }
+                        },
+                        "trials": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "tenantId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "planName": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "bookings7d": {
+                                "type": "integer",
+                                "description": "bookings created in the last 7 days"
+                              },
+                              "bills7d": {
+                                "type": "integer",
+                                "description": "bills opened in the last 7 days (void ones left out)"
+                              },
+                              "chats7d": {
+                                "type": "integer",
+                                "description": "messages customers wrote in the shop chat in the last 7 days"
+                              },
+                              "logins7d": {
+                                "type": "integer",
+                                "description": "members who logged in within 7 days"
+                              },
+                              "trialEndsOn": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                              },
+                              "daysLeft": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "callToday": {
+                                "type": "boolean",
+                                "description": "worked in the last 7 days and the trial ends within 7 days"
+                              },
+                              "quiet": {
+                                "type": "boolean",
+                                "description": "no work at all in the last 14 days"
+                              }
+                            },
+                            "required": [
+                              "tenantId",
+                              "name",
+                              "planName",
+                              "bookings7d",
+                              "bills7d",
+                              "chats7d",
+                              "logins7d",
+                              "trialEndsOn",
+                              "daysLeft",
+                              "callToday",
+                              "quiet"
+                            ]
+                          }
                         },
                         "atRisk": {
                           "type": "array",
@@ -17640,6 +17848,9 @@
                         "appointments",
                         "messagesThisMonth",
                         "revenue",
+                        "paying",
+                        "lapsed",
+                        "trials",
                         "atRisk",
                         "engagementsEndingSoon",
                         "leadsByStage",

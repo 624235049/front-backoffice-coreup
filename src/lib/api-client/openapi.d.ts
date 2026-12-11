@@ -9899,10 +9899,68 @@ export interface paths {
                                 };
                                 messagesThisMonth: number;
                                 revenue: {
+                                    /** @description paying shops only (see `paying`): plan price (yearly / 12) + active AI add-on fee */
                                     mrrMinor: number;
                                     engagementThisMonthMinor: number;
                                     invoicedThisMonthMinor: number;
+                                    /** @description paid invoices of real shops, paid this Bangkok month */
+                                    receivedThisMonthMinor: number;
+                                    /** @description CoreUp's own expenses this month in a category named like โฆษณา */
+                                    adsThisMonthMinor: number;
+                                    /** @description ads this month / shops signed up this month; null = none signed up */
+                                    costPerNewShopMinor: number | null;
+                                    /** @description what the AI cost CoreUp this month (all shops); null = no price set */
+                                    aiCostThisMonthMinor: number | null;
+                                    /** @description AI add-on and top-up lines of invoices paid this month */
+                                    aiRevenueThisMonthMinor: number;
                                 } | null;
+                                paying: {
+                                    tenantId: string;
+                                    name: string;
+                                    planName: string | null;
+                                    /** @description bookings created in the last 7 days */
+                                    bookings7d: number;
+                                    /** @description bills opened in the last 7 days (void ones left out) */
+                                    bills7d: number;
+                                    /** @description messages customers wrote in the shop chat in the last 7 days */
+                                    chats7d: number;
+                                    /** @description members who logged in within 7 days */
+                                    logins7d: number;
+                                    periodEnd: string;
+                                }[];
+                                lapsed: {
+                                    tenantId: string;
+                                    name: string;
+                                    planName: string | null;
+                                    /** @description bookings created in the last 7 days */
+                                    bookings7d: number;
+                                    /** @description bills opened in the last 7 days (void ones left out) */
+                                    bills7d: number;
+                                    /** @description messages customers wrote in the shop chat in the last 7 days */
+                                    chats7d: number;
+                                    /** @description members who logged in within 7 days */
+                                    logins7d: number;
+                                    periodEnd: string | null;
+                                }[];
+                                trials: {
+                                    tenantId: string;
+                                    name: string;
+                                    planName: string | null;
+                                    /** @description bookings created in the last 7 days */
+                                    bookings7d: number;
+                                    /** @description bills opened in the last 7 days (void ones left out) */
+                                    bills7d: number;
+                                    /** @description messages customers wrote in the shop chat in the last 7 days */
+                                    chats7d: number;
+                                    /** @description members who logged in within 7 days */
+                                    logins7d: number;
+                                    trialEndsOn: string | null;
+                                    daysLeft: number | null;
+                                    /** @description worked in the last 7 days and the trial ends within 7 days */
+                                    callToday: boolean;
+                                    /** @description no work at all in the last 14 days */
+                                    quiet: boolean;
+                                }[];
                                 atRisk: {
                                     tenantId: string;
                                     name: string;
