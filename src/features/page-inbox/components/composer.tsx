@@ -22,6 +22,7 @@ import {
   useSendMessage,
 } from '../api';
 import { timeLeft, useNow } from '../lib/time';
+import { DraftReviewPanel, useDraftReview } from './draft-review';
 
 const FOLLOW_DAY = { 1: 1, 2: 3, 3: 6 } as const;
 
@@ -53,7 +54,7 @@ function Issues({ issues }: { issues: DraftIssue[] }) {
 /**
  * Bottom of the chat: the AI closer's suggestion and the due reminder (each one click to use or send), the draft with its live
  * facts check, and the send button that knows the window: free reply inside 24 h, "ส่งโดยเจ้าหน้าที่" (HUMAN_AGENT) up to 7 days,
- * nothing after. A draft with wrong facts asks for a confirmation first.
+ * nothing after. Claude checks every send first (see `useDraftReview`); a draft with wrong facts asks for a confirmation first.
  */
 export function Composer({ detail }: { detail: PageDetail }) {
   const { t } = useTranslation('pageInbox');
@@ -61,6 +62,7 @@ export function Composer({ detail }: { detail: PageDetail }) {
   const now = useNow();
   const send = useSendMessage();
   const patch = usePatchConversation();
+  const review = useDraftReview(detail);
   const [text, setText] = useState('');
   const [issues, setIssues] = useState<DraftIssue[]>([]);
   const [checking, setChecking] = useState(false);
@@ -121,11 +123,15 @@ export function Composer({ detail }: { detail: PageDetail }) {
     );
   };
   /** the check on the server is the safety net; a draft already flagged here asks first without a round trip */
-  const submit = (body: string, step?: 1 | 2 | 3) => {
-    const local = body === text ? issues.filter((i) => i.severity === 'error') : [];
-    if (local.length > 0) return setConfirm({ text: body, step, issues: local });
-    run(body, { step });
-  };
+  const submit = (body: string, step?: 1 | 2 | 3) =>
+    review.check(body, (final, confirmed) => {
+      review.close();
+      if (confirmed) return run(final, { step, confirmed });
+      const local = final === text ? issues.filter((i) => i.severity === 'error') : [];
+      if (local.length > 0) return setConfirm({ text: final, step, issues: local });
+      run(final, { step });
+    });
+  const busy = send.isPending || review.checking;
 
   const sendLabel = state === 'human' ? t('composer.sendHuman') : t('composer.send');
   const blocked = state === 'closed';
@@ -150,7 +156,7 @@ export function Composer({ detail }: { detail: PageDetail }) {
             </Button>
             <Button
               size="sm"
-              disabled={blocked || send.isPending}
+              disabled={blocked || busy}
               onClick={() => submit(detail.followUpDraft ?? '', c.followUpStep as 1 | 2 | 3)}
               data-testid="follow-up-send"
             >
@@ -189,7 +195,7 @@ export function Composer({ detail }: { detail: PageDetail }) {
             </Button>
             <Button
               size="sm"
-              disabled={blocked || send.isPending}
+              disabled={blocked || busy}
               onClick={() => submit(suggestion.text)}
               data-testid="send-suggestion"
             >
@@ -200,6 +206,7 @@ export function Composer({ detail }: { detail: PageDetail }) {
       ) : null}
 
       <Issues issues={issues} />
+      {review.found ? <DraftReviewPanel found={review.found} onEdit={review.close} /> : null}
       {checking && issues.length === 0 ? (
         <p className="text-xs text-muted-foreground">{t('composer.checking')}</p>
       ) : null}
@@ -228,11 +235,12 @@ export function Composer({ detail }: { detail: PageDetail }) {
         />
         <Button
           className="h-11 shrink-0"
-          disabled={blocked || send.isPending || text.trim().length === 0}
+          disabled={blocked || busy || text.trim().length === 0}
           onClick={() => submit(text.trim())}
           data-testid="send-button"
         >
-          <Send aria-hidden /> {send.isPending ? t('composer.sending') : sendLabel}
+          <Send aria-hidden />{' '}
+          {review.checking ? t('review.checking') : send.isPending ? t('composer.sending') : sendLabel}
         </Button>
       </div>
 

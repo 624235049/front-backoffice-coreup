@@ -19,6 +19,8 @@ export type PageQuery = NonNullable<
   paths['/v1/platform/page-inbox/conversations']['get']['parameters']['query']
 >;
 export type DraftIssue = ApiItem<'/v1/platform/page-inbox/check-draft', 'post'>[number];
+export type DraftReview = ApiItem<'/v1/platform/page-inbox/review-draft', 'post'>;
+export type DraftReviewBody = ApiBody<'/v1/platform/page-inbox/review-draft', 'post'>;
 export type SettingsPatch = ApiBody<'/v1/platform/page-inbox/settings', 'patch'>;
 export type ConversationPatch = ApiBody<'/v1/platform/page-inbox/conversations/{id}', 'patch'>;
 export type PageChannel = PageConversation['channel'];
@@ -132,6 +134,9 @@ export function useSendMessage() {
 
 export const checkDraft = async (text: string, shopType: PageShopType | null): Promise<DraftIssue[]> =>
   (await unwrap(api.POST('/v1/platform/page-inbox/check-draft', { body: { text, shopType } }))).data;
+/** Claude's check before every send (the server answers `skipped` itself when the model fails or is slow). */
+export const reviewDraft = async (body: DraftReviewBody): Promise<DraftReview> =>
+  (await unwrap(api.POST('/v1/platform/page-inbox/review-draft', { body }))).data;
 
 /** Red badge on the nav item: chats the customer wrote to that nobody on the team has opened. Polled; cheap (counts only). */
 export function usePageUnreadCount(): number {

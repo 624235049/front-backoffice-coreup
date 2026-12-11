@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { type PageDetail, type PreparedImage, refusal, uploadLineImage, useSendLine } from '../api';
 import { useNow } from '../lib/time';
+import { DraftReviewPanel, useDraftReview } from './draft-review';
 
 const IMAGES_MAX = 4;
 const nf = new Intl.NumberFormat('en-US');
@@ -23,7 +24,7 @@ type Attached = { key: string; preview: string; image: PreparedImage | null; fai
 /**
  * The reply box of a LINE chat: text + up to 4 pictures. A reply goes out free while the customer's newest message is under a minute
  * old (LINE's reply token), else as a push that spends the OA's monthly quota: the box says which one it will be, warns when less
- * than 10 % of the quota is left (and asks before sending), and refuses nothing the server would not.
+ * than 10 % of the quota is left (and asks before sending), and refuses nothing the server would not. Claude checks the text first.
  */
 export function LineComposer({ detail }: { detail: PageDetail }) {
   const { t } = useTranslation('pageInbox');
@@ -34,7 +35,9 @@ export function LineComposer({ detail }: { detail: PageDetail }) {
   const [text, setText] = useState('');
   const [files, setFiles] = useState<Attached[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState(false);
+  /** the text waiting for the low-quota confirmation; null = no dialog */
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const review = useDraftReview(detail);
   const input = useRef<HTMLInputElement>(null);
   // one id per draft: a double click or a retry of the same send is the same message (LINE's retry key too)
   const clientId = useRef(crypto.randomUUID());
@@ -45,7 +48,7 @@ export function LineComposer({ detail }: { detail: PageDetail }) {
     setText('');
     setFiles([]);
     setProblem(null);
-    setConfirm(false);
+    setConfirm(null);
     clientId.current = crypto.randomUUID();
   }, [c.id]);
 
@@ -79,13 +82,13 @@ export function LineComposer({ detail }: { detail: PageDetail }) {
       return fs.filter((f) => f.key !== key);
     });
 
-  const run = () => {
+  const run = (body: string) => {
     setProblem(null);
-    setConfirm(false);
+    setConfirm(null);
     send.mutate(
       {
         id: c.id,
-        text: text.trim(),
+        text: body,
         images: ready.flatMap((f) => (f.image ? [f.image] : [])),
         clientId: clientId.current,
       },
@@ -104,7 +107,14 @@ export function LineComposer({ detail }: { detail: PageDetail }) {
     );
   };
   // a push with little quota left asks first; a free reply never does
-  const submit = () => (!free && quota?.low ? setConfirm(true) : run());
+  const push = (body: string) => (!free && quota?.low ? setConfirm(body) : run(body));
+  const submit = () =>
+    text.trim()
+      ? review.check(text.trim(), (final) => {
+          review.close();
+          push(final);
+        })
+      : push('');
 
   const hint = !line?.canReply
     ? t(`lineBlock.${line?.replyBlock ?? 'no_account'}`)
@@ -136,6 +146,7 @@ export function LineComposer({ detail }: { detail: PageDetail }) {
           })}
         </p>
       ) : null}
+      {review.found ? <DraftReviewPanel found={review.found} onEdit={review.close} /> : null}
       {problem ? (
         <p
           role="alert"
@@ -219,15 +230,20 @@ export function LineComposer({ detail }: { detail: PageDetail }) {
         />
         <Button
           className="h-11 shrink-0"
-          disabled={blocked || send.isPending || uploading || objects === 0}
+          disabled={blocked || send.isPending || review.checking || uploading || objects === 0}
           onClick={submit}
           data-testid="send-button"
         >
-          <Send aria-hidden /> {send.isPending ? t('composer.sending') : t('composer.send')}
+          <Send aria-hidden />{' '}
+          {review.checking
+            ? t('review.checking')
+            : send.isPending
+              ? t('composer.sending')
+              : t('composer.send')}
         </Button>
       </div>
 
-      <Dialog open={confirm} onOpenChange={setConfirm}>
+      <Dialog open={confirm !== null} onOpenChange={(o) => (o ? null : setConfirm(null))}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t('composer.quotaConfirmTitle')}</DialogTitle>
@@ -240,10 +256,10 @@ export function LineComposer({ detail }: { detail: PageDetail }) {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirm(false)}>
+            <Button variant="outline" onClick={() => setConfirm(null)}>
               {t('composer.edit')}
             </Button>
-            <Button onClick={run} disabled={send.isPending} data-testid="confirm-push">
+            <Button onClick={() => run(confirm ?? '')} disabled={send.isPending} data-testid="confirm-push">
               {t('composer.quotaConfirmSend')}
             </Button>
           </DialogFooter>

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as PageApi from '@/features/page-inbox/api';
@@ -6,6 +6,7 @@ import { ApiError } from '@/lib/api';
 
 const h = vi.hoisted(() => ({
   send: vi.fn(),
+  review: vi.fn(),
   retry: vi.fn(),
   read: vi.fn(),
   patch: vi.fn(),
@@ -49,6 +50,9 @@ vi.mock('@/features/platform/components/onboard-dialog', () => ({ OnboardDialog:
 vi.mock('@/features/page-inbox/api', async (orig) => ({
   ...(await orig<typeof PageApi>()),
   useSendLine: () => ({ mutate: h.send, isPending: false }),
+  reviewDraft: h.review,
+  useSendMessage: () => ({ mutate: h.send, isPending: false }),
+  checkDraft: async () => [],
   useRetryLine: () => ({ mutate: h.retry, isPending: false }),
   useMarkRead: () => ({ mutate: h.read }),
   usePageConversation: () => ({ isPending: false, isError: false, data: h.detail }),
@@ -61,6 +65,7 @@ vi.mock('@/features/page-inbox/api', async (orig) => ({
 }));
 
 import type { PageConversation, PageDetail, PageList } from '@/features/page-inbox/api';
+import { Composer } from '@/features/page-inbox/components/composer';
 import { Conversation } from '@/features/page-inbox/components/conversation';
 import { LineComposer } from '@/features/page-inbox/components/line-composer';
 import { SidePanel } from '@/features/page-inbox/components/side-panel';
@@ -262,11 +267,13 @@ describe('the LINE reply box', () => {
     h.send.mockReset();
     h.retry.mockReset();
     h.read.mockReset();
+    h.review.mockReset();
+    h.review.mockResolvedValue({ verdict: 'ok', issues: [], rewrite: null });
   });
   const type = (text: string) =>
     fireEvent.change(screen.getByTestId('composer-text'), { target: { value: text } });
 
-  it('a fresh customer message = a free reply: says so and sends at once', () => {
+  it('a fresh customer message = a free reply: AI checks it, it is ok, it goes at once', async () => {
     render(
       <LineComposer
         detail={detail({ freeReplyUntil: new Date(Date.now() + 40_000).toISOString(), quota: quota(990) })}
@@ -277,28 +284,60 @@ describe('the LINE reply box', () => {
     expect(screen.queryByTestId('quota-low-note')).toBeNull();
     type('สวัสดีค่ะ');
     fireEvent.click(screen.getByTestId('send-button'));
-    expect(h.send).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(h.send).toHaveBeenCalledTimes(1));
+    expect(h.review.mock.calls[0]?.[0]).toMatchObject({ conversationId: 'c1', text: 'สวัสดีค่ะ' });
     expect(h.send.mock.calls[0]?.[0]).toMatchObject({ id: 'c1', text: 'สวัสดีค่ะ', images: [] });
   });
 
-  it('a push with plenty of quota says it is a push and sends at once', () => {
+  it('the AI found issues: nothing is sent; the rewrite, as typed, or edit by hand', async () => {
+    h.review.mockResolvedValue({
+      verdict: 'issues',
+      issues: [{ code: 'ai_fact', message: 'ทดลองฟรี 1 เดือน', severity: 'error' }],
+      rewrite: 'ทดลองฟรี 1 เดือนค่ะ',
+    });
+    render(<LineComposer detail={detail()} />);
+    type('ทดลองฟรี 7 วัน');
+    fireEvent.click(screen.getByTestId('send-button'));
+    expect((await screen.findByTestId('draft-review')).textContent).toContain('ทดลองฟรี 1 เดือน');
+    expect(h.send).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('review-edit'));
+    expect(screen.queryByTestId('draft-review')).toBeNull();
+    fireEvent.click(screen.getByTestId('send-button'));
+    fireEvent.click(await screen.findByTestId('review-use-rewrite'));
+    expect(h.send.mock.calls[0]?.[0]).toMatchObject({ text: 'ทดลองฟรี 1 เดือนค่ะ' });
+    fireEvent.click(screen.getByTestId('send-button'));
+    fireEvent.click(await screen.findByTestId('review-send-original'));
+    expect(h.send.mock.calls[1]?.[0]).toMatchObject({ text: 'ทดลองฟรี 7 วัน' });
+  });
+
+  it('a failed check never blocks the team: it sends', async () => {
+    h.review.mockRejectedValue(new Error('down'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    render(<LineComposer detail={detail()} />);
+    type('ข้อความ');
+    fireEvent.click(screen.getByTestId('send-button'));
+    await waitFor(() => expect(h.send).toHaveBeenCalledTimes(1));
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('a push with plenty of quota says it is a push and sends at once', async () => {
     render(<LineComposer detail={detail()} />);
     expect(screen.getByTestId('line-push').textContent).toBe('composer.pushHint{"n":1}');
     type('ข้อความ');
     fireEvent.click(screen.getByTestId('send-button'));
-    expect(h.send).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(h.send).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId('confirm-push')).toBeNull();
   });
 
-  it('under 10 % left a push is warned about and only goes after the person confirms', () => {
+  it('under 10 % left a push is warned about and only goes after the person confirms', async () => {
     render(<LineComposer detail={detail({ quota: quota(950) })} />);
     expect(screen.getByTestId('quota-low-note').textContent).toContain(
       'composer.quotaLow{"left":"50","limit":"1,000"}',
     );
     type('ข้อความ');
     fireEvent.click(screen.getByTestId('send-button'));
-    expect(h.send).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByTestId('confirm-push'));
+    fireEvent.click(await screen.findByTestId('confirm-push'));
     expect(h.send).toHaveBeenCalledTimes(1);
   });
 
@@ -309,7 +348,7 @@ describe('the LINE reply box', () => {
     expect((screen.getByTestId('send-button') as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('a refusal from the server is said in Thai in the box; a blocked customer is warned about', () => {
+  it('a refusal from the server is said in Thai in the box; a blocked customer is warned about', async () => {
     h.send.mockImplementation((_v, o) =>
       o.onError(
         new ApiError({ status: 409, code: 'CONFLICT', message: 'x', details: { reason: 'quota_exhausted' } }),
@@ -319,22 +358,24 @@ describe('the LINE reply box', () => {
     expect(screen.getByTestId('blocked-note')).toBeTruthy();
     type('ข้อความ');
     fireEvent.click(screen.getByTestId('send-button'));
-    expect(screen.getByTestId('send-error').textContent).toBe(
+    expect((await screen.findByTestId('send-error')).textContent).toBe(
       'lineErrors.quota_exhausted{"defaultValue":"lineErrors.generic"}',
     );
   });
 
-  it('a message edited after a failed send gets its own id, so the server cannot answer with the stored one', () => {
+  it('a message edited after a failed send gets its own id, so the server cannot answer with the stored one', async () => {
     h.send.mockImplementation((_v, o) =>
       o.onError(new ApiError({ status: 503, code: 'UNAVAILABLE', message: 'x' })),
     );
     render(<LineComposer detail={detail()} />);
     type('ข้อความแรก');
     fireEvent.click(screen.getByTestId('send-button'));
+    await waitFor(() => expect(h.send).toHaveBeenCalledTimes(1));
     const first = h.send.mock.calls[0]?.[0] as { clientId: string };
     h.send.mockImplementation(() => undefined);
     type('ข้อความที่แก้แล้ว');
     fireEvent.click(screen.getByTestId('send-button'));
+    await waitFor(() => expect(h.send).toHaveBeenCalledTimes(2));
     const second = h.send.mock.calls[1]?.[0] as { clientId: string; text: string };
     expect(second.text).toBe('ข้อความที่แก้แล้ว');
     expect(second.clientId).not.toBe(first.clientId);
@@ -344,6 +385,63 @@ describe('the LINE reply box', () => {
     render(<LineComposer detail={detail({ canReply: false, replyBlock: 'no_account' })} />);
     expect(screen.getByTestId('line-push').textContent).toBe('lineBlock.no_account');
     expect((screen.getByTestId('send-button') as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe('the Facebook / Instagram reply box: AI checks every send', () => {
+  beforeEach(() => {
+    h.send.mockReset();
+    h.review.mockReset();
+  });
+  const meta = (): PageDetail => ({
+    ...detail({}, { channel: 'messenger', windowFreeEndsAt: new Date(Date.now() + 3_600_000).toISOString() }),
+    messages: [
+      {
+        id: 'm1',
+        direction: 'in',
+        sender: 'customer',
+        text: 'ทดลองฟรีกี่วันคะ',
+        imageUrl: null,
+        sentAt: NOW,
+        authorName: null,
+        via: null,
+      },
+    ] as PageDetail['messages'],
+    line: null,
+  });
+  const typeAndSend = (text: string) => {
+    fireEvent.change(screen.getByTestId('composer-text'), { target: { value: text } });
+    fireEvent.click(screen.getByTestId('send-button'));
+  };
+
+  it('ok → sent at once, with the chat as context', async () => {
+    h.review.mockResolvedValue({ verdict: 'ok', issues: [], rewrite: null });
+    render(<Composer detail={meta()} />);
+    typeAndSend('ทดลองฟรี 1 เดือนค่ะ');
+    expect(screen.getByTestId('send-button').textContent).toContain('review.checking');
+    await waitFor(() => expect(h.send).toHaveBeenCalledTimes(1));
+    expect(h.review.mock.calls[0]?.[0]).toMatchObject({
+      conversationId: 'c1',
+      context: [{ from: 'customer', text: 'ทดลองฟรีกี่วันคะ' }],
+    });
+    expect(h.send.mock.calls[0]?.[0]).toMatchObject({ text: 'ทดลองฟรี 1 เดือนค่ะ' });
+  });
+
+  it('issues → the choices; "ส่งของเดิม" sends as typed without asking again', async () => {
+    h.review.mockResolvedValue({
+      verdict: 'issues',
+      issues: [{ code: 'ai_off_topic', message: 'ลูกค้าถามจำนวนวันทดลอง', severity: 'warn' }],
+      rewrite: 'ทดลองฟรี 1 เดือนค่ะ',
+    });
+    render(<Composer detail={meta()} />);
+    typeAndSend('ราคา 299 ค่ะ');
+    expect((await screen.findByTestId('draft-rewrite')).textContent).toBe('ทดลองฟรี 1 เดือนค่ะ');
+    expect(screen.getByTestId('review-use-rewrite')).toBeTruthy();
+    expect(screen.getByTestId('review-edit')).toBeTruthy();
+    expect(h.send).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('review-send-original'));
+    expect(h.send.mock.calls[0]?.[0]).toMatchObject({ text: 'ราคา 299 ค่ะ', confirmWrongFacts: true });
+    expect(screen.queryByTestId('draft-review')).toBeNull();
   });
 });
 

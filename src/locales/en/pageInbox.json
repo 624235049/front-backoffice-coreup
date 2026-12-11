@@ -132,6 +132,14 @@
     "quotaConfirmBody": "This message uses {{n}} of the quota; {{left}} of {{limit}} are left. A reply within 1 minute of the customer's message costs nothing",
     "quotaConfirmSend": "Send now"
   },
+  "review": {
+    "checking": "AI checking…",
+    "title": "AI check: fix this before sending",
+    "rewrite": "AI suggests sending this",
+    "useRewrite": "Use the rewrite",
+    "sendOriginal": "Send as typed",
+    "edit": "Edit myself"
+  },
   "suggestion": {
     "title": "AI closing assistant",
     "step": {
