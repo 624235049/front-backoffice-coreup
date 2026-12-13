@@ -42,7 +42,7 @@ import {
 } from '../api';
 import { AiChatCard } from '../components/ai-chat-card';
 import { BusinessTypeCard } from '../components/business-type-card';
-import { Field, Stat, TenantStatusBadge, UsageHealthBadge } from '../components/common';
+import { Field, Stat, TenantStatusBadge } from '../components/common';
 import { DemoDataCard } from '../components/demo-data-card';
 import { ImpersonateDialog } from '../components/impersonate-dialog';
 import { InvoiceDetailSheet } from '../components/invoice-detail-sheet';
@@ -75,7 +75,7 @@ export function TenantDetailPage() {
             <PageHeader
               title={
                 <span className="flex flex-wrap items-center gap-3">
-                  {d.name} <TenantStatusBadge status={d.status} /> <UsageHealthBadge health={d.usageHealth} />
+                  {d.name} <TenantStatusBadge status={d.status} />
                 </span>
               }
               description={`${t(`industry.${d.industryKey}`, { defaultValue: d.industryKey })} · ${d.slug}`}

@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Can } from '@/lib/permissions';
 import { type TenantRow, type TenantsQuery, useTenants } from '../api';
-import { TenantStatusBadge, UsageHealthBadge } from '../components/common';
+import { TenantStatusBadge } from '../components/common';
 import { LockLine } from '../components/lock-card';
 import { OnboardDialog } from '../components/onboard-dialog';
 import { OwnerPhone } from '../components/owner-phone';
@@ -27,13 +27,11 @@ export function TenantsPage() {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<string>(ALL);
-  const [health, setHealth] = useState<string>(ALL);
   const [view, setView] = useState<'all' | 'selfServe'>('all');
   const [onboard, setOnboard] = useState(false);
   const query: TenantsQuery = {
     q: q.trim() || undefined,
     status: status === ALL ? undefined : (status as TenantsQuery['status']),
-    health: health === ALL ? undefined : (health as TenantsQuery['health']),
     selfServe: view === 'selfServe' ? 'true' : undefined,
   };
   const tenants = useTenants(query);
@@ -74,19 +72,6 @@ export function TenantsPage() {
             {(['trial', 'active', 'paused', 'closed'] as const).map((s) => (
               <SelectItem key={s} value={s}>
                 {t(`tenantStatus.${s}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={health} onValueChange={setHealth}>
-          <SelectTrigger className="w-40" aria-label={t('tenants.usage')}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{t('tenants.allUsage')}</SelectItem>
-            {(['good', 'declining', 'at_risk'] as const).map((s) => (
-              <SelectItem key={s} value={s}>
-                {t(`usageHealth.${s}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -135,7 +120,6 @@ export function TenantsPage() {
                         {t('tenants.branches', { count: r.branches })} · {r.planName ?? '–'}
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                        <UsageHealthBadge health={r.usageHealth} />
                         <span>
                           {t('tenants.col.users')}: {r.activeUsers7d}
                         </span>
@@ -168,7 +152,6 @@ export function TenantsPage() {
                       <TableHead className="text-right">{t('tenants.col.appointments')}</TableHead>
                       <TableHead className="text-right">{t('tenants.col.health')}</TableHead>
                       <TableHead className="text-right">{t('tenants.col.noShow')}</TableHead>
-                      <TableHead>{t('tenants.col.usage')}</TableHead>
                       <TableHead>{t('tenants.col.renewal')}</TableHead>
                       <TableHead>{t('ownerPhone.label')}</TableHead>
                     </TableRow>
@@ -203,9 +186,6 @@ export function TenantsPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           {r.noShowRateMonth === null ? '–' : `${r.noShowRateMonth}%`}
-                        </TableCell>
-                        <TableCell>
-                          <UsageHealthBadge health={r.usageHealth} />
                         </TableCell>
                         <TableCell>{formatDate(r.renewalOn, locale)}</TableCell>
                         <TableCell>

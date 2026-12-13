@@ -54,13 +54,6 @@ export function TenantStatusBadge({ status }: { status: keyof typeof STATUS_TONE
   return <Badge variant={STATUS_TONE[status]}>{t(`tenantStatus.${status}`)}</Badge>;
 }
 
-const HEALTH_TONE = { good: 'success', declining: 'warning', at_risk: 'destructive' } as const;
-
-export function UsageHealthBadge({ health }: { health: keyof typeof HEALTH_TONE }) {
-  const { t } = useTranslation('platform');
-  return <Badge variant={HEALTH_TONE[health]}>{t(`usageHealth.${health}`)}</Badge>;
-}
-
 const ACCESS_TONE = { ok: 'success', grace: 'warning', locked: 'destructive' } as const;
 
 /** Whether the shop may still use the system: ok / 7 grace days after the trial or package ended / locked. */

@@ -9,11 +9,6 @@
     "paused": "พักใช้งาน",
     "closed": "ปิดบัญชี"
   },
-  "usageHealth": {
-    "good": "ดี",
-    "declining": "ลดลง",
-    "at_risk": "เสี่ยง"
-  },
   "industry": {
     "generic": "ทั่วไป",
     "clinic": "คลินิกความงาม",
@@ -277,13 +272,11 @@
   },
   "tenants": {
     "title": "ร้านลูกค้า",
-    "description": "ทุกร้านที่คุณดูแล พร้อมสถานะการใช้งาน",
+    "description": "ทุกร้านที่คุณดูแล",
     "onboard": "เปิดร้านใหม่",
     "search": "ค้นหาร้าน",
     "status": "สถานะ",
     "allStatuses": "ทุกสถานะ",
-    "usage": "การใช้งาน",
-    "allUsage": "ทุกระดับการใช้งาน",
     "empty": "ยังไม่มีร้าน",
     "emptyHint": "เปิดร้านจาก template ตามธุรกิจ หรือแปลง lead ที่ปิดได้เป็นร้าน",
     "branches": "{{count}} สาขา",
@@ -296,7 +289,6 @@
       "appointments": "นัดสัปดาห์นี้",
       "health": "คะแนนสุขภาพ",
       "noShow": "no-show เดือนนี้",
-      "usage": "สถานะการใช้งาน",
       "renewal": "ต่ออายุ"
     },
     "views": {

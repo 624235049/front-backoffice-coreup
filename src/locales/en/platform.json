@@ -9,11 +9,6 @@
     "paused": "Paused",
     "closed": "Closed"
   },
-  "usageHealth": {
-    "good": "Good",
-    "declining": "Declining",
-    "at_risk": "At risk"
-  },
   "industry": {
     "generic": "Generic",
     "clinic": "Aesthetic clinic",
@@ -277,13 +272,11 @@
   },
   "tenants": {
     "title": "Shops",
-    "description": "Every shop you look after with usage health",
+    "description": "Every shop you look after",
     "onboard": "Onboard shop",
     "search": "Search shops",
     "status": "Status",
     "allStatuses": "All statuses",
-    "usage": "Usage",
-    "allUsage": "All usage levels",
     "empty": "No shops yet",
     "emptyHint": "Onboard a shop from an industry template, or convert a won lead",
     "branches": "{{count}} branch(es)",
@@ -296,7 +289,6 @@
       "appointments": "Appts this week",
       "health": "Health",
       "noShow": "No-show",
-      "usage": "Usage",
       "renewal": "Renewal"
     },
     "views": {
