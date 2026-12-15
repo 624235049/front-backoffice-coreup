@@ -668,7 +668,13 @@
     "open_status": "Waiting for payment",
     "paid": "Paid",
     "madeHelp": "Pressing create again gives the same link. When you press \"Email the customer\" below, this link is put in the email for you. The customer scans the QR and attaches the slip; the system checks it and closes the bill. Once the customer pays, the quotation shows as accepted and the money is on this link's payment notice (with its RE receipt), so the quotation can no longer be converted to an invoice.",
-    "stale": "This link's total no longer matches the quotation. Do not send it to the customer: press \"Create a new link for the latest total\" and the system voids the old link and issues a new one."
+    "stale": "This link's total no longer matches the quotation. Do not send it to the customer: press \"Create a new link for the latest total\" and the system voids the old link and issues a new one.",
+    "madeHelpInvoice": "Pressing create again gives the same link. When you press \"Email the customer\" below, this link is put in the email for you. The customer scans the QR and attaches the slip; the system checks it and closes the bill. Once the customer pays, this invoice is marked paid automatically and the receipt (RE) is on this link's payment notice.",
+    "staleInvoice": "This link's total no longer matches the invoice (for example a part payment or a credit note). Do not send it to the customer: press \"Create a new link for the latest total\" and the system voids the old link and issues a new one.",
+    "line": "Send on LINE",
+    "shareText": "Invoice {{number}} for {{total}}: pay and attach the slip at this link.",
+    "readyTitle": "Send this link to the customer",
+    "unlinkedTitle": "The customer cannot get a link yet"
   },
   "quoteLink": {
     "title": "Customer quotation link",

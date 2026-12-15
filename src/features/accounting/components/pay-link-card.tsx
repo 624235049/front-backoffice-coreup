@@ -1,4 +1,4 @@
-import { Copy, ExternalLink, Link2 } from 'lucide-react';
+import { Copy, ExternalLink, Link2, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -9,16 +9,18 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { IssuePinDialog } from '@/features/platform/components/issue-pin-dialog';
 import { formatMoney, useIntlLocale } from '@/features/platform/format';
-import { useCreatePayLink, usePayLink } from '../api';
+import { type AccDocument, useCreatePayLink, usePayLink } from '../api';
 
 /**
  * "สร้างลิงก์ชำระเงิน" on a quotation / invoice whose contact is linked to a shop: one tap makes the normal CoreUp bill for that
  * shop (same lines and total, no email, no notification) and shows its `/pay/…` link to copy. The shop pays there as always:
  * scan the QR, attach the slip, the slip check, the team's confirm.
  */
-export function PayLinkCard({ docId }: { docId: string }) {
+export function PayLinkCard({ doc }: { doc: Pick<AccDocument, 'id' | 'type' | 'number'> }) {
   const { t } = useTranslation('accounting');
   const locale = useIntlLocale();
+  const docId = doc.id;
+  const isInvoice = doc.type === 'invoice';
   const link = usePayLink(docId);
   const create = useCreatePayLink();
   const [asking, setAsking] = useState(false);
@@ -30,6 +32,10 @@ export function PayLinkCard({ docId }: { docId: string }) {
       () => toast.success(t('payLink.copied')),
       () => toast.error(t('payLink.copyFailed')),
     );
+
+  const lineText = made
+    ? `${t('payLink.shareText', { number: doc.number ?? '', total: formatMoney(made.totalMinor, locale) })} ${made.payUrl}`
+    : '';
 
   return (
     <Card className="mb-4" data-testid="pay-link-card">
@@ -47,7 +53,12 @@ export function PayLinkCard({ docId }: { docId: string }) {
         {link.isPending ? <Skeleton className="h-5 w-2/3" /> : null}
         {link.isError ? <p className="text-destructive">{t('payLink.loadFailed')}</p> : null}
         {data && !data.shopName ? (
-          <p className="text-muted-foreground" data-testid="pay-link-unlinked">
+          <p
+            className="rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900"
+            role="alert"
+            data-testid="pay-link-unlinked"
+          >
+            <strong className="block">{t('payLink.unlinkedTitle')}</strong>
             {t('payLink.unlinked')}
           </p>
         ) : null}
@@ -84,6 +95,16 @@ export function PayLinkCard({ docId }: { docId: string }) {
                   <ExternalLink /> {t('payLink.open')}
                 </a>
               </Button>
+              <Button asChild variant="outline" className="shrink-0">
+                <a
+                  href={`https://line.me/R/share?text=${encodeURIComponent(lineText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="pay-link-line"
+                >
+                  <MessageCircle /> {t('payLink.line')}
+                </a>
+              </Button>
             </div>
             {data?.stale ? (
               <p
@@ -91,10 +112,12 @@ export function PayLinkCard({ docId }: { docId: string }) {
                 role="alert"
                 data-testid="pay-link-stale"
               >
-                {t('payLink.stale', { number: made.number })}
+                {t(isInvoice ? 'payLink.staleInvoice' : 'payLink.stale', { number: made.number })}
               </p>
             ) : null}
-            <p className="text-xs text-muted-foreground">{t('payLink.madeHelp')}</p>
+            <p className="text-xs text-muted-foreground">
+              {t(isInvoice ? 'payLink.madeHelpInvoice' : 'payLink.madeHelp')}
+            </p>
           </>
         ) : null}
       </CardContent>

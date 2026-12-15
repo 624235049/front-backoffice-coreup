@@ -107,6 +107,30 @@ describe('OtherInvoiceDialog: free-form lines', () => {
     );
   });
 
+  it('a discount line (a leading minus) is sent as a negative price; a total of 0 or less is not sent', () => {
+    render(<OtherInvoiceDialog open onOpenChange={() => undefined} tenant={shop} />);
+    fireEvent.click(screen.getByTestId('preset-setup'));
+    type('otherInvoice.unitPrice', '10,500');
+    fireEvent.click(screen.getByTestId('add-discount'));
+    expect(field('otherInvoice.descriptionLabel', 1)).toBe('otherInvoice.discountLine');
+    type('otherInvoice.unitPrice', '-10,500', 1);
+    fireEvent.click(screen.getByTestId('other-submit'));
+    expect(h.create).not.toHaveBeenCalled();
+    expect(h.warning).toHaveBeenCalledWith('otherInvoice.totalNeeded', expect.anything());
+    type('otherInvoice.unitPrice', '-5000', 1);
+    fireEvent.click(screen.getByTestId('other-submit'));
+    expect(h.create).toHaveBeenCalledWith(
+      {
+        tenantId: 'shop-1',
+        lines: [
+          { description: 'otherInvoice.presetList.setup', quantity: 1, unitMinor: 1_050_000 },
+          { description: 'otherInvoice.discountLine', quantity: 1, unitMinor: -500_000 },
+        ],
+      },
+      expect.anything(),
+    );
+  });
+
   it('lines can be reordered and removed', () => {
     render(<OtherInvoiceDialog open onOpenChange={() => undefined} tenant={shop} />);
     fireEvent.click(screen.getByTestId('preset-move'));

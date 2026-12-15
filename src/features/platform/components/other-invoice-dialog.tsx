@@ -38,16 +38,17 @@ const parseQuantity = (s: string): number | null => {
   return n >= 0.001 && n <= 100_000 ? n : null;
 };
 
-/** A line the API accepts, or the first reason it does not (shown as the button's hint). */
+/** A line the API accepts, or the first reason it does not (shown as the button's hint). A price with a leading "-" is a discount line. */
 function parseLine(
   l: Line,
 ): { quantity: number; unitMinor: number } | 'descriptionNeeded' | 'priceNeeded' | 'quantityNeeded' {
   const quantity = parseQuantity(l.quantity);
-  const unitMinor = parseBahtToMinor(l.price);
+  const discount = l.price.trim().startsWith('-');
+  const abs = parseBahtToMinor(discount ? l.price.trim().slice(1) : l.price);
   if (l.description.trim() === '') return 'descriptionNeeded';
   if (quantity === null) return 'quantityNeeded';
-  if (unitMinor === null || unitMinor <= 0) return 'priceNeeded';
-  return { quantity, unitMinor };
+  if (abs === null || abs <= 0) return 'priceNeeded';
+  return { quantity, unitMinor: discount ? -abs : abs };
 }
 
 /** Same rounding as the API: the line total is whole satang. */
@@ -318,16 +319,28 @@ export function OtherInvoiceDialog({
               </div>
             );
           })}
-          {lines.length < MAX_LINES ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="justify-self-start"
-              onClick={() => setLines((all) => [...all, blank()])}
-            >
-              <Plus /> {t('otherInvoice.addLine')}
-            </Button>
-          ) : null}
+          <div className="flex flex-wrap gap-2">
+            {lines.length < MAX_LINES ? (
+              <>
+                <Button type="button" variant="outline" onClick={() => setLines((all) => [...all, blank()])}>
+                  <Plus /> {t('otherInvoice.addLine')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  data-testid="add-discount"
+                  onClick={() =>
+                    setLines((all) => [
+                      ...all,
+                      { ...blank(), description: t('otherInvoice.discountLine'), price: '-' },
+                    ])
+                  }
+                >
+                  <Plus /> {t('otherInvoice.addDiscount')}
+                </Button>
+              </>
+            ) : null}
+          </div>
           <p className="text-sm font-medium" data-testid="other-total">
             {t('otherInvoice.total')}: {formatMoney(subtotal, locale)}
           </p>
@@ -340,7 +353,9 @@ export function OtherInvoiceDialog({
             data-testid="other-submit"
             disabled={pending}
             blockedReason={
-              (!shop && t('invoices.pickShopFirst')) || (firstError && t(`otherInvoice.${firstError}`))
+              (!shop && t('invoices.pickShopFirst')) ||
+              (firstError && t(`otherInvoice.${firstError}`)) ||
+              (subtotal <= 0 && t('otherInvoice.totalNeeded'))
             }
             onClick={save}
           >

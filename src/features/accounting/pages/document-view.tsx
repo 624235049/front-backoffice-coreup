@@ -201,7 +201,7 @@ export function DocumentView({ doc }: { doc: AccDocument }) {
       ) : null}
 
       {isQuotation && doc.status !== 'draft' && !isVoid ? <QuoteLinkCard doc={doc} /> : null}
-      {isQuotation && doc.status !== 'draft' && !isVoid ? <PayLinkCard docId={doc.id} /> : null}
+      {(isQuotation || isInvoice) && doc.status !== 'draft' && !isVoid ? <PayLinkCard doc={doc} /> : null}
       {(isQuotation || isInvoice) && doc.status !== 'draft' && !isVoid ? (
         <DocumentMailCard doc={{ id: doc.id, type: doc.type as 'quotation' | 'invoice' }} />
       ) : null}

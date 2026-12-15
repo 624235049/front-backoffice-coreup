@@ -18,7 +18,7 @@ import { todayBangkok } from '../format';
 import { IssuePinDialog } from './issue-pin-dialog';
 import { RecipientsInput, readRecipients } from './recipients-input';
 
-/** "ส่งอีเมลใบนี้": the bill was issued without email; this mails it once, to addresses that can be edited (PIN needed). */
+/** "ส่งอีเมลใบนี้": mails an issued, unpaid bill to addresses that can be edited (PIN needed); a repeat always sends the typed addresses. */
 export function EmailInvoiceDialog({
   invoice,
   onClose,
@@ -30,13 +30,14 @@ export function EmailInvoiceDialog({
 }) {
   const { t } = useTranslation('platform');
   const email = useEmailInvoice();
+  const resend = Boolean(invoice.emailedAt);
   const [to, setTo] = useState(invoice.recipients.join(', '));
   const rec = readRecipients(to);
   return (
     <IssuePinDialog
       testId="email-invoice"
-      title={t('invoiceTool.mail.title')}
-      description={t('invoiceTool.mail.hint')}
+      title={t(resend ? 'invoiceTool.mail.resendTitle' : 'invoiceTool.mail.title')}
+      description={t(resend ? 'invoiceTool.mail.resendHint' : 'invoiceTool.mail.hint')}
       confirmLabel={t('invoiceTool.mail.confirm')}
       blockedReason={
         rec.problem !== null && t(`invoiceTool.recipients.${rec.problem}`, { list: rec.invalid.join(', ') })
@@ -47,7 +48,7 @@ export function EmailInvoiceDialog({
         const res = await email.mutateAsync({
           id: invoice.id,
           pin,
-          recipients: edited ? rec.list : undefined,
+          recipients: edited || resend ? rec.list : undefined,
         });
         toast.success(t('invoiceTool.mail.toast', { number: res.data.number }));
         onDone(res.data);

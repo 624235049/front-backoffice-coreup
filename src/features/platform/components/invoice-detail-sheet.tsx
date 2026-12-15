@@ -273,9 +273,9 @@ function Review({
       ) : null}
       {open || invoice.status === 'paid' ? <MailStatusLine invoice={invoice} /> : null}
       {open ? <PayLinkBox invoice={invoice} /> : null}
-      {open && mailsBill(invoice) && !invoice.emailedAt ? (
+      {open && mailsBill(invoice) ? (
         <Button variant="outline" data-testid="email-open" onClick={() => setDialog('email')}>
-          {t('invoiceTool.mail.send')}
+          {t(invoice.emailedAt ? 'invoiceTool.mail.resend' : 'invoiceTool.mail.send')}
         </Button>
       ) : null}
       {open && canBilling ? (
