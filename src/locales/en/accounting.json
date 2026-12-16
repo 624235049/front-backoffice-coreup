@@ -528,7 +528,7 @@
     "saved": "Settings saved",
     "identity": "Company",
     "identityHint": "Shown in the document header",
-    "legalName": "Legal name",
+    "legalName": "Issuer name (person or company)",
     "legalNameEn": "Name in English",
     "branchName": "Branch name",
     "website": "Website",
