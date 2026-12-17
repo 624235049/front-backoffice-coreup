@@ -9,7 +9,7 @@ import {
   Store,
   UserRound,
 } from 'lucide-react';
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -67,9 +67,18 @@ function Delivery({ m }: { m: PageMessage }) {
   return null;
 }
 
-function Bubble({ m, onMedia }: { m: PageMessage; onMedia: () => void }) {
+function Bubble({ m }: { m: PageMessage }) {
   const { t } = useTranslation('pageInbox');
   const clock = useChatTime(t);
+  // a stored picture's link is signed fresh on every poll: keep the first one so the picture does not reload (and the chat does not jump
+  // as it collapses and grows again) every 10 seconds, but not past 50 minutes (the link is good for an hour)
+  const kept = useRef(new Map<number, { url: string; at: number }>());
+  const images = (m.images ?? []).map((url, i) => {
+    const old = kept.current.get(i);
+    if (old && Date.now() - old.at < 50 * 60_000) return old.url;
+    kept.current.set(i, { url, at: Date.now() });
+    return url;
+  });
   const mine = m.direction === 'out';
   // follow / unfollow / button presses on LINE are events of the chat, not words
   if (m.sender === 'system')
@@ -114,9 +123,9 @@ function Bubble({ m, onMedia }: { m: PageMessage; onMedia: () => void }) {
         >
           {line ? (
             <>
-              {(m.images ?? []).length > 0 ? (
-                <div className={cn('grid gap-1', (m.images ?? []).length > 1 && 'grid-cols-2')}>
-                  {(m.images ?? []).map((src) => (
+              {images.length > 0 ? (
+                <div className={cn('grid gap-1', images.length > 1 && 'grid-cols-2')}>
+                  {images.map((src) => (
                     <a key={src} href={src} target="_blank" rel="noreferrer">
                       <img
                         src={src}
@@ -124,7 +133,6 @@ function Bubble({ m, onMedia }: { m: PageMessage; onMedia: () => void }) {
                         loading="lazy"
                         className="max-h-60 w-full rounded-lg object-cover"
                         data-testid="msg-image"
-                        onLoad={onMedia}
                       />
                     </a>
                   ))}
@@ -136,7 +144,6 @@ function Bubble({ m, onMedia }: { m: PageMessage; onMedia: () => void }) {
                   alt={t('conversation.sticker')}
                   className="size-28"
                   data-testid="msg-sticker"
-                  onLoad={onMedia}
                 />
               ) : null}
               {m.mediaUrl ? (
@@ -169,6 +176,9 @@ function Bubble({ m, onMedia }: { m: PageMessage; onMedia: () => void }) {
   );
 }
 
+/** Near the bottom = within this many px: a reader there follows new messages. */
+const NEAR_BOTTOM_PX = 120;
+
 const selectCls =
   'h-8 rounded-md border bg-background px-1.5 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
@@ -191,20 +201,43 @@ export function Conversation({
   const q = usePageConversation(id);
   const patch = usePatchConversation();
   const clock = useChatTime(t);
-  const end = useRef<HTMLDivElement>(null);
-  // a picture that finishes loading pushes the newest message down: follow it, unless the person scrolled up to read
-  const atEnd = useRef(true);
-  const onMedia = () => {
-    if (atEnd.current) end.current?.scrollIntoView({ block: 'end' });
-  };
   const last = q.data?.messages.at(-1)?.id;
+  const ready = !!q.data;
+  const hasMessages = (q.data?.messages.length ?? 0) > 0;
   const unread = q.data?.conversation.unread ?? false;
   const markRead = useMarkRead();
   const markUnread = useMarkUnread();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll when a new message arrives or another chat opens
+  const box = useRef<HTMLDivElement>(null);
+  const stick = useRef(true);
+  // the scroll height at the last fix-up (see onScroll)
+  const settled = useRef(0);
+  // another chat opens at its newest message, wherever the last one was read
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the chat that is open
+  useLayoutEffect(() => {
+    stick.current = true;
+  }, [id]);
+  // a new message follows a reader who is at the bottom; a reader who scrolled up to read is not moved
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the newest message, the chat and its first load
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    if (stick.current) el.scrollTop = el.scrollHeight;
+    settled.current = el.scrollHeight;
+  }, [last, id, ready]);
+  // a picture or sticker that lands (or a shorter box) keeps a reader at the bottom
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-observe when the chat or its content wrapper changes
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' });
-  }, [last, id]);
+    const el = box.current;
+    const rows = el?.firstElementChild;
+    if (!el || !rows || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(() => {
+      if (stick.current) el.scrollTop = el.scrollHeight;
+      settled.current = el.scrollHeight;
+    });
+    watch.observe(el);
+    watch.observe(rows);
+    return () => watch.disconnect();
+  }, [id, ready, hasMessages]);
   // opening a chat reads it for the whole team; a message that arrives while it is open is read again (the badge never sticks)
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the unread flag or the chat changes
   useEffect(() => {
@@ -398,11 +431,14 @@ export function Conversation({
       <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] overflow-hidden lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className={cn('flex min-h-0 min-w-0 flex-col', panelOpen && 'max-lg:hidden')}>
           <div
+            ref={box}
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3"
             data-testid="message-list"
             onScroll={(e) => {
               const el = e.currentTarget;
-              atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 160;
+              // a scroll at a height we did not set came from a row growing (a picture landing), not from the reader
+              if (el.scrollHeight !== settled.current) return;
+              stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
             }}
           >
             {d.messages.length === 0 ? (
@@ -422,11 +458,10 @@ export function Conversation({
                           </span>
                         </div>
                       ) : null}
-                      <Bubble m={m} onMedia={onMedia} />
+                      <Bubble m={m} />
                     </Fragment>
                   );
                 })}
-                <div ref={end} />
               </div>
             )}
           </div>

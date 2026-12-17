@@ -522,6 +522,53 @@ describe('the LINE conversation', () => {
     expect(h.read).toHaveBeenCalledWith('c1');
   });
 
+  it('opens at the newest message; a new one follows a reader at the bottom but never moves one reading above', () => {
+    // jsdom has no layout: a box 2000px tall (400 visible) whose scrollTop is kept, like a real one
+    let height = 2000;
+    const top = new WeakMap<object, number>();
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => height);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400);
+    Object.defineProperty(HTMLElement.prototype, 'scrollTop', {
+      configurable: true,
+      get() {
+        return top.get(this) ?? 0;
+      },
+      set(v: number) {
+        top.set(this, v);
+      },
+    });
+    try {
+      const open = (ids: string[]) => {
+        h.detail = { ...detail(), messages: ids.map((id) => msg({ id, kind: 'text', text: id })) };
+        return <Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} allTags={[]} />;
+      };
+      const r = render(open(['a', 'b']));
+      const list = () => screen.getByTestId('message-list');
+      expect(list().scrollTop).toBe(2000);
+      height = 2300;
+      r.rerender(open(['a', 'b', 'c']));
+      expect(list().scrollTop).toBe(2300);
+      list().scrollTop = 300;
+      fireEvent.scroll(list());
+      height = 2600;
+      r.rerender(open(['a', 'b', 'c', 'd']));
+      expect(list().scrollTop).toBe(300);
+    } finally {
+      vi.restoreAllMocks();
+      Reflect.deleteProperty(HTMLElement.prototype, 'scrollTop');
+    }
+  });
+
+  it('a picture keeps its first link when the next poll signs a new one (it would reload and jump the chat every 10 seconds)', () => {
+    const open = (url: string) => {
+      h.detail = { ...detail(), messages: [msg({ id: 'i', kind: 'image', text: 'x', images: [url] })] };
+      return <Conversation id="c1" onBack={vi.fn()} panelOpen={false} onPanel={vi.fn()} allTags={[]} />;
+    };
+    const r = render(open('https://s.test/p.jpg?sig=1'));
+    r.rerender(open('https://s.test/p.jpg?sig=2'));
+    expect(screen.getByTestId('msg-image').getAttribute('src')).toBe('https://s.test/p.jpg?sig=1');
+  });
+
   it('a message that failed says why and "ส่งใหม่" sends it again; a queued one says it is sending', () => {
     h.detail = {
       ...detail(),
