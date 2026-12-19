@@ -441,7 +441,7 @@ function Broadcast() {
             ))}
           </div>
           <Input
-            placeholder="ชนิดร้าน (เช่น nail, spa) เว้นว่าง = ทุกชนิด"
+            placeholder="ชนิดร้าน (เช่น beauty, spa) เว้นว่าง = ทุกชนิด"
             value={industry}
             onChange={(e) => setIndustry(e.target.value)}
           />

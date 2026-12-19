@@ -17191,13 +17191,82 @@
                             "aiChat": {
                               "type": "object",
                               "properties": {
-                                "monthlyMinor": {
-                                  "type": "integer",
-                                  "minimum": 0
-                                },
-                                "includedMessages": {
-                                  "type": "integer",
-                                  "minimum": 1
+                                "tiers": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string",
+                                        "enum": [
+                                          "sales",
+                                          "booking",
+                                          "bookingPro"
+                                        ]
+                                      },
+                                      "monthlyMinor": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "includedMessages": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                      },
+                                      "th": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 80
+                                          },
+                                          "features": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200
+                                            },
+                                            "maxItems": 10
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "features"
+                                        ]
+                                      },
+                                      "en": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 80
+                                          },
+                                          "features": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200
+                                            },
+                                            "maxItems": 10
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "features"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "monthlyMinor",
+                                      "includedMessages",
+                                      "th",
+                                      "en"
+                                    ]
+                                  }
                                 },
                                 "topupMinor": {
                                   "type": "integer",
@@ -17249,8 +17318,7 @@
                                 }
                               },
                               "required": [
-                                "monthlyMinor",
-                                "includedMessages",
+                                "tiers",
                                 "topupMinor",
                                 "topupMessages",
                                 "setupMinor",
@@ -26888,6 +26956,18 @@
                         "free": {
                           "type": "boolean"
                         },
+                        "tier": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "sales",
+                            "booking",
+                            "bookingPro",
+                            null
+                          ]
+                        },
                         "freeQuotaTokens": {
                           "type": "integer"
                         },
@@ -27028,6 +27108,7 @@
                         "includedTokens",
                         "enabledUntil",
                         "free",
+                        "tier",
                         "freeQuotaTokens",
                         "freeUsedTokens",
                         "inputTokens",
@@ -27369,6 +27450,14 @@
                   "note": {
                     "type": "string",
                     "maxLength": 200
+                  },
+                  "tier": {
+                    "type": "string",
+                    "enum": [
+                      "sales",
+                      "booking",
+                      "bookingPro"
+                    ]
                   }
                 }
               }
@@ -27541,6 +27630,18 @@
                         "free": {
                           "type": "boolean"
                         },
+                        "tier": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "sales",
+                            "booking",
+                            "bookingPro",
+                            null
+                          ]
+                        },
                         "freeQuotaTokens": {
                           "type": "integer"
                         },
@@ -27681,6 +27782,7 @@
                         "includedTokens",
                         "enabledUntil",
                         "free",
+                        "tier",
                         "freeQuotaTokens",
                         "freeUsedTokens",
                         "inputTokens",
@@ -27798,7 +27900,7 @@
         "tags": [
           "platform"
         ],
-        "summary": "Add +1,000 AI messages this month and a ฿290 charge on the next subscription invoice",
+        "summary": "Add the top-up (10M AI tokens) this month and its ฿400 charge on the next subscription invoice",
         "description": "Requires header `X-Tenant-Id`. Permission: `platform:write`. Module: `platform`.\n\nOptional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.",
         "security": [
           {
@@ -27994,6 +28096,18 @@
                         "free": {
                           "type": "boolean"
                         },
+                        "tier": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "sales",
+                            "booking",
+                            "bookingPro",
+                            null
+                          ]
+                        },
                         "freeQuotaTokens": {
                           "type": "integer"
                         },
@@ -28134,6 +28248,7 @@
                         "includedTokens",
                         "enabledUntil",
                         "free",
+                        "tier",
                         "freeQuotaTokens",
                         "freeUsedTokens",
                         "inputTokens",
@@ -41005,7 +41120,7 @@
                                 },
                                 {
                                   "q": "มี AI ตอบแชทไหม",
-                                  "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นซื้อบริการ AI ตอบแชทเพิ่มได้ (ราคาดูที่หน้าแพ็กเกจ) ส่วน Business รวม AI 1,000 ข้อความต่อเดือนไว้ในแพ็กเกจแล้ว AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                  "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 ระดับ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                 },
                                 {
                                   "q": "ตรวจสลิปได้ไหม",
@@ -41021,7 +41136,7 @@
                                 "format": "uri"
                               },
                               "default": {
-                                "nail": "https://www.coreup.pro/b/petal-nail",
+                                "beauty": "https://www.coreup.pro/b/petal-nail",
                                 "dress_rental": "https://www.coreup.pro/b/dress-demo"
                               }
                             },
@@ -41527,7 +41642,7 @@
                       },
                       {
                         "q": "มี AI ตอบแชทไหม",
-                        "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นซื้อบริการ AI ตอบแชทเพิ่มได้ (ราคาดูที่หน้าแพ็กเกจ) ส่วน Business รวม AI 1,000 ข้อความต่อเดือนไว้ในแพ็กเกจแล้ว AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                        "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 ระดับ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                       },
                       {
                         "q": "ตรวจสลิปได้ไหม",
@@ -41543,7 +41658,7 @@
                       "format": "uri"
                     },
                     "default": {
-                      "nail": "https://www.coreup.pro/b/petal-nail",
+                      "beauty": "https://www.coreup.pro/b/petal-nail",
                       "dress_rental": "https://www.coreup.pro/b/dress-demo"
                     }
                   },
@@ -41883,7 +41998,7 @@
                                 },
                                 {
                                   "q": "มี AI ตอบแชทไหม",
-                                  "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นซื้อบริการ AI ตอบแชทเพิ่มได้ (ราคาดูที่หน้าแพ็กเกจ) ส่วน Business รวม AI 1,000 ข้อความต่อเดือนไว้ในแพ็กเกจแล้ว AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                  "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 ระดับ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                 },
                                 {
                                   "q": "ตรวจสลิปได้ไหม",
@@ -41899,7 +42014,7 @@
                                 "format": "uri"
                               },
                               "default": {
-                                "nail": "https://www.coreup.pro/b/petal-nail",
+                                "beauty": "https://www.coreup.pro/b/petal-nail",
                                 "dress_rental": "https://www.coreup.pro/b/dress-demo"
                               }
                             },
@@ -65832,13 +65947,82 @@
                             "aiChat": {
                               "type": "object",
                               "properties": {
-                                "monthlyMinor": {
-                                  "type": "integer",
-                                  "minimum": 0
-                                },
-                                "includedMessages": {
-                                  "type": "integer",
-                                  "minimum": 1
+                                "tiers": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string",
+                                        "enum": [
+                                          "sales",
+                                          "booking",
+                                          "bookingPro"
+                                        ]
+                                      },
+                                      "monthlyMinor": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "includedMessages": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                      },
+                                      "th": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 80
+                                          },
+                                          "features": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200
+                                            },
+                                            "maxItems": 10
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "features"
+                                        ]
+                                      },
+                                      "en": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 80
+                                          },
+                                          "features": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200
+                                            },
+                                            "maxItems": 10
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "features"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "monthlyMinor",
+                                      "includedMessages",
+                                      "th",
+                                      "en"
+                                    ]
+                                  }
                                 },
                                 "topupMinor": {
                                   "type": "integer",
@@ -65890,8 +66074,7 @@
                                 }
                               },
                               "required": [
-                                "monthlyMinor",
-                                "includedMessages",
+                                "tiers",
                                 "topupMinor",
                                 "topupMessages",
                                 "setupMinor",
@@ -66199,13 +66382,82 @@
                   "aiChat": {
                     "type": "object",
                     "properties": {
-                      "monthlyMinor": {
-                        "type": "integer",
-                        "minimum": 0
-                      },
-                      "includedMessages": {
-                        "type": "integer",
-                        "minimum": 1
+                      "tiers": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "enum": [
+                                "sales",
+                                "booking",
+                                "bookingPro"
+                              ]
+                            },
+                            "monthlyMinor": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "includedMessages": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "th": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                },
+                                "features": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "maxItems": 10
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "features"
+                              ]
+                            },
+                            "en": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                },
+                                "features": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "maxItems": 10
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "features"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "monthlyMinor",
+                            "includedMessages",
+                            "th",
+                            "en"
+                          ]
+                        }
                       },
                       "topupMinor": {
                         "type": "integer",
@@ -66257,8 +66509,7 @@
                       }
                     },
                     "required": [
-                      "monthlyMinor",
-                      "includedMessages",
+                      "tiers",
                       "topupMinor",
                       "topupMessages",
                       "setupMinor",
@@ -66449,13 +66700,82 @@
                             "aiChat": {
                               "type": "object",
                               "properties": {
-                                "monthlyMinor": {
-                                  "type": "integer",
-                                  "minimum": 0
-                                },
-                                "includedMessages": {
-                                  "type": "integer",
-                                  "minimum": 1
+                                "tiers": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string",
+                                        "enum": [
+                                          "sales",
+                                          "booking",
+                                          "bookingPro"
+                                        ]
+                                      },
+                                      "monthlyMinor": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "includedMessages": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                      },
+                                      "th": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 80
+                                          },
+                                          "features": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200
+                                            },
+                                            "maxItems": 10
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "features"
+                                        ]
+                                      },
+                                      "en": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 80
+                                          },
+                                          "features": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200
+                                            },
+                                            "maxItems": 10
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "features"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "monthlyMinor",
+                                      "includedMessages",
+                                      "th",
+                                      "en"
+                                    ]
+                                  }
                                 },
                                 "topupMinor": {
                                   "type": "integer",
@@ -66507,8 +66827,7 @@
                                 }
                               },
                               "required": [
-                                "monthlyMinor",
-                                "includedMessages",
+                                "tiers",
                                 "topupMinor",
                                 "topupMessages",
                                 "setupMinor",
@@ -197792,6 +198111,18 @@
                         "free": {
                           "type": "boolean"
                         },
+                        "tier": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "sales",
+                            "booking",
+                            "bookingPro",
+                            null
+                          ]
+                        },
                         "lineConnected": {
                           "type": "boolean"
                         },
@@ -197835,6 +198166,7 @@
                         "includedTokens",
                         "enabledUntil",
                         "free",
+                        "tier",
                         "lineConnected",
                         "lineName",
                         "tested",
@@ -198343,6 +198675,18 @@
                         "free": {
                           "type": "boolean"
                         },
+                        "tier": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "sales",
+                            "booking",
+                            "bookingPro",
+                            null
+                          ]
+                        },
                         "lineConnected": {
                           "type": "boolean"
                         },
@@ -198386,6 +198730,7 @@
                         "includedTokens",
                         "enabledUntil",
                         "free",
+                        "tier",
                         "lineConnected",
                         "lineName",
                         "tested",
@@ -198720,6 +199065,18 @@
                         "free": {
                           "type": "boolean"
                         },
+                        "tier": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "sales",
+                            "booking",
+                            "bookingPro",
+                            null
+                          ]
+                        },
                         "lineConnected": {
                           "type": "boolean"
                         },
@@ -198763,6 +199120,7 @@
                         "includedTokens",
                         "enabledUntil",
                         "free",
+                        "tier",
                         "lineConnected",
                         "lineName",
                         "tested",
@@ -362438,13 +362796,33 @@
                                 "null"
                               ]
                             },
-                            "amountMinor": {
-                              "type": "integer"
+                            "tiers": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string",
+                                    "enum": [
+                                      "sales",
+                                      "booking",
+                                      "bookingPro"
+                                    ]
+                                  },
+                                  "amountMinor": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "amountMinor"
+                                ]
+                              }
                             }
                           },
                           "required": [
                             "days",
-                            "amountMinor"
+                            "tiers"
                           ]
                         },
                         "extraSeats": {
@@ -362934,7 +363312,6 @@
                       "addon": {
                         "type": "string",
                         "enum": [
-                          "ai_chat",
                           "ai_topup",
                           "ai_setup",
                           "setup_service"
@@ -362943,6 +363320,30 @@
                     },
                     "required": [
                       "addon"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "addon": {
+                        "type": "string",
+                        "enum": [
+                          "ai_chat"
+                        ]
+                      },
+                      "tier": {
+                        "type": "string",
+                        "enum": [
+                          "sales",
+                          "booking",
+                          "bookingPro"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "addon",
+                      "tier"
                     ],
                     "additionalProperties": false
                   },

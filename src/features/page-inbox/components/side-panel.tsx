@@ -18,9 +18,9 @@ import { StageChip } from './thread-list';
 /** What the dress / salon / massage / barber lead most likely wants as a trial shop (the template keys of the onboarding dialog). */
 const INDUSTRY: Record<PageShopType, string> = {
   dress: 'dress_rental',
-  salon: 'salon',
+  salon: 'beauty',
   massage: 'spa',
-  barber: 'barber',
+  barber: 'beauty',
 };
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {

@@ -13,9 +13,7 @@
     "generic": "Generic",
     "clinic": "Aesthetic clinic",
     "spa": "Spa",
-    "salon": "Salon",
-    "barber": "Beauty salon / Barber",
-    "nail": "Nail salon",
+    "beauty": "Beauty",
     "car_care": "Car care",
     "pet_grooming": "Pet grooming",
     "tattoo": "Tattoo studio",
@@ -32,7 +30,6 @@
     "cafe": "Café / drink shop",
     "photo_studio": "Photo studio",
     "makeup": "Makeup & hair artist",
-    "lash_brow": "Lash & brow studio",
     "medical_clinic": "General medical clinic",
     "vet": "Veterinary clinic",
     "tutoring": "Tutoring & courses",
@@ -1242,20 +1239,24 @@
     "addons": {
       "title": "Add-ons",
       "editTitle": "Edit add-ons",
-      "editHint": "Prices and copy of the add-ons shown on the website. AI chat prices apply to invoices and the next top-up at once",
+      "editHint": "Prices and copy of the add-ons shown on the website. AI package prices and the top-up price apply to invoices at once",
       "aiChat": "AI chat replies on LINE OA",
       "setupService": "Full shop set-up by the team",
       "migration": "Customer list migration",
       "field": {
         "monthly": "Monthly price (baht)",
-        "included": "Messages included per month",
-        "topup": "Top-up price (baht)",
-        "topupMessages": "Messages per top-up",
+        "included": "Messages included per month (15,000 tokens = 1 message)",
+        "topup": "Token top-up price (baht)",
+        "topupMessages": "Messages per top-up (10M tokens = 667 messages)",
         "setup": "One-time set-up (baht)",
         "price": "Price (baht)",
         "seat": "Extra staff account, per account a month (baht)",
         "branch": "Extra branch, per branch a month (baht)",
-        "tier": "Price to move up to {{n}} customers (baht)"
+        "tier": "Price to move up to {{n}} customers (baht)",
+        "features": {
+          "th": "Features (Thai), one per line",
+          "en": "Features (English), one per line"
+        }
       },
       "hint": {
         "setupYearly": "Free when paid yearly"
@@ -1269,12 +1270,20 @@
         "en": "Description (English)"
       },
       "err": {
-        "name": "Enter the add-on names in Thai and English"
+        "name": "Enter the add-on and AI package names in Thai and English",
+        "features": "An AI package has at most 10 features of at most 200 characters each"
       },
       "saved": "Add-ons saved",
-      "aiLine": "{{monthly}}/month · {{included}} messages included · top-up {{topup}} per {{topupMessages}} messages · set-up {{setup}}",
+      "aiLine": "top-up {{topup}} per {{topupTokens}} tokens · set-up {{setup}}",
       "from": "from {{price}}",
-      "extras": "Extras: staff accounts and branches"
+      "extras": "Extras: staff accounts and branches",
+      "tier": {
+        "sales": "AI Sales package",
+        "booking": "AI Booking package",
+        "bookingPro": "AI Booking Pro package"
+      },
+      "tiersHint": "Three AI packages: price, messages a month and the features the shop sees when buying",
+      "tierLine": "{{monthly}}/month · {{included}} messages included (≈ {{tokens}} tokens)"
     }
   },
   "team": {
@@ -1356,8 +1365,8 @@
     "moveDown": "Move item down",
     "lineTotal": "Item total",
     "chips": {
-      "aiMonthly": "AI chat on LINE OA (monthly)",
-      "aiTopup": "AI message top-up {{messages}} messages",
+      "aiMonthly": "{{name}} (monthly)",
+      "aiTopup": "Top-up {{tokens}} tokens",
       "aiSetup": "AI set-up fee",
       "plan": "{{name}} package"
     },
@@ -1522,10 +1531,10 @@
   },
   "aiChat": {
     "title": "AI chat on LINE OA",
-    "hint": "Add-on at {{monthly}} a month with {{included}} messages; top-up {{topupMessages}} messages for {{topup}}. Any plan; the shop must have LINE OA connected. Charges appear on the next invoice automatically.",
+    "hint": "Three AI chat packages: {{tiers}}. Top-up {{topupTokens}} tokens for {{topup}}. Any plan; the shop must have LINE OA connected. Charges appear on the next invoice automatically.",
     "noKey": "No Anthropic key (ANTHROPIC_API_KEY) is set, so the feature is off. The shop app says it is not switched on yet until a key exists.",
     "active": "Switch AI chat on for this shop",
-    "activeHint": "The shop gets the AI chats menu and its own on/off switch. The next invoice gets an \"AI chat on LINE OA {{monthly}}\" line.",
+    "activeHint": "The shop gets the AI chats menu and its own on/off switch. The next invoice gets a line for the chosen AI package ({{monthly}} a month for the first one).",
     "shopOn": "Shop switched on",
     "shopOff": "Shop switch is off",
     "enabledToast": "Add-on switched on.",
@@ -1539,13 +1548,13 @@
     "million": "{{n}}M",
     "cost": "Estimated cost",
     "noPrice": "No model price set",
-    "topupAction": "Add +{{topupMessages}} messages ({{topup}})",
+    "topupAction": "Add {{topupTokens}} tokens ({{topup}})",
     "requested": "Shop asked for a top-up",
     "pendingTopups": "{{count}} top-up(s) not on an invoice yet",
-    "topupConfirmTitle": "Add {{topupMessages}} messages this month?",
-    "topupConfirmBody": "The quota grows by {{topupMessages}} now and {{topup}} appears on the shop's next invoice.",
-    "topupConfirm": "Add messages",
-    "topupDone": "Messages added.",
+    "topupConfirmTitle": "Add {{topupTokens}} tokens this month?",
+    "topupConfirmBody": "The quota grows by {{topupTokens}} tokens now and {{topup}} appears on the shop's next invoice.",
+    "topupConfirm": "Add tokens",
+    "topupDone": "Tokens added.",
     "sale": {
       "label": "AI Sale",
       "hint": "Turn on once the shop pays for the AI Sale package: the AI answers like a salesperson with the shop's data and guides the booking",
@@ -1679,7 +1688,13 @@
       "free": "counts against the free tokens"
     },
     "included": "The package includes {{n}} AI tokens a month (≈ {{messages}} messages), no add-on needed (change it under the shop's limits)",
-    "free": "Free first tokens (once, all months together)"
+    "free": "Free first tokens (once, all months together)",
+    "tier": {
+      "label": "AI package",
+      "option": "{{name}} · {{monthly}}/month · {{tokens}} tokens",
+      "hint": "Pick the package before switching on, or change the one the shop uses. The monthly message quota follows the package (editable below); the next invoice bills this package.",
+      "saved": "Package changed."
+    }
   },
   "metaChannels": {
     "title": "Connect Facebook/IG",

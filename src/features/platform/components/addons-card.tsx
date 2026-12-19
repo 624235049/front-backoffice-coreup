@@ -15,12 +15,17 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { type Addons, useAddons, useSaveAddons } from '../api';
 import { formatMoney, useIntlLocale } from '../format';
+import { TOKENS_PER_MESSAGE, tokensText } from '../tokens';
 import { MoneyField } from './marketing-section';
 
 type Settings = Addons['settings'];
 type Text = Settings['aiChat']['th'];
+type Tier = Settings['aiChat']['tiers'][number];
+const FEATURES_MAX = 10;
+const FEATURE_LEN = 200;
 
 /** Name + one line of copy in both languages (numbers are shown from the fields beside, never typed in the copy). */
 function TextPair({
@@ -91,12 +96,81 @@ function CountField({
   );
 }
 
+/** One AI package: price, messages a month, and its name + feature list (one feature a line) in both languages. */
+function TierEditor({ tier, onChange }: { tier: Tier; onChange: (next: Tier) => void }) {
+  const { t } = useTranslation('platform');
+  const [text, setText] = useState({ th: tier.th.features.join('\n'), en: tier.en.features.join('\n') });
+  const id = `ad-tier-${tier.key}`;
+  return (
+    <div className="grid gap-3 rounded-lg border p-3" data-testid={`addon-ai-tier-${tier.key}`}>
+      <h4 className="text-sm font-medium">{t(`plans.addons.tier.${tier.key}`)}</h4>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <MoneyField
+          id={`${id}-month`}
+          label={t('plans.addons.field.monthly')}
+          hint=""
+          minor={tier.monthlyMinor}
+          onChange={(m) => onChange({ ...tier, monthlyMinor: m })}
+        />
+        <CountField
+          id={`${id}-incl`}
+          label={t('plans.addons.field.included')}
+          value={tier.includedMessages}
+          onChange={(n) => onChange({ ...tier, includedMessages: n })}
+        />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(['th', 'en'] as const).map((l) => (
+          <div key={l} className="grid gap-2">
+            <div>
+              <Label htmlFor={`${id}-${l}-name`}>{t(`plans.addons.name.${l}`)}</Label>
+              <Input
+                id={`${id}-${l}-name`}
+                value={tier[l].name}
+                maxLength={80}
+                onChange={(e) => onChange({ ...tier, [l]: { ...tier[l], name: e.target.value } })}
+              />
+            </div>
+            <div>
+              <Label htmlFor={`${id}-${l}-features`}>{t(`plans.addons.field.features.${l}`)}</Label>
+              <Textarea
+                id={`${id}-${l}-features`}
+                rows={5}
+                value={text[l]}
+                onChange={(e) => {
+                  setText({ ...text, [l]: e.target.value });
+                  onChange({
+                    ...tier,
+                    [l]: {
+                      ...tier[l],
+                      features: e.target.value
+                        .split('\n')
+                        .map((f) => f.trim())
+                        .filter(Boolean),
+                    },
+                  });
+                }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function AddonsDialog({ initial, onClose }: { initial: Settings; onClose: () => void }) {
   const { t } = useTranslation('platform');
   const save = useSaveAddons();
   const [s, setS] = useState<Settings>(structuredClone(initial));
-  const blocked = (['aiChat', 'setupService', 'migration'] as const).some((k) =>
-    (['th', 'en'] as const).some((l) => s[k][l].name.trim().length === 0),
+  const blocked =
+    (['aiChat', 'setupService', 'migration'] as const).some((k) =>
+      (['th', 'en'] as const).some((l) => s[k][l].name.trim().length === 0),
+    ) || s.aiChat.tiers.some((tr) => (['th', 'en'] as const).some((l) => tr[l].name.trim().length === 0));
+  const featuresTooLong = s.aiChat.tiers.some((tr) =>
+    (['th', 'en'] as const).some(
+      (l) => tr[l].features.length > FEATURES_MAX || tr[l].features.some((f) => f.length > FEATURE_LEN),
+    ),
   );
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -108,20 +182,20 @@ function AddonsDialog({ initial, onClose }: { initial: Settings; onClose: () => 
         <div className="grid gap-6">
           <section className="grid gap-3" data-testid="addon-ai">
             <h3 className="text-sm font-semibold">{t('plans.addons.aiChat')}</h3>
+            <p className="text-xs text-muted-foreground">{t('plans.addons.tiersHint')}</p>
+            {s.aiChat.tiers.map((tier, i) => (
+              <TierEditor
+                key={tier.key}
+                tier={tier}
+                onChange={(next) =>
+                  setS({
+                    ...s,
+                    aiChat: { ...s.aiChat, tiers: s.aiChat.tiers.map((x, j) => (j === i ? next : x)) },
+                  })
+                }
+              />
+            ))}
             <div className="grid gap-3 sm:grid-cols-2">
-              <MoneyField
-                id="ad-ai-month"
-                label={t('plans.addons.field.monthly')}
-                hint=""
-                minor={s.aiChat.monthlyMinor}
-                onChange={(m) => setS({ ...s, aiChat: { ...s.aiChat, monthlyMinor: m } })}
-              />
-              <CountField
-                id="ad-ai-incl"
-                label={t('plans.addons.field.included')}
-                value={s.aiChat.includedMessages}
-                onChange={(n) => setS({ ...s, aiChat: { ...s.aiChat, includedMessages: n } })}
-              />
               <MoneyField
                 id="ad-ai-topup"
                 label={t('plans.addons.field.topup')}
@@ -220,7 +294,9 @@ function AddonsDialog({ initial, onClose }: { initial: Settings; onClose: () => 
           </Button>
           <Button
             disabled={save.isPending}
-            blockedReason={blocked ? t('plans.addons.err.name') : false}
+            blockedReason={
+              blocked ? t('plans.addons.err.name') : featuresTooLong ? t('plans.addons.err.features') : false
+            }
             onClick={() =>
               save.mutate(s, {
                 onSuccess: () => {
@@ -258,13 +334,25 @@ export function AddonsCard() {
           {({ settings }) => (
             <>
               <ul className="grid gap-2 text-sm">
+                {settings.aiChat.tiers.map((tier) => (
+                  <li key={tier.key} data-testid={`addon-tier-${tier.key}`}>
+                    <span className="font-medium">{tier[lang].name}</span>{' '}
+                    {t('plans.addons.tierLine', {
+                      monthly: formatMoney(tier.monthlyMinor, locale),
+                      included: tier.includedMessages.toLocaleString(locale),
+                      tokens: tokensText(tier.includedMessages * TOKENS_PER_MESSAGE, locale, (m) =>
+                        t('aiChat.million', { n: m }),
+                      ),
+                    })}
+                  </li>
+                ))}
                 <li>
                   <span className="font-medium">{settings.aiChat[lang].name}</span>{' '}
                   {t('plans.addons.aiLine', {
-                    monthly: formatMoney(settings.aiChat.monthlyMinor, locale),
-                    included: settings.aiChat.includedMessages.toLocaleString(locale),
                     topup: formatMoney(settings.aiChat.topupMinor, locale),
-                    topupMessages: settings.aiChat.topupMessages.toLocaleString(locale),
+                    topupTokens: tokensText(settings.aiChat.topupMessages * TOKENS_PER_MESSAGE, locale, (m) =>
+                      t('aiChat.million', { n: m }),
+                    ),
                     setup: formatMoney(settings.aiChat.setupMinor, locale),
                   })}
                 </li>

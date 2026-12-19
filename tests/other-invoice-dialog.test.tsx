@@ -22,7 +22,16 @@ vi.mock('@/features/platform/api', () => ({
   useAddons: () => ({
     data: {
       settings: {
-        aiChat: { monthlyMinor: 49_000, topupMinor: 29_000, topupMessages: 1000, setupMinor: 150_000 },
+        aiChat: {
+          tiers: [
+            { key: 'sales', monthlyMinor: 299_000, th: { name: 'AI Sales' } },
+            { key: 'booking', monthlyMinor: 499_000, th: { name: 'AI Booking' } },
+            { key: 'bookingPro', monthlyMinor: 799_000, th: { name: 'AI Booking Pro' } },
+          ],
+          topupMinor: 40_000,
+          topupMessages: 667,
+          setupMinor: 150_000,
+        },
         setupService: { priceMinor: 300_000 },
       },
     },
@@ -65,17 +74,18 @@ describe('OtherInvoiceDialog: free-form lines', () => {
     );
   });
 
-  it('chips come from existing prices (set-up fee, AI add-on monthly / top-up / set-up, plans) and fill an editable line', () => {
+  it('chips come from existing prices (set-up fee, AI packages by tier / top-up / set-up, plans) and fill an editable line', () => {
     render(<OtherInvoiceDialog open onOpenChange={() => undefined} tenant={shop} />);
     fireEvent.click(screen.getByTestId('preset-setup'));
     expect(field('otherInvoice.unitPrice')).toBe('3000');
-    fireEvent.click(screen.getByTestId('ai-monthly'));
+    fireEvent.click(screen.getByTestId('ai-booking'));
     fireEvent.click(screen.getByTestId('ai-topup'));
     fireEvent.click(screen.getByTestId('ai-setup'));
     fireEvent.click(screen.getByTestId('plan-pro'));
     expect(screen.getAllByTestId('other-line')).toHaveLength(5);
-    expect(field('otherInvoice.unitPrice', 1)).toBe('490');
-    expect(field('otherInvoice.unitPrice', 2)).toBe('290');
+    for (const k of ['ai-sales', 'ai-booking', 'ai-bookingPro']) expect(screen.getByTestId(k)).toBeTruthy();
+    expect(field('otherInvoice.unitPrice', 1)).toBe('4990');
+    expect(field('otherInvoice.unitPrice', 2)).toBe('400');
     expect(field('otherInvoice.unitPrice', 3)).toBe('1500');
     expect(field('otherInvoice.unitPrice', 4)).toBe('990');
     // a chip price is only a start: the team edits it

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCan } from '@/lib/permissions';
 import {
   type AiChatAdmin,
@@ -28,19 +29,22 @@ import { AiModelSelect } from './ai-model-select';
 import { AiTestChat } from './ai-test-chat';
 import { UrgentCoreupLine } from './urgent-coreup-line';
 
-/** Tenant detail › "AI ตอบแชท": switch the add-on on a shop, set its quota, add a ฿290 top-up, see usage and cost. */
-/** Add-on prices as the admin edited them, formatted for the card texts. */
+/** Tenant detail › "AI ตอบแชท": switch the add-on on a shop on an AI package, set its quota, add a token top-up, see usage and cost. */
+/** Add-on prices as the admin edited them, formatted for the card texts (`monthly` = the first package, `tiers` = all of them). */
 export function useAddonParams() {
+  const { t, i18n } = useTranslation('platform');
   const locale = useIntlLocale();
   const ai = useAddons().data?.settings.aiChat;
+  const lang = i18n.language === 'en' ? 'en' : 'th';
+  const million = (m: string) => t('aiChat.million', { n: m });
   return ai
     ? {
-        monthly: formatMoney(ai.monthlyMinor, locale),
-        included: ai.includedMessages.toLocaleString(locale),
+        monthly: formatMoney(ai.tiers[0]?.monthlyMinor ?? 0, locale),
+        tiers: ai.tiers.map((x) => `${x[lang].name} ${formatMoney(x.monthlyMinor, locale)}`).join(' · '),
         topup: formatMoney(ai.topupMinor, locale),
-        topupMessages: ai.topupMessages.toLocaleString(locale),
+        topupTokens: tokensText(ai.topupMessages * TOKENS_PER_MESSAGE, locale, million),
       }
-    : { monthly: '', included: '', topup: '', topupMessages: '' };
+    : { monthly: '', tiers: '', topup: '', topupTokens: '' };
 }
 
 /** `demo` = the CoreUp tenant's own card: the OA that plays demo shops to prospects (the list of shops is edited here). */
@@ -87,13 +91,18 @@ function Body({
   demo: boolean;
   children: React.ReactNode;
 }) {
-  const { t } = useTranslation('platform');
+  const { t, i18n } = useTranslation('platform');
   const price = useAddonParams();
   const locale = useIntlLocale();
   const canWrite = useCan('platform:write');
   const patch = usePatchAiChatAdmin(id);
   const topup = useAiChatTopup(id);
   const [quota, setQuota] = useState(String(d.monthlyQuota));
+  // the AI package: the paid one's, else the one picked for switching on (the first until picked)
+  const tiers = useAddons().data?.settings.aiChat.tiers ?? [];
+  const [pick, setPick] = useState<AiChatAdmin['tier']>(null);
+  const tierKey = pick ?? d.tier ?? tiers[0]?.key ?? null;
+  const lang = i18n.language === 'en' ? 'en' : 'th';
   const [confirmTopup, setConfirmTopup] = useState(false);
   const test = useAiTestAdmin(id);
   const [topics, setTopics] = useState(d.knowledgeTopics);
@@ -116,6 +125,44 @@ function Body({
         </p>
       )}
 
+      {included || d.free || tiers.length === 0 ? null : (
+        <section className="grid gap-2" data-testid="ai-tier">
+          <label htmlFor="ai-chat-tier" className="text-sm font-medium">
+            {t('aiChat.tier.label')}
+          </label>
+          <Select
+            value={tierKey ?? undefined}
+            disabled={!canWrite || patch.isPending}
+            onValueChange={(v) => {
+              const next = v as NonNullable<AiChatAdmin['tier']>;
+              setPick(next);
+              // a package already on changes at once (its quota follows); before switching on it only picks
+              if (d.active)
+                patch.mutate(
+                  { active: true, tier: next },
+                  { onSuccess: () => toast.success(t('aiChat.tier.saved')) },
+                );
+            }}
+          >
+            <SelectTrigger id="ai-chat-tier" className="max-w-sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {tiers.map((x) => (
+                <SelectItem key={x.key} value={x.key}>
+                  {t('aiChat.tier.option', {
+                    name: x[lang].name,
+                    monthly: formatMoney(x.monthlyMinor, locale),
+                    tokens: tok(x.includedMessages * TOKENS_PER_MESSAGE),
+                  })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">{t('aiChat.tier.hint')}</p>
+        </section>
+      )}
+
       <label htmlFor="ai-chat-active" className="flex min-h-11 items-start gap-2 text-sm">
         <Checkbox
           id="ai-chat-active"
@@ -124,7 +171,7 @@ function Body({
           disabled={!canWrite || patch.isPending}
           onCheckedChange={(on) =>
             patch.mutate(
-              { active: on === true },
+              { active: on === true, ...(on === true && tierKey && !d.free ? { tier: tierKey } : {}) },
               {
                 onSuccess: () =>
                   toast.success(t(on === true ? 'aiChat.enabledToast' : 'aiChat.disabledToast')),

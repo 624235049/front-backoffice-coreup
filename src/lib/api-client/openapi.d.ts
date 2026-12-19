@@ -9712,8 +9712,20 @@ export interface paths {
                                 }[];
                                 addons: {
                                     aiChat: {
-                                        monthlyMinor: number;
-                                        includedMessages: number;
+                                        tiers: {
+                                            /** @enum {string} */
+                                            key: "sales" | "booking" | "bookingPro";
+                                            monthlyMinor: number;
+                                            includedMessages: number;
+                                            th: {
+                                                name: string;
+                                                features: string[];
+                                            };
+                                            en: {
+                                                name: string;
+                                                features: string[];
+                                            };
+                                        }[];
                                         topupMinor: number;
                                         topupMessages: number;
                                         setupMinor: number;
@@ -14607,6 +14619,8 @@ export interface paths {
                                 includedTokens: number;
                                 enabledUntil: string | null;
                                 free: boolean;
+                                /** @enum {string|null} */
+                                tier: "sales" | "booking" | "bookingPro" | null;
                                 freeQuotaTokens: number;
                                 freeUsedTokens: number;
                                 inputTokens: number;
@@ -14777,6 +14791,8 @@ export interface paths {
                         enabledUntil?: string;
                         free?: boolean;
                         note?: string;
+                        /** @enum {string} */
+                        tier?: "sales" | "booking" | "bookingPro";
                     };
                 };
             };
@@ -14823,6 +14839,8 @@ export interface paths {
                                 includedTokens: number;
                                 enabledUntil: string | null;
                                 free: boolean;
+                                /** @enum {string|null} */
+                                tier: "sales" | "booking" | "bookingPro" | null;
                                 freeQuotaTokens: number;
                                 freeUsedTokens: number;
                                 inputTokens: number;
@@ -14941,7 +14959,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Add +1,000 AI messages this month and a ฿290 charge on the next subscription invoice
+         * Add the top-up (10M AI tokens) this month and its ฿400 charge on the next subscription invoice
          * @description Requires header `X-Tenant-Id`. Permission: `platform:write`. Module: `platform`.
          *
          *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
@@ -15002,6 +15020,8 @@ export interface paths {
                                 includedTokens: number;
                                 enabledUntil: string | null;
                                 free: boolean;
+                                /** @enum {string|null} */
+                                tier: "sales" | "booking" | "bookingPro" | null;
                                 freeQuotaTokens: number;
                                 freeUsedTokens: number;
                                 inputTokens: number;
@@ -21606,7 +21626,7 @@ export interface paths {
                                      *       },
                                      *       {
                                      *         "q": "มี AI ตอบแชทไหม",
-                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นซื้อบริการ AI ตอบแชทเพิ่มได้ (ราคาดูที่หน้าแพ็กเกจ) ส่วน Business รวม AI 1,000 ข้อความต่อเดือนไว้ในแพ็กเกจแล้ว AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 ระดับ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                      *       },
                                      *       {
                                      *         "q": "ตรวจสลิปได้ไหม",
@@ -21620,7 +21640,7 @@ export interface paths {
                                     }[];
                                     /**
                                      * @default {
-                                     *       "nail": "https://www.coreup.pro/b/petal-nail",
+                                     *       "beauty": "https://www.coreup.pro/b/petal-nail",
                                      *       "dress_rental": "https://www.coreup.pro/b/dress-demo"
                                      *     }
                                      */
@@ -21908,7 +21928,7 @@ export interface paths {
                          *       },
                          *       {
                          *         "q": "มี AI ตอบแชทไหม",
-                         *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นซื้อบริการ AI ตอบแชทเพิ่มได้ (ราคาดูที่หน้าแพ็กเกจ) ส่วน Business รวม AI 1,000 ข้อความต่อเดือนไว้ในแพ็กเกจแล้ว AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                         *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 ระดับ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                          *       },
                          *       {
                          *         "q": "ตรวจสลิปได้ไหม",
@@ -21922,7 +21942,7 @@ export interface paths {
                         }[];
                         /**
                          * @default {
-                         *       "nail": "https://www.coreup.pro/b/petal-nail",
+                         *       "beauty": "https://www.coreup.pro/b/petal-nail",
                          *       "dress_rental": "https://www.coreup.pro/b/dress-demo"
                          *     }
                          */
@@ -22112,7 +22132,7 @@ export interface paths {
                                      *       },
                                      *       {
                                      *         "q": "มี AI ตอบแชทไหม",
-                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นซื้อบริการ AI ตอบแชทเพิ่มได้ (ราคาดูที่หน้าแพ็กเกจ) ส่วน Business รวม AI 1,000 ข้อความต่อเดือนไว้ในแพ็กเกจแล้ว AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 ระดับ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                      *       },
                                      *       {
                                      *         "q": "ตรวจสลิปได้ไหม",
@@ -22126,7 +22146,7 @@ export interface paths {
                                     }[];
                                     /**
                                      * @default {
-                                     *       "nail": "https://www.coreup.pro/b/petal-nail",
+                                     *       "beauty": "https://www.coreup.pro/b/petal-nail",
                                      *       "dress_rental": "https://www.coreup.pro/b/dress-demo"
                                      *     }
                                      */
@@ -32639,8 +32659,20 @@ export interface paths {
                             data: {
                                 settings: {
                                     aiChat: {
-                                        monthlyMinor: number;
-                                        includedMessages: number;
+                                        tiers: {
+                                            /** @enum {string} */
+                                            key: "sales" | "booking" | "bookingPro";
+                                            monthlyMinor: number;
+                                            includedMessages: number;
+                                            th: {
+                                                name: string;
+                                                features: string[];
+                                            };
+                                            en: {
+                                                name: string;
+                                                features: string[];
+                                            };
+                                        }[];
                                         topupMinor: number;
                                         topupMessages: number;
                                         setupMinor: number;
@@ -32804,8 +32836,20 @@ export interface paths {
                 content: {
                     "application/json": {
                         aiChat: {
-                            monthlyMinor: number;
-                            includedMessages: number;
+                            tiers: {
+                                /** @enum {string} */
+                                key: "sales" | "booking" | "bookingPro";
+                                monthlyMinor: number;
+                                includedMessages: number;
+                                th: {
+                                    name: string;
+                                    features: string[];
+                                };
+                                en: {
+                                    name: string;
+                                    features: string[];
+                                };
+                            }[];
                             topupMinor: number;
                             topupMessages: number;
                             setupMinor: number;
@@ -32883,8 +32927,20 @@ export interface paths {
                             data: {
                                 settings: {
                                     aiChat: {
-                                        monthlyMinor: number;
-                                        includedMessages: number;
+                                        tiers: {
+                                            /** @enum {string} */
+                                            key: "sales" | "booking" | "bookingPro";
+                                            monthlyMinor: number;
+                                            includedMessages: number;
+                                            th: {
+                                                name: string;
+                                                features: string[];
+                                            };
+                                            en: {
+                                                name: string;
+                                                features: string[];
+                                            };
+                                        }[];
                                         topupMinor: number;
                                         topupMessages: number;
                                         setupMinor: number;
@@ -88638,6 +88694,8 @@ export interface paths {
                                 includedTokens: number;
                                 enabledUntil: string | null;
                                 free: boolean;
+                                /** @enum {string|null} */
+                                tier: "sales" | "booking" | "bookingPro" | null;
                                 lineConnected: boolean;
                                 lineName: string | null;
                                 tested: boolean;
@@ -88862,6 +88920,8 @@ export interface paths {
                                 includedTokens: number;
                                 enabledUntil: string | null;
                                 free: boolean;
+                                /** @enum {string|null} */
+                                tier: "sales" | "booking" | "bookingPro" | null;
                                 lineConnected: boolean;
                                 lineName: string | null;
                                 tested: boolean;
@@ -89041,6 +89101,8 @@ export interface paths {
                                 includedTokens: number;
                                 enabledUntil: string | null;
                                 free: boolean;
+                                /** @enum {string|null} */
+                                tier: "sales" | "booking" | "bookingPro" | null;
                                 lineConnected: boolean;
                                 lineName: string | null;
                                 tested: boolean;
@@ -164026,7 +164088,11 @@ export interface paths {
                                 }[];
                                 aiChatQuote: {
                                     days: number | null;
-                                    amountMinor: number;
+                                    tiers: {
+                                        /** @enum {string} */
+                                        key: "sales" | "booking" | "bookingPro";
+                                        amountMinor: number;
+                                    }[];
                                 };
                                 extraSeats: {
                                     count: number;
@@ -164216,7 +164282,12 @@ export interface paths {
                         cycle: "month" | "year";
                     } | {
                         /** @enum {string} */
-                        addon: "ai_chat" | "ai_topup" | "ai_setup" | "setup_service";
+                        addon: "ai_topup" | "ai_setup" | "setup_service";
+                    } | {
+                        /** @enum {string} */
+                        addon: "ai_chat";
+                        /** @enum {string} */
+                        tier: "sales" | "booking" | "bookingPro";
                     } | {
                         /** @enum {string} */
                         addon: "migration";

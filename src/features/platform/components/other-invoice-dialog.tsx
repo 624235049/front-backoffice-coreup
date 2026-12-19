@@ -24,6 +24,7 @@ import {
   usePlans,
 } from '../api';
 import { formatMoney, parseBahtToMinor, useIntlLocale, usePlanLabel } from '../format';
+import { TOKENS_PER_MESSAGE, tokensText } from '../tokens';
 
 type Line = { description: string; quantity: string; price: string; note: string };
 const blank = (): Line => ({ description: '', quantity: '1', price: '', note: '' });
@@ -135,6 +136,9 @@ export function OtherInvoiceDialog({
 
   // common items from data we already hold: package prices, AI add-on, set-up fee (all editable once added)
   const ai = addons.data?.settings.aiChat;
+  const topupTokens = ai
+    ? tokensText(ai.topupMessages * TOKENS_PER_MESSAGE, locale, (m) => t('aiChat.million', { n: m }))
+    : '';
   const chips: { key: string; label: string; description: string; price?: number }[] = [
     ...PRESETS.map((k) => ({
       key: `preset-${k}`,
@@ -145,18 +149,16 @@ export function OtherInvoiceDialog({
     })),
     ...(ai
       ? [
-          {
-            key: 'ai-monthly',
-            label: t('otherInvoice.chips.aiMonthly'),
-            description: t('otherInvoice.chips.aiMonthly'),
-            price: ai.monthlyMinor,
-          },
+          ...ai.tiers.map((x) => ({
+            key: `ai-${x.key}`,
+            label: t('otherInvoice.chips.aiMonthly', { name: x.th.name }),
+            description: t('otherInvoice.chips.aiMonthly', { name: x.th.name }),
+            price: x.monthlyMinor,
+          })),
           {
             key: 'ai-topup',
-            label: t('otherInvoice.chips.aiTopup', { messages: ai.topupMessages.toLocaleString(locale) }),
-            description: t('otherInvoice.chips.aiTopup', {
-              messages: ai.topupMessages.toLocaleString(locale),
-            }),
+            label: t('otherInvoice.chips.aiTopup', { tokens: topupTokens }),
+            description: t('otherInvoice.chips.aiTopup', { tokens: topupTokens }),
             price: ai.topupMinor,
           },
           {
