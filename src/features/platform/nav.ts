@@ -12,6 +12,7 @@ import {
   Receipt,
   Rocket,
   Sparkles,
+  Star,
   Store,
   TrendingUp,
   UserRoundSearch,
@@ -129,6 +130,14 @@ export const navItems: NavItem[] = [
     module: 'platform',
     order: 30,
     useBadge: useNewLeadBadge,
+  },
+  {
+    to: '/platform/reviews',
+    labelKey: 'nav:reviews',
+    icon: Star,
+    permission: 'platform:manage',
+    module: 'platform',
+    order: 31,
   },
   {
     to: '/platform/invoices',

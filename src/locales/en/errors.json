@@ -25,6 +25,8 @@
   "NETWORK": "Cannot reach the server. Check your connection and try again.",
   "UNKNOWN": "Something went wrong. Please try again.",
   "reason": {
+    "no_consent": "This shop did not agree to show the review on the website, so it cannot be approved. It stays private feedback.",
+    "no_text": "This review has no text, only stars, so it cannot be approved for the website.",
     "invoice_not_open": "This invoice is already paid or void. Refresh to see its latest status",
     "no_slip": "This invoice has no slip waiting for review. Refresh the page",
     "promptpay_id_invalid": "PromptPay ID is not valid: use a 10-digit mobile starting 06–09, or a 13-digit ID with a correct check digit",

@@ -57,6 +57,7 @@
   "aiDemo": "AI demo LINE",
   "supportCases": "Shop cases",
   "supportCaseCount": "{{count}} shop cases waiting",
+  "reviews": "CoreUp reviews",
   "chatCases": "Chat cases",
   "chatCaseCount": "{{count}} chat cases waiting",
   "pageInbox": "Page chats",

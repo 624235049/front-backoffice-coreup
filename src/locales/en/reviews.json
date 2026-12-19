@@ -1,0 +1,117 @@
+{
+  "title": "CoreUp reviews",
+  "description": "Shops that use CoreUp rate the system and our team. Only reviews you approve show on coreup.pro.",
+  "tabs": {
+    "label": "Review sections",
+    "reviews": "Reviews received",
+    "shops": "Links per shop",
+    "staff": "Team ratings"
+  },
+  "general": {
+    "title": "General review link",
+    "body": "Anyone can open it. The shop types its own name, passes a bot check, and the team approves before anything shows on the website."
+  },
+  "copied": "Copied",
+  "copyFailed": "Could not copy, try again",
+  "copyLink": "Copy link",
+  "openForm": "Open the form",
+  "close": "Close",
+  "auto": {
+    "title": "Send the review link to shops automatically",
+    "on": "On: the system sends to shops that qualify, every hour",
+    "off": "Off: nothing is sent to any shop. Send one yourself on the Links per shop tab.",
+    "rules": "Rules: 30 days after the first paid invoice, with real use (20 bills or 20 completed appointments in the last 30 days). Email to the owner and an in-app notice, 10:00-18:00 only, at most 10 shops an hour, never twice within 180 days, never to a shop that reviewed, a trial / paused / closed shop, a shop with an open support case, or a shop switched off.",
+    "confirmTitle": "Turn on automatic review links",
+    "confirmBody": "From the next hour the system emails and notifies the real owners of shops that qualify. You can turn it off any time, but messages already sent cannot be taken back.",
+    "confirmButton": "Turn on"
+  },
+  "filter": {
+    "label": "Filter reviews",
+    "pending": "Waiting",
+    "approved": "On the website",
+    "hidden": "Hidden / private",
+    "all": "All"
+  },
+  "empty": {
+    "title": "No reviews yet",
+    "pending": "Nothing is waiting for approval.",
+    "approved": "Nothing is on the website yet. The website shows no review section until one review is approved.",
+    "hidden": "No hidden reviews.",
+    "all": "Send review links from the Links per shop tab, or share the general link on LINE."
+  },
+  "status": {
+    "approved": "On the website",
+    "pending": "Waiting",
+    "hidden": "Hidden",
+    "private": "Private, no consent to show"
+  },
+  "source": {
+    "link": "From the shop's link",
+    "general": "From the general link"
+  },
+  "stars": "{{n}} out of 5 stars",
+  "noText": "No text, stars only",
+  "needsText": "No written review, so it cannot go on the website",
+  "reviewer": "Reviewer",
+  "staffRated": "Rating of {{name}}",
+  "staffNoStars": "No stars given",
+  "consent": {
+    "label": "On the website",
+    "yes": "Agreed to show on the website",
+    "no": "Did not agree, kept as private feedback"
+  },
+  "actions": {
+    "approve": "Approve for the website",
+    "hide": "Hide",
+    "hideFromWeb": "Take off the website",
+    "backToPending": "Back to waiting"
+  },
+  "likes": {
+    "easy": "Easy to use",
+    "ai_chat": "AI answers chats",
+    "online_booking": "Online booking",
+    "accurate_money": "Accurate money figures",
+    "good_team": "Good team",
+    "fast_support": "Fast replies",
+    "saves_time": "Saves time",
+    "fair_price": "Fair price"
+  },
+  "shopState": {
+    "not_sent": "Not sent",
+    "sent": "Sent {{date}}",
+    "reviewed": "Reviewed",
+    "opted_out": "Switched off"
+  },
+  "tenantStatus": {
+    "trial": "Trial shop",
+    "paused": "Paused",
+    "closed": "Closed"
+  },
+  "shops": {
+    "search": "Search shop name",
+    "empty": "No shop found",
+    "emptyHint": "Try another name",
+    "sendCount": "Sent {{count}} times",
+    "hasEmail": "Owner email on file",
+    "noEmail": "No owner email, in-app notice only",
+    "copyLink": "Copy link",
+    "lineMessage": "LINE message",
+    "sendNow": "Send now",
+    "optOut": "Switch off",
+    "sendTitle": "Send {{name}} the review link now?",
+    "sendBody": "The system emails the owner and sends an in-app notice at once. It cannot be taken back.",
+    "sendBodyNoEmail": "This shop has no owner email, so only the in-app notice is sent. It cannot be taken back.",
+    "sendQueued": "Sending to {{name}}. The status shows Sent in a moment.",
+    "messageTitle": "LINE message to {{name}}",
+    "messageHint": "Copy it into the shop's chat. Check it is the right chat before sending.",
+    "copyMessage": "Copy message"
+  },
+  "staff": {
+    "empty": "Nobody has rated the team yet",
+    "emptyHint": "When a shop picks the person who served it and gives stars, each person's average shows here.",
+    "note": "Team ratings are internal. They count every review, including ones that did not agree to show on the website, and never appear on the website.",
+    "name": "Team member",
+    "average": "Average",
+    "count": "Ratings"
+  }
+}

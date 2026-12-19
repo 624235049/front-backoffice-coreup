@@ -37,6 +37,7 @@ import { Route as AppPlatformOnboardingRouteImport } from './routes/_app/platfor
 import { Route as AppPlatformPageInboxRouteImport } from './routes/_app/platform.page-inbox'
 import { Route as AppPlatformPlansRouteImport } from './routes/_app/platform.plans'
 import { Route as AppPlatformRevenueRouteImport } from './routes/_app/platform.revenue'
+import { Route as AppPlatformReviewsRouteImport } from './routes/_app/platform.reviews'
 import { Route as AppPlatformSalesRouteImport } from './routes/_app/platform.sales'
 import { Route as AppPlatformSupportCasesRouteImport } from './routes/_app/platform.support-cases'
 import { Route as AppPlatformTeamRouteImport } from './routes/_app/platform.team'
@@ -204,6 +205,11 @@ const AppPlatformPlansRoute = AppPlatformPlansRouteImport.update({
 const AppPlatformRevenueRoute = AppPlatformRevenueRouteImport.update({
   id: '/platform/revenue',
   path: '/platform/revenue',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlatformReviewsRoute = AppPlatformReviewsRouteImport.update({
+  id: '/platform/reviews',
+  path: '/platform/reviews',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPlatformSalesRoute = AppPlatformSalesRouteImport.update({
@@ -390,6 +396,7 @@ export interface FileRoutesByFullPath {
   '/platform/page-inbox': typeof AppPlatformPageInboxRoute
   '/platform/plans': typeof AppPlatformPlansRoute
   '/platform/revenue': typeof AppPlatformRevenueRoute
+  '/platform/reviews': typeof AppPlatformReviewsRoute
   '/platform/sales': typeof AppPlatformSalesRoute
   '/platform/support-cases': typeof AppPlatformSupportCasesRoute
   '/platform/team': typeof AppPlatformTeamRoute
@@ -447,6 +454,7 @@ export interface FileRoutesByTo {
   '/platform/page-inbox': typeof AppPlatformPageInboxRoute
   '/platform/plans': typeof AppPlatformPlansRoute
   '/platform/revenue': typeof AppPlatformRevenueRoute
+  '/platform/reviews': typeof AppPlatformReviewsRoute
   '/platform/sales': typeof AppPlatformSalesRoute
   '/platform/support-cases': typeof AppPlatformSupportCasesRoute
   '/platform/team': typeof AppPlatformTeamRoute
@@ -507,6 +515,7 @@ export interface FileRoutesById {
   '/_app/platform/page-inbox': typeof AppPlatformPageInboxRoute
   '/_app/platform/plans': typeof AppPlatformPlansRoute
   '/_app/platform/revenue': typeof AppPlatformRevenueRoute
+  '/_app/platform/reviews': typeof AppPlatformReviewsRoute
   '/_app/platform/sales': typeof AppPlatformSalesRoute
   '/_app/platform/support-cases': typeof AppPlatformSupportCasesRoute
   '/_app/platform/team': typeof AppPlatformTeamRoute
@@ -566,6 +575,7 @@ export interface FileRouteTypes {
     | '/platform/page-inbox'
     | '/platform/plans'
     | '/platform/revenue'
+    | '/platform/reviews'
     | '/platform/sales'
     | '/platform/support-cases'
     | '/platform/team'
@@ -623,6 +633,7 @@ export interface FileRouteTypes {
     | '/platform/page-inbox'
     | '/platform/plans'
     | '/platform/revenue'
+    | '/platform/reviews'
     | '/platform/sales'
     | '/platform/support-cases'
     | '/platform/team'
@@ -682,6 +693,7 @@ export interface FileRouteTypes {
     | '/_app/platform/page-inbox'
     | '/_app/platform/plans'
     | '/_app/platform/revenue'
+    | '/_app/platform/reviews'
     | '/_app/platform/sales'
     | '/_app/platform/support-cases'
     | '/_app/platform/team'
@@ -920,6 +932,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPlatformRevenueRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/platform/reviews': {
+      id: '/_app/platform/reviews'
+      path: '/platform/reviews'
+      fullPath: '/platform/reviews'
+      preLoaderRoute: typeof AppPlatformReviewsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/platform/sales': {
       id: '/_app/platform/sales'
       path: '/platform/sales'
@@ -1146,6 +1165,7 @@ interface AppRouteChildren {
   AppPlatformPageInboxRoute: typeof AppPlatformPageInboxRoute
   AppPlatformPlansRoute: typeof AppPlatformPlansRoute
   AppPlatformRevenueRoute: typeof AppPlatformRevenueRoute
+  AppPlatformReviewsRoute: typeof AppPlatformReviewsRoute
   AppPlatformSalesRoute: typeof AppPlatformSalesRoute
   AppPlatformSupportCasesRoute: typeof AppPlatformSupportCasesRoute
   AppPlatformTeamRoute: typeof AppPlatformTeamRoute
@@ -1200,6 +1220,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPlatformPageInboxRoute: AppPlatformPageInboxRoute,
   AppPlatformPlansRoute: AppPlatformPlansRoute,
   AppPlatformRevenueRoute: AppPlatformRevenueRoute,
+  AppPlatformReviewsRoute: AppPlatformReviewsRoute,
   AppPlatformSalesRoute: AppPlatformSalesRoute,
   AppPlatformSupportCasesRoute: AppPlatformSupportCasesRoute,
   AppPlatformTeamRoute: AppPlatformTeamRoute,
