@@ -1534,8 +1534,9 @@
     "save": "Save quota",
     "saved": "Quota saved.",
     "used": "Used in {{month}} / quota",
-    "topups": "Top-up messages this month",
+    "topups": "Top-up tokens this month",
     "tokens": "Tokens in / out this month",
+    "million": "{{n}}M",
     "cost": "Estimated cost",
     "noPrice": "No model price set",
     "topupAction": "Add +{{topupMessages}} messages ({{topup}})",
@@ -1557,7 +1558,7 @@
       "hint": "Cheap models (Haiku, GPT-6 Luna) are the best value for the AI Sale package; the big ones are smarter but cost far more. Takes effect on the next message; try it in \"Try the AI\" first.",
       "ownerOnly": "Only the CoreUp owner and admins can change the model.",
       "saved": "AI model changed.",
-      "usage": "{{month}}: {{replies}} replies so far, estimated cost {{cost}} ({{avg}} per reply) at {{model}} prices"
+      "usage": "{{month}}: {{tokens}} tokens used, estimated cost {{cost}} ({{avg}} per reply) at {{model}} prices"
     },
     "grant": {
       "title": "Free access or an end date",
@@ -1674,11 +1675,11 @@
     "paidQuota": "Paid add-on quota (month + top-ups)",
     "allowance": {
       "addon": "counts against the add-on",
-      "included": "counts against the package's included messages",
-      "free": "counts against the free messages"
+      "included": "counts against the package's included tokens",
+      "free": "counts against the free tokens"
     },
-    "included": "The package includes {{n}} AI messages a month, no add-on needed (change it under the shop's limits)",
-    "free": "Free first messages (once, all months together)"
+    "included": "The package includes {{n}} AI tokens a month (≈ {{messages}} messages), no add-on needed (change it under the shop's limits)",
+    "free": "Free first tokens (once, all months together)"
   },
   "metaChannels": {
     "title": "Connect Facebook/IG",

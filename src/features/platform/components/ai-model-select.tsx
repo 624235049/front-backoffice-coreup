@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useCan } from '@/lib/permissions';
 import { type AiChatAdmin, usePatchAiChatAdmin } from '../ai-chat-api';
 import { formatMoney, useIntlLocale } from '../format';
+import { tokensText } from '../tokens';
 
 const DEFAULT = 'default';
 // Claude first, then OpenAI; the Select renders straight from this order
@@ -65,7 +66,7 @@ export function AiModelSelect({ id, d }: { id: string; d: AiChatAdmin }) {
       <p className="text-xs text-muted-foreground" data-testid="ai-model-usage">
         {t('aiChat.model.usage', {
           month: d.month,
-          replies: d.used.toLocaleString(locale),
+          tokens: tokensText(d.inputTokens + d.outputTokens, locale, (m) => t('aiChat.million', { n: m })),
           cost: d.costEstimateMinor === null ? '-' : formatMoney(d.costEstimateMinor, locale),
           avg: d.avgCostPerReplyMinor === null ? '-' : formatMoney(d.avgCostPerReplyMinor, locale),
           model: labelOf(d.model ?? d.defaultModel),

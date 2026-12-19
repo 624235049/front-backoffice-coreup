@@ -18,6 +18,7 @@ import {
 } from '../ai-chat-api';
 import { useAddons } from '../api';
 import { formatMoney, useIntlLocale } from '../format';
+import { TOKENS_PER_MESSAGE, tokensText } from '../tokens';
 import { AiAudienceCard } from './ai-audience-card';
 import { AiDemoShops } from './ai-demo-shops';
 import { AiFreeGrant } from './ai-free-grant';
@@ -102,6 +103,7 @@ function Body({
   const topicsDirty = JSON.stringify(topics) !== savedTopics;
   const quotaValue = /^\d+$/.test(quota.trim()) ? Number(quota.trim()) : null;
   const n = (v: number) => v.toLocaleString(locale);
+  const tok = (v: number) => tokensText(v, locale, (m) => t('aiChat.million', { n: m }));
   // the package includes the AI messages (`ai_messages_month`): the AI runs without the add-on switch
   const included = d.allowance === 'included';
   const on = d.active || included;
@@ -187,7 +189,10 @@ function Body({
         <>
           {included ? (
             <p className="text-sm" data-testid="ai-chat-included">
-              {t('aiChat.included', { n: n(d.monthlyQuota) })}
+              {t('aiChat.included', {
+                n: tok(d.quotaTokens - d.topupTokens),
+                messages: n(Math.round((d.quotaTokens - d.topupTokens) / TOKENS_PER_MESSAGE)),
+              })}
             </p>
           ) : (
             <div className="flex flex-wrap items-end gap-3">
@@ -222,20 +227,20 @@ function Body({
 
           <dl className="grid gap-2 text-sm sm:grid-cols-2" data-testid="ai-chat-usage">
             <Row label={t('aiChat.free')}>
-              <span className={d.freeUsed >= d.freeQuota ? 'font-semibold text-destructive' : ''}>
-                {n(d.freeUsed)} / {n(d.freeQuota)}
+              <span className={d.freeUsedTokens >= d.freeQuotaTokens ? 'font-semibold text-destructive' : ''}>
+                {tok(d.freeUsedTokens)} / {tok(d.freeQuotaTokens)}
               </span>
             </Row>
             <Row label={t('aiChat.used', { month: d.month })}>
               <span className={d.state === 'ok' ? '' : 'font-semibold text-destructive'}>
-                {n(d.used)} / {n(d.quota)}
+                {tok(d.usedTokens)} / {tok(d.quotaTokens)}
               </span>{' '}
               <span className="text-xs text-muted-foreground">{t(`aiChat.allowance.${d.allowance}`)}</span>
             </Row>
             <Row label={t('aiChat.paidQuota')}>
-              {on ? `${n(d.monthlyQuota)} + ${n(d.topupMessages)}` : '-'}
+              {on ? `${tok(d.monthlyQuota * TOKENS_PER_MESSAGE)} + ${tok(d.topupTokens)}` : '-'}
             </Row>
-            <Row label={t('aiChat.topups')}>{n(d.topupMessages)}</Row>
+            <Row label={t('aiChat.topups')}>{tok(d.topupTokens)}</Row>
             <Row label={t('aiChat.tokens')}>
               {n(d.inputTokens)} / {n(d.outputTokens)}
             </Row>

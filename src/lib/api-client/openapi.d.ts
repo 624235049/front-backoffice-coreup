@@ -1123,6 +1123,10 @@ export interface paths {
                                                 enabled: boolean;
                                                 expiryDays?: number;
                                             };
+                                            withholding?: {
+                                                enabled: boolean;
+                                                rateBp?: 100 | 200 | 300 | 500;
+                                            };
                                         } | null;
                                         tripDates?: {
                                             pickupBeforeDays: number;
@@ -1193,6 +1197,9 @@ export interface paths {
                                             messenger?: boolean;
                                             /** @default false */
                                             trackingOptional: boolean;
+                                            /** @default false */
+                                            riderLinkRequired: boolean;
+                                            cutoffTime?: string;
                                         };
                                         booking: {
                                             /** @default null */
@@ -1471,6 +1478,11 @@ export interface paths {
                                              * @enum {string}
                                              */
                                             labelSize: "100x150" | "a6";
+                                            /**
+                                             * @default show
+                                             * @enum {string}
+                                             */
+                                            billPhotos: "show" | "hide" | "auto";
                                         };
                                         availability: {
                                             /** @default false */
@@ -1518,13 +1530,36 @@ export interface paths {
                                             delivery?: "pickup" | "parcel";
                                             requireSlip?: boolean;
                                         };
+                                        pickupNotice: {
+                                            beforeTime: string;
+                                            text: string;
+                                        } | null;
                                         promos: {
                                             id: string;
                                             label: string;
                                             categoryId: string | null;
+                                            withCategoryId?: string | null;
                                             percent: number;
                                             startDate: string;
                                             endDate: string;
+                                        }[];
+                                        promoOnePerBill: boolean;
+                                        autoPromos: {
+                                            newCustomer: {
+                                                percent: number;
+                                                startDate?: string;
+                                                endDate?: string;
+                                            } | null;
+                                            birthMonth: {
+                                                percent: number;
+                                                startDate?: string;
+                                                endDate?: string;
+                                            } | null;
+                                        };
+                                        promoPresets: {
+                                            id: string;
+                                            label: string;
+                                            percent: number;
                                         }[];
                                     } | null;
                                     /** @enum {string|null} */
@@ -1539,6 +1574,8 @@ export interface paths {
                                         branchName: string;
                                         address: string;
                                     };
+                                    dayCutoffMin: number;
+                                    beautyBoard: boolean;
                                     subscription: {
                                         /** @enum {string} */
                                         state: "ok" | "grace" | "locked";
@@ -11064,6 +11101,7 @@ export interface paths {
                         notes?: string;
                         demo?: boolean;
                         teamCanReply?: boolean;
+                        beautyBoard?: boolean;
                     };
                 };
             };
@@ -14559,18 +14597,18 @@ export interface paths {
                                 }[];
                                 monthlyQuota: number;
                                 month: string;
-                                used: number;
-                                quota: number;
-                                topupMessages: number;
+                                usedTokens: number;
+                                quotaTokens: number;
+                                topupTokens: number;
                                 /** @enum {string} */
                                 state: "ok" | "near" | "reached";
                                 /** @enum {string} */
                                 allowance: "addon" | "included" | "free";
-                                includedMessages: number;
+                                includedTokens: number;
                                 enabledUntil: string | null;
                                 free: boolean;
-                                freeQuota: number;
-                                freeUsed: number;
+                                freeQuotaTokens: number;
+                                freeUsedTokens: number;
                                 inputTokens: number;
                                 outputTokens: number;
                                 costEstimateMinor: number | null;
@@ -14589,6 +14627,14 @@ export interface paths {
                                     enabled: boolean;
                                     lineUserIds: string[];
                                 };
+                                linkLeads: string[];
+                                thanksReply: {
+                                    text?: string;
+                                    sticker?: {
+                                        packageId: string;
+                                        stickerId: string;
+                                    };
+                                } | null;
                             };
                         };
                     };
@@ -14713,6 +14759,14 @@ export interface paths {
                             enabled: boolean;
                             lineUserIds: string[];
                         };
+                        linkLeads?: string[];
+                        thanksReply?: {
+                            text?: string;
+                            sticker?: {
+                                packageId: string;
+                                stickerId: string;
+                            };
+                        } | null;
                         knowledgeTopics?: {
                             id: string;
                             title: string;
@@ -14759,18 +14813,18 @@ export interface paths {
                                 }[];
                                 monthlyQuota: number;
                                 month: string;
-                                used: number;
-                                quota: number;
-                                topupMessages: number;
+                                usedTokens: number;
+                                quotaTokens: number;
+                                topupTokens: number;
                                 /** @enum {string} */
                                 state: "ok" | "near" | "reached";
                                 /** @enum {string} */
                                 allowance: "addon" | "included" | "free";
-                                includedMessages: number;
+                                includedTokens: number;
                                 enabledUntil: string | null;
                                 free: boolean;
-                                freeQuota: number;
-                                freeUsed: number;
+                                freeQuotaTokens: number;
+                                freeUsedTokens: number;
                                 inputTokens: number;
                                 outputTokens: number;
                                 costEstimateMinor: number | null;
@@ -14789,6 +14843,14 @@ export interface paths {
                                     enabled: boolean;
                                     lineUserIds: string[];
                                 };
+                                linkLeads: string[];
+                                thanksReply: {
+                                    text?: string;
+                                    sticker?: {
+                                        packageId: string;
+                                        stickerId: string;
+                                    };
+                                } | null;
                             };
                         };
                     };
@@ -14930,18 +14992,18 @@ export interface paths {
                                 }[];
                                 monthlyQuota: number;
                                 month: string;
-                                used: number;
-                                quota: number;
-                                topupMessages: number;
+                                usedTokens: number;
+                                quotaTokens: number;
+                                topupTokens: number;
                                 /** @enum {string} */
                                 state: "ok" | "near" | "reached";
                                 /** @enum {string} */
                                 allowance: "addon" | "included" | "free";
-                                includedMessages: number;
+                                includedTokens: number;
                                 enabledUntil: string | null;
                                 free: boolean;
-                                freeQuota: number;
-                                freeUsed: number;
+                                freeQuotaTokens: number;
+                                freeUsedTokens: number;
                                 inputTokens: number;
                                 outputTokens: number;
                                 costEstimateMinor: number | null;
@@ -14960,6 +15022,14 @@ export interface paths {
                                     enabled: boolean;
                                     lineUserIds: string[];
                                 };
+                                linkLeads: string[];
+                                thanksReply: {
+                                    text?: string;
+                                    sticker?: {
+                                        packageId: string;
+                                        stickerId: string;
+                                    };
+                                } | null;
                             };
                         };
                     };
@@ -15325,6 +15395,7 @@ export interface paths {
                             state?: {
                                 [key: string]: unknown;
                             } | null;
+                            cards?: string[];
                         }[];
                         knowledgeOverride?: {
                             id: string;
@@ -42004,7 +42075,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * PDF render status / download link (?job= from the POST)
+         * PDF render status / download link (?job= from the POST). Without ?job: the PDF made when the document was issued (ready), else a render is started and its job is returned (never `missing`)
          * @description Requires header `X-Tenant-Id`. Permission: `platform:accounting|platform:billing_issue`. Module: `platform`.
          */
         get: {
@@ -49557,6 +49628,12 @@ export interface paths {
                                     discountMinor: number;
                                     discountCount: number;
                                     tipMinor: number;
+                                    sales?: {
+                                        serviceMinor: number;
+                                        productMinor: number;
+                                        courseMinor: number;
+                                        receivedMinor: number;
+                                    };
                                     noShowCount: number;
                                     cancelledCount: number;
                                     walkInCount: number;
@@ -49657,6 +49734,12 @@ export interface paths {
                                         discountMinor: number;
                                         discountCount: number;
                                         tipMinor: number;
+                                        sales?: {
+                                            serviceMinor: number;
+                                            productMinor: number;
+                                            courseMinor: number;
+                                            receivedMinor: number;
+                                        };
                                         noShowCount: number;
                                         cancelledCount: number;
                                         walkInCount: number;
@@ -49821,6 +49904,12 @@ export interface paths {
                                     discountMinor: number;
                                     discountCount: number;
                                     tipMinor: number;
+                                    sales?: {
+                                        serviceMinor: number;
+                                        productMinor: number;
+                                        courseMinor: number;
+                                        receivedMinor: number;
+                                    };
                                     noShowCount: number;
                                     cancelledCount: number;
                                     walkInCount: number;
@@ -49983,6 +50072,12 @@ export interface paths {
                                     discountMinor: number;
                                     discountCount: number;
                                     tipMinor: number;
+                                    sales?: {
+                                        serviceMinor: number;
+                                        productMinor: number;
+                                        courseMinor: number;
+                                        receivedMinor: number;
+                                    };
                                     noShowCount: number;
                                     cancelledCount: number;
                                     walkInCount: number;
@@ -50164,6 +50259,12 @@ export interface paths {
                                     discountMinor: number;
                                     discountCount: number;
                                     tipMinor: number;
+                                    sales?: {
+                                        serviceMinor: number;
+                                        productMinor: number;
+                                        courseMinor: number;
+                                        receivedMinor: number;
+                                    };
                                     noShowCount: number;
                                     cancelledCount: number;
                                     walkInCount: number;
@@ -63564,6 +63665,13 @@ export interface paths {
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
+                                    options: {
+                                        choiceId?: string;
+                                        groupName: string;
+                                        choiceName: string;
+                                        priceMinor: number;
+                                    }[];
                                 }[];
                                 options: {
                                     choiceId?: string;
@@ -63573,6 +63681,8 @@ export interface paths {
                                 }[];
                                 labels: string[];
                                 durationMin: number;
+                                lengthMin: number | null;
+                                lengthPriceMinor: number | null;
                                 membershipId: string | null;
                                 memberName: string | null;
                                 resourceId: string | null;
@@ -63617,6 +63727,8 @@ export interface paths {
                                     recordedOnSlip?: true;
                                 } | null;
                                 taxInvoice: boolean;
+                                /** @enum {string} */
+                                aiReview?: "pending";
                                 createdAt: string;
                                 updatedAt: string;
                             }[];
@@ -63733,6 +63845,13 @@ export interface paths {
                         labels?: string[];
                         extraServiceIds?: string[];
                         optionChoiceIds?: string[];
+                        lengthMin?: number;
+                        extraLengths?: {
+                            [key: string]: number;
+                        };
+                        extraOptions?: {
+                            [key: string]: string[];
+                        };
                         /** @enum {string} */
                         source?: "front_desk" | "liff" | "phone" | "walk_in" | "import";
                         overrideReason?: string;
@@ -63793,6 +63912,13 @@ export interface paths {
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
+                                    options: {
+                                        choiceId?: string;
+                                        groupName: string;
+                                        choiceName: string;
+                                        priceMinor: number;
+                                    }[];
                                 }[];
                                 options: {
                                     choiceId?: string;
@@ -63802,6 +63928,8 @@ export interface paths {
                                 }[];
                                 labels: string[];
                                 durationMin: number;
+                                lengthMin: number | null;
+                                lengthPriceMinor: number | null;
                                 membershipId: string | null;
                                 memberName: string | null;
                                 resourceId: string | null;
@@ -63846,6 +63974,8 @@ export interface paths {
                                     recordedOnSlip?: true;
                                 } | null;
                                 taxInvoice: boolean;
+                                /** @enum {string} */
+                                aiReview?: "pending";
                                 createdAt: string;
                                 updatedAt: string;
                             };
@@ -63996,6 +64126,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -64005,6 +64142,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -64049,6 +64188,8 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
                                 }[];
@@ -64084,6 +64225,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -64093,6 +64241,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -64137,6 +64287,8 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
                                 }[];
@@ -64172,6 +64324,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -64181,6 +64340,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -64225,6 +64386,8 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
                                     waitingMin: number;
@@ -64261,6 +64424,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -64270,6 +64440,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -64314,6 +64486,8 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
                                 }[];
@@ -64349,6 +64523,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -64358,6 +64539,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -64402,6 +64585,8 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
                                 } | null;
@@ -64453,6 +64638,133 @@ export interface paths {
                                     noShow: number;
                                     remaining: number;
                                 };
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/appointments/rotation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * "คิววน": who "ใครก็ได้" gets next — bookable people by fewest services today, then idle longest
+         * @description Requires header `X-Tenant-Id`. Permission: `appointments:read:own`. Module: `crm`.
+         */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                rotation: boolean;
+                                nextMemberId: string | null;
+                                members: {
+                                    memberId: string;
+                                    name: string;
+                                    servicesToday: number;
+                                    lastEndAt: string | null;
+                                    /** @enum {string} */
+                                    status: "free" | "busy" | "away";
+                                    busyUntil: string | null;
+                                }[];
                             };
                         };
                     };
@@ -64600,6 +64912,13 @@ export interface paths {
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
+                                    options: {
+                                        choiceId?: string;
+                                        groupName: string;
+                                        choiceName: string;
+                                        priceMinor: number;
+                                    }[];
                                 }[];
                                 options: {
                                     choiceId?: string;
@@ -64609,6 +64928,8 @@ export interface paths {
                                 }[];
                                 labels: string[];
                                 durationMin: number;
+                                lengthMin: number | null;
+                                lengthPriceMinor: number | null;
                                 membershipId: string | null;
                                 memberName: string | null;
                                 resourceId: string | null;
@@ -64653,6 +64974,8 @@ export interface paths {
                                     recordedOnSlip?: true;
                                 } | null;
                                 taxInvoice: boolean;
+                                /** @enum {string} */
+                                aiReview?: "pending";
                                 createdAt: string;
                                 updatedAt: string;
                             };
@@ -64813,6 +65136,13 @@ export interface paths {
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
+                                    options: {
+                                        choiceId?: string;
+                                        groupName: string;
+                                        choiceName: string;
+                                        priceMinor: number;
+                                    }[];
                                 }[];
                                 options: {
                                     choiceId?: string;
@@ -64822,6 +65152,8 @@ export interface paths {
                                 }[];
                                 labels: string[];
                                 durationMin: number;
+                                lengthMin: number | null;
+                                lengthPriceMinor: number | null;
                                 membershipId: string | null;
                                 memberName: string | null;
                                 resourceId: string | null;
@@ -64866,6 +65198,8 @@ export interface paths {
                                     recordedOnSlip?: true;
                                 } | null;
                                 taxInvoice: boolean;
+                                /** @enum {string} */
+                                aiReview?: "pending";
                                 createdAt: string;
                                 updatedAt: string;
                             };
@@ -64985,6 +65319,7 @@ export interface paths {
                         /** @enum {string} */
                         status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                         reason?: string;
+                        checkIn?: boolean;
                     };
                 };
             };
@@ -65028,6 +65363,13 @@ export interface paths {
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
+                                    options: {
+                                        choiceId?: string;
+                                        groupName: string;
+                                        choiceName: string;
+                                        priceMinor: number;
+                                    }[];
                                 }[];
                                 options: {
                                     choiceId?: string;
@@ -65037,6 +65379,8 @@ export interface paths {
                                 }[];
                                 labels: string[];
                                 durationMin: number;
+                                lengthMin: number | null;
+                                lengthPriceMinor: number | null;
                                 membershipId: string | null;
                                 memberName: string | null;
                                 resourceId: string | null;
@@ -65081,6 +65425,8 @@ export interface paths {
                                     recordedOnSlip?: true;
                                 } | null;
                                 taxInvoice: boolean;
+                                /** @enum {string} */
+                                aiReview?: "pending";
                                 createdAt: string;
                                 updatedAt: string;
                             };
@@ -65497,6 +65843,7 @@ export interface paths {
                             unitPriceMinor: number;
                             performerMembershipId?: string | null;
                             saleMembershipId?: string | null;
+                            isRequestedMember?: boolean;
                             /** @description integer satang */
                             labCostMinor?: number;
                             labVendor?: string | null;
@@ -65597,6 +65944,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -65606,6 +65960,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -65650,6 +66006,8 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
                                 };
@@ -65816,6 +66174,8 @@ export interface paths {
                     ignoreAppointmentId?: string;
                     extraServiceIds?: string;
                     partySize?: number;
+                    minutes?: number;
+                    extraLengths?: string;
                 };
                 header?: never;
                 path?: never;
@@ -66020,6 +66380,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -66029,6 +66396,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -66073,8 +66442,12 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
+                                    /** @enum {string} */
+                                    paidStatus?: "none" | "deposit" | "partial" | "paid";
                                 }[];
                                 shifts: {
                                     id: string | null;
@@ -69124,6 +69497,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -69133,6 +69513,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -69177,6 +69559,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -69296,6 +69680,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -69306,6 +69691,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -69344,6 +69737,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -69353,6 +69753,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -69397,6 +69799,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -69516,6 +69920,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -69526,6 +69931,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -69564,6 +69977,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -69573,6 +69993,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -69617,6 +70039,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -69736,6 +70160,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -69746,6 +70171,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -69784,6 +70217,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -69793,6 +70233,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -69837,6 +70279,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -69956,6 +70400,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -69966,6 +70411,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -70004,6 +70457,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -70013,6 +70473,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -70057,6 +70519,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -70176,6 +70640,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -70186,6 +70651,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -70224,6 +70697,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -70233,6 +70713,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -70277,6 +70759,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -70396,6 +70880,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -70406,6 +70891,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -70444,6 +70937,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -70453,6 +70953,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -70497,6 +70999,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -70616,6 +71120,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -70626,6 +71131,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -70664,6 +71177,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -70673,6 +71193,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -70717,6 +71239,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -70836,6 +71360,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -70846,6 +71371,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -70884,6 +71417,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -70893,6 +71433,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -70937,6 +71479,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -71056,6 +71600,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -71066,6 +71611,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -71166,7 +71719,7 @@ export interface paths {
         };
         /**
          * Every rental booking (past, returned and future), one entry per booking, newest first
-         * @description The pieces booked together are one entry (same customer, branch, days and creation instant) with the money of the A4 rental bill: total, paid so far (rent deposits + security deposit taken) and whether it is still outstanding. With module `rental_pro`, and for a dress or equipment rental shop on any plan, each entry also carries the rent and the security deposit split (amounts, how each was paid, the deposit going back, what is still due), the fees and discount, the real hand-over / return instants, the branch, who opened it (name and staff photo) and the delivery, and these parameters work (403 `MODULE_DISABLED` without the module): `status` = `pickup` / `out` / `returned` / `cancelled` / `kept` (one stage; `kept` = cancelled by "เก็บสิทธิ์", listed apart from `cancelled`) or `any` (every stage and the cancelled ones), `from` / `to` (shop-local days) narrowed by `dateField` = the pick-up (default) or return day, `sort` = `created` (default, newest first), `pickup` or `return` (earliest first), `wide=true` (`q` also matches the customer code and, for members who may read customers, any part of the phone: with or without dashes, spaces, 0 or +66), `delivery` = `pickup` / `parcel`, `balance=true` (money still due), `staff=true` (only the bills staff opened at the counter: no online / LINE bookings, no imported ones). `status=outstanding` keeps the bookings still held by the counter that are not paid in full. `q`: every word typed (split on spaces) must be found in the order number, customer name (also typed without its spaces), or for a dress / equipment shop the item name / code. Without the module the list is the same as before. The money fields are filled only for members who may read bills.
+         * @description The pieces booked together are one entry (same customer, branch, days and creation instant) with the money of the A4 rental bill: total, paid so far (rent deposits + security deposit taken) and whether it is still outstanding. With module `rental_pro`, and for a dress or equipment rental shop on any plan, each entry also carries the rent and the security deposit split (amounts, how each was paid, the deposit going back, what is still due), the fees and discount, the real hand-over / return instants, the branch, who opened it (name and staff photo) and the delivery, and these parameters work (403 `MODULE_DISABLED` without the module): `status` = `pickup` / `out` / `returned` / `cancelled` / `kept` (one stage; `kept` = cancelled by "เก็บสิทธิ์", listed apart from `cancelled`) or `any` (every stage and the cancelled ones), `from` / `to` (shop-local days) narrowed by `dateField` = the pick-up (default) or return day, `sort` = `created` (default, newest first), `pickup` or `return` (earliest first), `wide=true` (`q` also matches the customer code and, for members who may read customers, any part of the phone: with or without dashes, spaces, 0 or +66), `delivery` = `pickup` / `parcel`, `balance=true` (money still due), `staff=true` (only the bills staff opened at the counter: no online / LINE bookings, no imported ones), `source=ai_chat` (only the bills the AI chat opened), `source=liff` (only the bills the customer booked online, from the booking page or LINE). `status=outstanding` keeps the bookings still held by the counter that are not paid in full. `q`: every word typed (split on spaces) must be found in the order number, customer name (also typed without its spaces), or for a dress / equipment shop the item name / code. Without the module the list is the same as before. The money fields are filled only for members who may read bills.
          *
          *     Requires header `X-Tenant-Id`. Permission: `appointments:read`. Module: `crm`.
          */
@@ -71177,7 +71730,7 @@ export interface paths {
                     cursor?: string;
                     branchId?: string;
                     q?: string;
-                    status?: "all" | "outstanding" | "pickup" | "out" | "returned" | "cancelled" | "kept" | "any";
+                    status?: "all" | "outstanding" | "pickup" | "out" | "late" | "returned" | "cancelled" | "kept" | "any";
                     dateField?: "pickup" | "return" | "created";
                     from?: string;
                     to?: string;
@@ -71186,6 +71739,7 @@ export interface paths {
                     wide?: "true" | "false";
                     delivery?: "pickup" | "parcel";
                     balance?: "true" | "false";
+                    due?: "notYet" | "today" | "late1to3" | "lateOver3";
                     leftover?: "pending";
                     securityHeld?: "true" | "false";
                     appointmentId?: string;
@@ -71195,6 +71749,7 @@ export interface paths {
                     method?: "cash" | "transfer" | "promptpay" | "card_external" | "other";
                     page?: number;
                     staff?: "true" | "false";
+                    source?: "ai_chat" | "liff";
                 };
                 header?: never;
                 path?: never;
@@ -71246,6 +71801,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -71255,6 +71817,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -71299,6 +71863,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -71418,6 +71984,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -71428,6 +71995,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -71439,6 +72014,11 @@ export interface paths {
                                 returned: boolean;
                                 rentPaidMinor?: number;
                                 rentOverpaidMinor?: number;
+                                withholding?: {
+                                    amountMinor: number;
+                                    rateBp: number;
+                                    certificateNo: string | null;
+                                }[];
                                 depositKeptMinor?: number;
                                 /** @enum {string|null} */
                                 rentMethod?: "cash" | "transfer" | "promptpay" | "card_external" | "other" | null;
@@ -71480,6 +72060,14 @@ export interface paths {
                                         size: string | null;
                                         code: string | null;
                                     };
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                 }[];
                                 pieceReturns?: {
                                     id: string;
@@ -71658,7 +72246,7 @@ export interface paths {
                 query?: {
                     branchId?: string;
                     q?: string;
-                    status?: "all" | "outstanding" | "pickup" | "out" | "returned" | "cancelled" | "kept" | "any";
+                    status?: "all" | "outstanding" | "pickup" | "out" | "late" | "returned" | "cancelled" | "kept" | "any";
                     dateField?: "pickup" | "return" | "created";
                     from?: string;
                     to?: string;
@@ -71667,6 +72255,7 @@ export interface paths {
                     wide?: "true" | "false";
                     delivery?: "pickup" | "parcel";
                     balance?: "true" | "false";
+                    due?: "notYet" | "today" | "late1to3" | "lateOver3";
                     leftover?: "pending";
                     securityHeld?: "true" | "false";
                     appointmentId?: string;
@@ -71674,6 +72263,7 @@ export interface paths {
                     customerId?: string;
                     method?: "cash" | "transfer" | "promptpay" | "card_external" | "other";
                     staff?: "true" | "false";
+                    source?: "ai_chat" | "liff";
                 };
                 header?: never;
                 path?: never;
@@ -71700,6 +72290,447 @@ export interface paths {
                                     partial: number;
                                 };
                                 dueTodayMinor: number;
+                                dueBy: {
+                                    notYet: {
+                                        count: number;
+                                        minor: number;
+                                    };
+                                    today: {
+                                        count: number;
+                                        minor: number;
+                                    };
+                                    late1to3: {
+                                        count: number;
+                                        minor: number;
+                                    };
+                                    lateOver3: {
+                                        count: number;
+                                        minor: number;
+                                    };
+                                };
+                                security: {
+                                    heldMinor: number;
+                                    refund: {
+                                        count: number;
+                                        minor: number;
+                                    };
+                                };
+                                slips: {
+                                    count: number;
+                                    minor: number;
+                                };
+                                received: {
+                                    today: {
+                                        totalMinor: number;
+                                        count: number;
+                                        byMethod: {
+                                            cash: number;
+                                            transfer: number;
+                                            promptpay: number;
+                                            other: number;
+                                        };
+                                        netByMethod: {
+                                            cash: number;
+                                            transfer: number;
+                                            promptpay: number;
+                                            other: number;
+                                        };
+                                    };
+                                    yesterday: {
+                                        totalMinor: number;
+                                        count: number;
+                                        byMethod: {
+                                            cash: number;
+                                            transfer: number;
+                                            promptpay: number;
+                                            other: number;
+                                        };
+                                        netByMethod: {
+                                            cash: number;
+                                            transfer: number;
+                                            promptpay: number;
+                                            other: number;
+                                        };
+                                    };
+                                    lastWeek: {
+                                        totalMinor: number;
+                                        count: number;
+                                        byMethod: {
+                                            cash: number;
+                                            transfer: number;
+                                            promptpay: number;
+                                            other: number;
+                                        };
+                                        netByMethod: {
+                                            cash: number;
+                                            transfer: number;
+                                            promptpay: number;
+                                            other: number;
+                                        };
+                                    };
+                                };
+                                truncated: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rentals/bookings/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The money entries of today behind the "รับเงินวันนี้" card of the รับเงิน page
+         * @description The same day and the same figures as `received.today` of `GET /rentals/bookings/summary` (one function), with the entries behind them, newest first (at most 200; the figures cover every entry). Needs `bills:read` (403 `FORBIDDEN`), not `kpi:read`: this is the front desk list. Today only; other days are `GET /rentals/daily-money`. Dress / equipment rental shops, and module `rental_pro` (403 `MODULE_DISABLED`).
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `appointments:read`. Module: `crm`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                from: string;
+                                to: string;
+                                days: {
+                                    date: string;
+                                    in: {
+                                        rent: number;
+                                        bookingDeposit: number;
+                                        shipping: number;
+                                        securityIn: number;
+                                        fees: number;
+                                        other: number;
+                                    };
+                                    out: {
+                                        securityRefund: number;
+                                        otherRefund: number;
+                                    };
+                                    memo: {
+                                        appliedToRent: number;
+                                        kept: number;
+                                        withholding: number;
+                                    };
+                                    totalInMinor: number;
+                                    totalOutMinor: number;
+                                    netMinor: number;
+                                    cumulativeMinor: number;
+                                    byMethod: {
+                                        cash: number;
+                                        transfer: number;
+                                        promptpay: number;
+                                        card: number;
+                                        other: number;
+                                    };
+                                    inByMethod: {
+                                        cash: number;
+                                        transfer: number;
+                                        promptpay: number;
+                                        card: number;
+                                        other: number;
+                                    };
+                                    count: number;
+                                }[];
+                                totals: {
+                                    in: {
+                                        rent: number;
+                                        bookingDeposit: number;
+                                        shipping: number;
+                                        securityIn: number;
+                                        fees: number;
+                                        other: number;
+                                    };
+                                    out: {
+                                        securityRefund: number;
+                                        otherRefund: number;
+                                    };
+                                    memo: {
+                                        appliedToRent: number;
+                                        kept: number;
+                                        withholding: number;
+                                    };
+                                    totalInMinor: number;
+                                    totalOutMinor: number;
+                                    netMinor: number;
+                                    cumulativeMinor: number;
+                                    byMethod: {
+                                        cash: number;
+                                        transfer: number;
+                                        promptpay: number;
+                                        card: number;
+                                        other: number;
+                                    };
+                                    inByMethod: {
+                                        cash: number;
+                                        transfer: number;
+                                        promptpay: number;
+                                        card: number;
+                                        other: number;
+                                    };
+                                    count: number;
+                                };
+                                entryCount: number;
+                                entries: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    kind: "payment" | "refund" | "void" | "deposit" | "deposit_refund" | "applied" | "kept" | "voided" | "withholding";
+                                    memo: boolean;
+                                    at: string;
+                                    date: string;
+                                    time: string;
+                                    /** @enum {string} */
+                                    method: "cash" | "transfer" | "promptpay" | "card" | "other";
+                                    amountMinor: number;
+                                    parts: {
+                                        type: string;
+                                        amountMinor: number;
+                                    }[];
+                                    description: string | null;
+                                    billId: string | null;
+                                    billNumber: string | null;
+                                    receiptNumber: string | null;
+                                    customerCode: string | null;
+                                    customerName: string | null;
+                                    receiverName: string | null;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rentals/bookings/stages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The status chips of the rental history: how many bookings each stage has
+         * @description Counts the bookings the filters leave (search, delivery, who opened it, day range; the status and money filters of `GET /rentals/bookings` are not taken: every chip counts against the same rest) in each stage: `all` (cancelled ones too), `pickup`, `out`, `late` (some piece out past its return day), `returned`, `cancelled`, `kept`, and `due` (money still owed, cancelled bills too). Each equals the total of `GET /rentals/bookings` with that `status` (`due`: `status=any&balance=true`). Read-only. Dress / equipment rental shops, and module `rental_pro` (403 `MODULE_DISABLED`); needs `bills:read` (403 `FORBIDDEN`). `late` and `due` read up to 5,000 bookings each: `truncated` says the newest were counted only.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `appointments:read`. Module: `crm`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                    q?: string;
+                    dateField?: "pickup" | "return" | "created";
+                    from?: string;
+                    to?: string;
+                    openedMonth?: string;
+                    sort?: "created" | "pickup" | "return";
+                    wide?: "true" | "false";
+                    delivery?: "pickup" | "parcel";
+                    due?: "notYet" | "today" | "late1to3" | "lateOver3";
+                    appointmentId?: string;
+                    appointmentIds?: string;
+                    customerId?: string;
+                    staff?: "true" | "false";
+                    source?: "ai_chat" | "liff";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                all: number;
+                                pickup: number;
+                                out: number;
+                                late: number;
+                                returned: number;
+                                cancelled: number;
+                                kept: number;
+                                due: number;
                                 truncated: boolean;
                             };
                         };
@@ -71999,6 +73030,9 @@ export interface paths {
                                     pickupSlots: {
                                         [key: string]: string[];
                                     } | null;
+                                    openSlots: {
+                                        [key: string]: string[];
+                                    } | null;
                                     terms: {
                                         minDays: number;
                                         maxDays: number;
@@ -72103,6 +73137,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -72112,6 +73153,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -72156,6 +73199,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -72275,6 +73320,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -72285,6 +73331,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -72347,6 +73401,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -72356,6 +73417,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -72400,6 +73463,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -72519,6 +73584,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -72529,6 +73595,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -72654,7 +73728,7 @@ export interface paths {
                     "application/json": {
                         branchId: string;
                         customerId: string;
-                        serviceId: string;
+                        serviceId?: string;
                         pickupDate: string;
                         returnDate: string;
                         tripDates?: boolean;
@@ -72740,9 +73814,18 @@ export interface paths {
                             serviceId: string;
                             customPriceMinor?: number;
                         }[];
+                        sets?: {
+                            setId: string;
+                            pieces: {
+                                slot: string;
+                                serviceId: string;
+                            }[];
+                            customPriceMinor?: number;
+                        }[];
                         /** Format: date-time */
                         pickedUpAt?: string;
                         skipPromo?: boolean;
+                        promoPresetId?: string;
                         openedOn?: string;
                         useLoyaltyReward?: boolean;
                         products?: {
@@ -72804,6 +73887,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -72813,6 +73903,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -72857,6 +73949,8 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
                                 };
@@ -72976,6 +74070,7 @@ export interface paths {
                                     promoId?: string;
                                     loyaltyMinor?: number;
                                 } | null;
+                                promoPresetId?: string;
                                 extraCharge?: {
                                     label: string;
                                     amountMinor: number;
@@ -72986,6 +74081,14 @@ export interface paths {
                                 staffNote?: string | null;
                                 openedOn: string | null;
                                 cartLead?: string;
+                                rentalSet: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                } | null;
                                 rescheduleRequest?: {
                                     reason: string | null;
                                     at: string;
@@ -73324,6 +74427,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -73333,6 +74443,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -73377,6 +74489,8 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
                                 };
@@ -73496,6 +74610,7 @@ export interface paths {
                                     promoId?: string;
                                     loyaltyMinor?: number;
                                 } | null;
+                                promoPresetId?: string;
                                 extraCharge?: {
                                     label: string;
                                     amountMinor: number;
@@ -73506,6 +74621,14 @@ export interface paths {
                                 staffNote?: string | null;
                                 openedOn: string | null;
                                 cartLead?: string;
+                                rentalSet: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                } | null;
                                 rescheduleRequest?: {
                                     reason: string | null;
                                     at: string;
@@ -73513,6 +74636,34 @@ export interface paths {
                                 previousPriceMinor: number;
                                 priceReset: boolean;
                                 corrected?: boolean;
+                                billPreview?: {
+                                    bill: {
+                                        before: {
+                                            rentMinor: number;
+                                            discountMinor: number;
+                                            shippingMinor: number;
+                                            securityMinor: number;
+                                            totalMinor: number;
+                                            paidMinor: number;
+                                        };
+                                        after: {
+                                            rentMinor: number;
+                                            discountMinor: number;
+                                            shippingMinor: number;
+                                            securityMinor: number;
+                                            totalMinor: number;
+                                            paidMinor: number;
+                                        };
+                                    };
+                                    due: {
+                                        rentMinor: number;
+                                        securityMinor: number;
+                                    };
+                                    heldOnRemoved: {
+                                        rentMinor: number;
+                                        securityMinor: number;
+                                    };
+                                } | null;
                             };
                         };
                     };
@@ -74221,6 +75372,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -74230,6 +75388,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -74274,6 +75434,8 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
                                 };
@@ -74393,6 +75555,7 @@ export interface paths {
                                     promoId?: string;
                                     loyaltyMinor?: number;
                                 } | null;
+                                promoPresetId?: string;
                                 extraCharge?: {
                                     label: string;
                                     amountMinor: number;
@@ -74403,6 +75566,14 @@ export interface paths {
                                 staffNote?: string | null;
                                 openedOn: string | null;
                                 cartLead?: string;
+                                rentalSet: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                } | null;
                                 rescheduleRequest?: {
                                     reason: string | null;
                                     at: string;
@@ -74503,7 +75674,7 @@ export interface paths {
         put?: never;
         /**
          * Record that the parcel was handed to the courier (courier + tracking number)
-         * @description Only for a rental sent by parcel. The rental goes out (status `checked_in`) and the customer is told on LINE with the tracking link and the day to post it back. Sending again corrects the number (the customer is told once per number). A shop with `settings.rental.shipping.trackingOptional` on may leave out `courier` and `trackingNo` (the LINE message then has no tracking line; a number already recorded is kept); for any other shop both are required (400 `VALIDATION_FAILED`). 409 `INVALID_TRANSITION` once it is returned or cancelled.
+         * @description Only for a rental sent by parcel. The rental goes out (status `checked_in`) and the customer is told on LINE with the tracking link and the day to post it back. Sending again corrects the number (the customer is told once per number). A shop with `settings.rental.shipping.trackingOptional` on may leave out `courier` and `trackingNo` (the LINE message then has no tracking line; a number already recorded is kept); for any other shop both are required (400 `VALIDATION_FAILED`). A messenger bill (Grab / LINE MAN option) takes `trackingUrl`, the rider's link (kept as its `delivery.trackingNo` / `trackingUrl`; the LINE message `rental_shipped_rider` carries it, once per link), or nothing (the message without a tracking line); `settings.rental.shipping.riderLinkRequired` on makes the link required (400 `VALIDATION_FAILED` on `trackingUrl`). `trackingUrl` on any other bill: 400. 409 `INVALID_TRANSITION` once it is returned or cancelled.
          *
          *     Requires header `X-Tenant-Id`. Permission: `appointments:write`. Module: `crm`.
          *
@@ -74527,6 +75698,7 @@ export interface paths {
                         courier?: string;
                         trackingNo?: string;
                         boxWith?: string[];
+                        trackingUrl?: string;
                     };
                 };
             };
@@ -74571,6 +75743,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -74580,6 +75759,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -74624,6 +75805,8 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
                                 };
@@ -74743,6 +75926,7 @@ export interface paths {
                                     promoId?: string;
                                     loyaltyMinor?: number;
                                 } | null;
+                                promoPresetId?: string;
                                 extraCharge?: {
                                     label: string;
                                     amountMinor: number;
@@ -74753,6 +75937,14 @@ export interface paths {
                                 staffNote?: string | null;
                                 openedOn: string | null;
                                 cartLead?: string;
+                                rentalSet: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                } | null;
                                 rescheduleRequest?: {
                                     reason: string | null;
                                     at: string;
@@ -75308,6 +76500,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -75317,6 +76516,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -75361,6 +76562,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -75480,6 +76683,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -75490,6 +76694,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -75601,6 +76813,7 @@ export interface paths {
                     color?: string;
                     model?: string;
                     group?: "model";
+                    set?: "true" | "false";
                     pickupDate?: string;
                     returnDate?: string;
                     delivery?: "pickup" | "parcel";
@@ -75709,6 +76922,15 @@ export interface paths {
                                         overdueDays: number;
                                         customerCode: string | null;
                                     }[];
+                                    isSet: boolean;
+                                    rentalSet: {
+                                        slots: {
+                                            key: string;
+                                            label: string;
+                                            categoryIds: string[];
+                                            required: boolean;
+                                        }[];
+                                    } | null;
                                     stock?: {
                                         free: number;
                                         rented: number;
@@ -75856,6 +77078,144 @@ export interface paths {
                         "application/json": {
                             data: {
                                 code: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rentals/sets/{setId}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A set ("ชุดเซ็ต"): per slot, the pieces in use of the slot's categories (in the item list's order, `modelKey` groups the sizes / colours of one model) with how many are free for pickupDate..returnDate (same rule as the item list; without dates: the stock). 404 when the id is not a set
+         * @description Requires header `X-Tenant-Id`. Permission: `appointments:read`. Module: `crm`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    pickupDate?: string;
+                    returnDate?: string;
+                    delivery?: "pickup" | "parcel";
+                    tripDates?: "true" | "false";
+                };
+                header?: never;
+                path: {
+                    setId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                slots: {
+                                    key: string;
+                                    label: string;
+                                    categoryIds: string[];
+                                    required: boolean;
+                                    items: {
+                                        id: string;
+                                        name: string;
+                                        modelKey: string | null;
+                                        size: string | null;
+                                        color: string | null;
+                                        imageUrl: string | null;
+                                        code: string | null;
+                                        quantity: number;
+                                        free: number;
+                                    }[];
+                                }[];
                             };
                         };
                     };
@@ -77504,6 +78864,10 @@ export interface paths {
                                 enabled: boolean;
                                 expiryDays?: number;
                             };
+                            withholding?: {
+                                enabled: boolean;
+                                rateBp?: 100 | 200 | 300 | 500;
+                            };
                         } | null;
                         dress: {
                             minDays?: number;
@@ -78577,6 +79941,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/rentals/customer-promo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the shop's automatic promos know of a customer (new customer, birth month): the counter works a new bill's promos with it; the save decides again
+         * @description Requires header `X-Tenant-Id`. Permission: `appointments:read`. Module: `crm`.
+         */
+        get: {
+            parameters: {
+                query: {
+                    customerId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                newCustomer: boolean;
+                                birthMonth: number | null;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/rentals/{id}/id-card": {
         parameters: {
             query?: never;
@@ -78688,7 +80170,122 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /**
+         * Attach (or replace) the customer's ID card photo on a bill (dress rental shops)
+         * @description `{id}` = any piece of the bill; the photo is kept once for the whole bill. `fileId` = a free file the shop uploaded with `purpose=rental_id_card` (`GET /files/upload-url`). Needs `customers:read` + `customers:write` and the shop asking for the photo (409 `id_card_off` otherwise); a photo attached before is replaced and deleted. Audited like the one taken with the rental.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `appointments:write`. Module: `crm`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        fileId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @enum {boolean} */
+                                hasIdPhoto: true;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -79194,7 +80791,7 @@ export interface paths {
                                     itemName: string;
                                     amountMinor: number;
                                     /** @enum {string} */
-                                    method: "cash" | "transfer" | "promptpay" | "card_external" | "other";
+                                    method: "cash" | "transfer" | "promptpay" | "card_external" | "other" | "withholding";
                                     takenAt: string;
                                     takenByName: string | null;
                                     /** @enum {string} */
@@ -79212,7 +80809,7 @@ export interface paths {
                                     key: string;
                                     takenAt: string;
                                     /** @enum {string} */
-                                    method: "cash" | "transfer" | "promptpay" | "card_external" | "other";
+                                    method: "cash" | "transfer" | "promptpay" | "card_external" | "other" | "withholding";
                                     takenByName: string | null;
                                     totalMinor: number;
                                     rentMinor: number;
@@ -79374,7 +80971,7 @@ export interface paths {
                                         itemName: string;
                                         amountMinor: number;
                                         /** @enum {string} */
-                                        method: "cash" | "transfer" | "promptpay" | "card_external" | "other";
+                                        method: "cash" | "transfer" | "promptpay" | "card_external" | "other" | "withholding";
                                         takenAt: string;
                                         takenByName: string | null;
                                         /** @enum {string} */
@@ -79392,7 +80989,7 @@ export interface paths {
                                         key: string;
                                         takenAt: string;
                                         /** @enum {string} */
-                                        method: "cash" | "transfer" | "promptpay" | "card_external" | "other";
+                                        method: "cash" | "transfer" | "promptpay" | "card_external" | "other" | "withholding";
                                         takenByName: string | null;
                                         totalMinor: number;
                                         rentMinor: number;
@@ -79670,6 +81267,11 @@ export interface paths {
                     "application/json": {
                         /** @enum {string} */
                         method: "cash" | "transfer" | "promptpay" | "card_external" | "other";
+                        withholding?: {
+                            rateBp: 100 | 200 | 300 | 500;
+                            amountMinor: number;
+                            certificateNo?: string | null;
+                        };
                         slipFileId?: string | null;
                         amountMinor: number;
                         securityMinor?: number;
@@ -79691,14 +81293,247 @@ export interface paths {
                             data: {
                                 rentMinor: number;
                                 securityMinor: number;
+                                withholdingMinor: number;
                                 allocations: {
                                     appointmentId: string;
                                     /** @enum {string} */
-                                    kind: "rent" | "security";
+                                    kind: "rent" | "security" | "withholding";
                                     amountMinor: number;
                                     depositId: string;
                                     receiptNumber: string;
                                 }[];
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rentals/{id}/bill-slip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The slips kept with a rental piece as documents (`POST /rentals/{id}/bill-slip`, no open request), oldest first
+         * @description Requires header `X-Tenant-Id`. Permission: `bills:read`. Module: `checkout`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                fileIds: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * แนบสลิป (ไม่บังคับ): attach a transfer slip (`files` purpose `payment_slip`, uploaded by staff) to the rental bill of `id` (any piece)
+         * @description The bill waits for the customer's slip (an online deposit request `awaiting_slip` / `rejected`): the slip goes to that request through the customer's own path (`target: request`): the request becomes `slip_submitted`, the slip check is queued and a passing check confirms it. No such request: the slip is kept with the piece (`target: document`, listed by `GET /rentals/{id}/bill-slip`). Never required to take money.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `bills:write`. Module: `checkout`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        fileId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Attached */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @enum {string} */
+                                target: "request" | "document";
                             };
                         };
                     };
@@ -79815,6 +81650,7 @@ export interface paths {
                         "application/json": {
                             data: {
                                 appointmentId: string;
+                                orderNo: string | null;
                                 customerId: string;
                                 customerName: string | null;
                                 itemName: string | null;
@@ -80069,7 +81905,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * จัดการเงินรอคืน: hand back (cash / transfer, the slip optional; needs bills:void) and / or keep as store credit the customer money a rental bill still holds after a cancel (`leftover` of the booking; `id` = any piece). Rent and security apart, never more than pending
+         * จัดการเงินรอคืน: hand back (cash / transfer, the slip optional; needs bills:void) and / or keep as store credit the customer money a rental bill still holds after a cancel (`leftover` of the booking; `id` = any piece). Rent and security apart, never more than pending. The other two ways of "ลบสิทธิ์" (bills:void): `forfeit` keeps rent as income of the day; `mistake` (reason required) voids the payment rows as never received: whole rows only, else 409 `not_correctable`
          * @description Requires header `X-Tenant-Id`. Permission: `bills:write`. Module: `checkout`.
          *
          *     Requires header `Idempotency-Key` (replayed for 24h).
@@ -80104,6 +81940,17 @@ export interface paths {
                         credit?: {
                             rentMinor: number;
                             note?: string | null;
+                        } | null;
+                        forfeit?: {
+                            rentMinor: number;
+                            note?: string | null;
+                        } | null;
+                        mistake?: {
+                            /** @default 0 */
+                            rentMinor?: number;
+                            /** @default 0 */
+                            securityMinor?: number;
+                            reason: string;
                         } | null;
                         keepBill?: {
                             note?: string | null;
@@ -80602,12 +82449,20 @@ export interface paths {
                                     memo: {
                                         appliedToRent: number;
                                         kept: number;
+                                        withholding: number;
                                     };
                                     totalInMinor: number;
                                     totalOutMinor: number;
                                     netMinor: number;
                                     cumulativeMinor: number;
                                     byMethod: {
+                                        cash: number;
+                                        transfer: number;
+                                        promptpay: number;
+                                        card: number;
+                                        other: number;
+                                    };
+                                    inByMethod: {
                                         cash: number;
                                         transfer: number;
                                         promptpay: number;
@@ -80632,6 +82487,7 @@ export interface paths {
                                     memo: {
                                         appliedToRent: number;
                                         kept: number;
+                                        withholding: number;
                                     };
                                     totalInMinor: number;
                                     totalOutMinor: number;
@@ -80644,13 +82500,20 @@ export interface paths {
                                         card: number;
                                         other: number;
                                     };
+                                    inByMethod: {
+                                        cash: number;
+                                        transfer: number;
+                                        promptpay: number;
+                                        card: number;
+                                        other: number;
+                                    };
                                     count: number;
                                 };
                                 entryCount: number;
                                 entries: {
                                     id: string;
                                     /** @enum {string} */
-                                    kind: "payment" | "refund" | "void" | "deposit" | "deposit_refund" | "applied" | "kept" | "voided";
+                                    kind: "payment" | "refund" | "void" | "deposit" | "deposit_refund" | "applied" | "kept" | "voided" | "withholding";
                                     memo: boolean;
                                     at: string;
                                     date: string;
@@ -81287,6 +83150,7 @@ export interface paths {
                                 amountMinor: number;
                                 availableMinor: number;
                                 inUseMinor: number;
+                                inUseOrderNos: string[];
                                 expiresAt: string | null;
                                 createdAt: string;
                                 createdBy: string | null;
@@ -81295,7 +83159,8 @@ export interface paths {
                                 voidedAt: string | null;
                                 voidReason: string | null;
                                 /** @enum {string|null} */
-                                voidSettle: "refund" | "forfeit" | null;
+                                voidSettle: "refund" | "forfeit" | "mistake" | null;
+                                voidSettledMinor: number | null;
                                 sourceOrderNo: string;
                                 sourceItems: string[];
                                 sourcePickupDate: string | null;
@@ -81304,6 +83169,8 @@ export interface paths {
                                     appointmentId: string;
                                     orderNo: string;
                                     amountMinor: number;
+                                    /** @enum {string} */
+                                    kind: "rent" | "security";
                                     createdAt: string;
                                 }[];
                             }[];
@@ -81429,6 +83296,7 @@ export interface paths {
                                 amountMinor: number;
                                 availableMinor: number;
                                 inUseMinor: number;
+                                inUseOrderNos: string[];
                                 expiresAt: string | null;
                                 createdAt: string;
                                 createdBy: string | null;
@@ -81437,7 +83305,8 @@ export interface paths {
                                 voidedAt: string | null;
                                 voidReason: string | null;
                                 /** @enum {string|null} */
-                                voidSettle: "refund" | "forfeit" | null;
+                                voidSettle: "refund" | "forfeit" | "mistake" | null;
+                                voidSettledMinor: number | null;
                                 sourceOrderNo: string;
                                 sourceItems: string[];
                                 sourcePickupDate: string | null;
@@ -81446,6 +83315,8 @@ export interface paths {
                                     appointmentId: string;
                                     orderNo: string;
                                     amountMinor: number;
+                                    /** @enum {string} */
+                                    kind: "rent" | "security";
                                     createdAt: string;
                                 }[];
                             };
@@ -81571,6 +83442,7 @@ export interface paths {
                                 amountMinor: number;
                                 availableMinor: number;
                                 inUseMinor: number;
+                                inUseOrderNos: string[];
                                 expiresAt: string | null;
                                 createdAt: string;
                                 createdBy: string | null;
@@ -81579,7 +83451,8 @@ export interface paths {
                                 voidedAt: string | null;
                                 voidReason: string | null;
                                 /** @enum {string|null} */
-                                voidSettle: "refund" | "forfeit" | null;
+                                voidSettle: "refund" | "forfeit" | "mistake" | null;
+                                voidSettledMinor: number | null;
                                 sourceOrderNo: string;
                                 sourceItems: string[];
                                 sourcePickupDate: string | null;
@@ -81588,6 +83461,8 @@ export interface paths {
                                     appointmentId: string;
                                     orderNo: string;
                                     amountMinor: number;
+                                    /** @enum {string} */
+                                    kind: "rent" | "security";
                                     createdAt: string;
                                 }[];
                             };
@@ -81862,6 +83737,7 @@ export interface paths {
                                 amountMinor: number;
                                 availableMinor: number;
                                 inUseMinor: number;
+                                inUseOrderNos: string[];
                                 expiresAt: string | null;
                                 createdAt: string;
                                 createdBy: string | null;
@@ -81870,7 +83746,8 @@ export interface paths {
                                 voidedAt: string | null;
                                 voidReason: string | null;
                                 /** @enum {string|null} */
-                                voidSettle: "refund" | "forfeit" | null;
+                                voidSettle: "refund" | "forfeit" | "mistake" | null;
+                                voidSettledMinor: number | null;
                                 sourceOrderNo: string;
                                 sourceItems: string[];
                                 sourcePickupDate: string | null;
@@ -81879,6 +83756,8 @@ export interface paths {
                                     appointmentId: string;
                                     orderNo: string;
                                     amountMinor: number;
+                                    /** @enum {string} */
+                                    kind: "rent" | "security";
                                     createdAt: string;
                                 }[];
                             };
@@ -81997,7 +83876,7 @@ export interface paths {
                     "application/json": {
                         ids: string[];
                         /** @enum {string} */
-                        settle: "refund" | "forfeit";
+                        settle: "refund" | "forfeit" | "mistake";
                         /** @enum {string} */
                         method?: "cash" | "transfer" | "promptpay" | "card_external" | "other";
                         slipFileId?: string | null;
@@ -82018,7 +83897,7 @@ export interface paths {
                             data: {
                                 voided: number;
                                 /** @enum {string} */
-                                settle: "refund" | "forfeit";
+                                settle: "refund" | "forfeit" | "mistake";
                                 amountMinor: number;
                             };
                         };
@@ -82172,6 +84051,13 @@ export interface paths {
                                         extraServices: {
                                             id: string;
                                             name: string;
+                                            lengthMin: number | null;
+                                            options: {
+                                                choiceId?: string;
+                                                groupName: string;
+                                                choiceName: string;
+                                                priceMinor: number;
+                                            }[];
                                         }[];
                                         options: {
                                             choiceId?: string;
@@ -82181,6 +84067,8 @@ export interface paths {
                                         }[];
                                         labels: string[];
                                         durationMin: number;
+                                        lengthMin: number | null;
+                                        lengthPriceMinor: number | null;
                                         membershipId: string | null;
                                         memberName: string | null;
                                         resourceId: string | null;
@@ -82225,6 +84113,8 @@ export interface paths {
                                             recordedOnSlip?: true;
                                         } | null;
                                         taxInvoice: boolean;
+                                        /** @enum {string} */
+                                        aiReview?: "pending";
                                         createdAt: string;
                                         updatedAt: string;
                                     };
@@ -82344,6 +84234,7 @@ export interface paths {
                                         promoId?: string;
                                         loyaltyMinor?: number;
                                     } | null;
+                                    promoPresetId?: string;
                                     extraCharge?: {
                                         label: string;
                                         amountMinor: number;
@@ -82354,6 +84245,14 @@ export interface paths {
                                     staffNote?: string | null;
                                     openedOn: string | null;
                                     cartLead?: string;
+                                    rentalSet: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    } | null;
                                     rescheduleRequest?: {
                                         reason: string | null;
                                         at: string;
@@ -82924,6 +84823,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -82933,6 +84839,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -82977,6 +84885,8 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
                                 };
@@ -83096,6 +85006,7 @@ export interface paths {
                                     promoId?: string;
                                     loyaltyMinor?: number;
                                 } | null;
+                                promoPresetId?: string;
                                 extraCharge?: {
                                     label: string;
                                     amountMinor: number;
@@ -83106,6 +85017,14 @@ export interface paths {
                                 staffNote?: string | null;
                                 openedOn: string | null;
                                 cartLead?: string;
+                                rentalSet: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                } | null;
                                 rescheduleRequest?: {
                                     reason: string | null;
                                     at: string;
@@ -83285,6 +85204,13 @@ export interface paths {
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
+                                        options: {
+                                            choiceId?: string;
+                                            groupName: string;
+                                            choiceName: string;
+                                            priceMinor: number;
+                                        }[];
                                     }[];
                                     options: {
                                         choiceId?: string;
@@ -83294,6 +85220,8 @@ export interface paths {
                                     }[];
                                     labels: string[];
                                     durationMin: number;
+                                    lengthMin: number | null;
+                                    lengthPriceMinor: number | null;
                                     membershipId: string | null;
                                     memberName: string | null;
                                     resourceId: string | null;
@@ -83338,6 +85266,8 @@ export interface paths {
                                         recordedOnSlip?: true;
                                     } | null;
                                     taxInvoice: boolean;
+                                    /** @enum {string} */
+                                    aiReview?: "pending";
                                     createdAt: string;
                                     updatedAt: string;
                                 };
@@ -83457,6 +85387,7 @@ export interface paths {
                                     promoId?: string;
                                     loyaltyMinor?: number;
                                 } | null;
+                                promoPresetId?: string;
                                 extraCharge?: {
                                     label: string;
                                     amountMinor: number;
@@ -83467,6 +85398,14 @@ export interface paths {
                                 staffNote?: string | null;
                                 openedOn: string | null;
                                 cartLead?: string;
+                                rentalSet: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                } | null;
                                 rescheduleRequest?: {
                                     reason: string | null;
                                     at: string;
@@ -83666,6 +85605,34 @@ export interface paths {
                                         sameName: boolean;
                                     }[];
                                 }[];
+                                billPreview?: {
+                                    bill: {
+                                        before: {
+                                            rentMinor: number;
+                                            discountMinor: number;
+                                            shippingMinor: number;
+                                            securityMinor: number;
+                                            totalMinor: number;
+                                            paidMinor: number;
+                                        };
+                                        after: {
+                                            rentMinor: number;
+                                            discountMinor: number;
+                                            shippingMinor: number;
+                                            securityMinor: number;
+                                            totalMinor: number;
+                                            paidMinor: number;
+                                        };
+                                    };
+                                    due: {
+                                        rentMinor: number;
+                                        securityMinor: number;
+                                    };
+                                    heldOnRemoved: {
+                                        rentMinor: number;
+                                        securityMinor: number;
+                                    };
+                                } | null;
                             };
                         };
                     };
@@ -83798,6 +85765,17 @@ export interface paths {
                         }[];
                         /** @default [] */
                         remove?: string[];
+                        /** @default [] */
+                        addSets?: {
+                            setId: string;
+                            pieces: {
+                                slot: string;
+                                serviceId: string;
+                            }[];
+                            customPriceMinor?: number;
+                        }[];
+                        /** @default [] */
+                        removeSets?: string[];
                         allowSoftConflict?: boolean;
                         allowHardConflict?: boolean;
                         softConflictReason?: string;
@@ -83849,6 +85827,7 @@ export interface paths {
                         dryRun?: boolean;
                         editReason?: string;
                         useLoyaltyReward?: boolean;
+                        promoPresetId?: string | null;
                     };
                 };
             };
@@ -83879,6 +85858,7 @@ export interface paths {
                                 bill: {
                                     before: {
                                         rentMinor: number;
+                                        discountMinor: number;
                                         shippingMinor: number;
                                         securityMinor: number;
                                         totalMinor: number;
@@ -83886,6 +85866,7 @@ export interface paths {
                                     };
                                     after: {
                                         rentMinor: number;
+                                        discountMinor: number;
                                         shippingMinor: number;
                                         securityMinor: number;
                                         totalMinor: number;
@@ -83902,6 +85883,11 @@ export interface paths {
                                     discountMinor: number;
                                     label: string;
                                     spent: number;
+                                } | null;
+                                promo?: {
+                                    id: string;
+                                    label: string;
+                                    percent: number;
                                 } | null;
                             };
                         };
@@ -84369,6 +86355,34 @@ export interface paths {
                                     lateFeeMinor: number;
                                     keptLateFeeMinor: number;
                                 }[];
+                                billPreview?: {
+                                    bill: {
+                                        before: {
+                                            rentMinor: number;
+                                            discountMinor: number;
+                                            shippingMinor: number;
+                                            securityMinor: number;
+                                            totalMinor: number;
+                                            paidMinor: number;
+                                        };
+                                        after: {
+                                            rentMinor: number;
+                                            discountMinor: number;
+                                            shippingMinor: number;
+                                            securityMinor: number;
+                                            totalMinor: number;
+                                            paidMinor: number;
+                                        };
+                                    };
+                                    due: {
+                                        rentMinor: number;
+                                        securityMinor: number;
+                                    };
+                                    heldOnRemoved: {
+                                        rentMinor: number;
+                                        securityMinor: number;
+                                    };
+                                } | null;
                             };
                         };
                     };
@@ -86611,15 +88625,17 @@ export interface paths {
                                 productCards: boolean;
                                 autoTakeOnReply?: boolean;
                                 caseHoldHours?: number;
+                                bookingIntro: string | null;
+                                chatBillPolicyText: string | null;
                                 month: string;
-                                used: number;
-                                quota: number;
-                                topupMessages: number;
+                                usedTokens: number;
+                                quotaTokens: number;
+                                topupTokens: number;
                                 /** @enum {string} */
                                 state: "ok" | "near" | "reached";
                                 /** @enum {string} */
                                 allowance: "addon" | "included" | "free";
-                                includedMessages: number;
+                                includedTokens: number;
                                 enabledUntil: string | null;
                                 free: boolean;
                                 lineConnected: boolean;
@@ -86772,6 +88788,8 @@ export interface paths {
                         productCards?: boolean;
                         autoTakeOnReply?: boolean;
                         caseHoldHours?: number;
+                        bookingIntro?: string | null;
+                        chatBillPolicyText?: string | null;
                     };
                 };
             };
@@ -86831,15 +88849,17 @@ export interface paths {
                                 productCards: boolean;
                                 autoTakeOnReply?: boolean;
                                 caseHoldHours?: number;
+                                bookingIntro: string | null;
+                                chatBillPolicyText: string | null;
                                 month: string;
-                                used: number;
-                                quota: number;
-                                topupMessages: number;
+                                usedTokens: number;
+                                quotaTokens: number;
+                                topupTokens: number;
                                 /** @enum {string} */
                                 state: "ok" | "near" | "reached";
                                 /** @enum {string} */
                                 allowance: "addon" | "included" | "free";
-                                includedMessages: number;
+                                includedTokens: number;
                                 enabledUntil: string | null;
                                 free: boolean;
                                 lineConnected: boolean;
@@ -87008,15 +89028,17 @@ export interface paths {
                                 productCards: boolean;
                                 autoTakeOnReply?: boolean;
                                 caseHoldHours?: number;
+                                bookingIntro: string | null;
+                                chatBillPolicyText: string | null;
                                 month: string;
-                                used: number;
-                                quota: number;
-                                topupMessages: number;
+                                usedTokens: number;
+                                quotaTokens: number;
+                                topupTokens: number;
                                 /** @enum {string} */
                                 state: "ok" | "near" | "reached";
                                 /** @enum {string} */
                                 allowance: "addon" | "included" | "free";
-                                includedMessages: number;
+                                includedTokens: number;
                                 enabledUntil: string | null;
                                 free: boolean;
                                 lineConnected: boolean;
@@ -88725,6 +90747,7 @@ export interface paths {
                             state?: {
                                 [key: string]: unknown;
                             } | null;
+                            cards?: string[];
                         }[];
                         knowledgeOverride?: {
                             id: string;
@@ -91797,6 +93820,7 @@ export interface paths {
                         threadIds?: string[];
                         /** @default 24 */
                         sinceHours?: number;
+                        chosen?: boolean;
                     };
                 };
             };
@@ -91938,6 +93962,162 @@ export interface paths {
                             data: {
                                 /** @enum {boolean} */
                                 queued: true;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ai-chat/inbox/{id}/bill-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * ให้ AI เปิดบิล: reads the chat (the talk with the chat booking’s draft, picture readings, the room file, the chat’s newest slip / ID photo) and opens the bill through the chat booking’s own path (the public booking API as the customer’s LINE user, source `ai_chat`, waiting for the shop’s check; the slip goes on as the deposit slip). At most one Claude Haiku call; code-read facts win. Nothing is sent to the customer from here. Not made: the booking API’s `reason` and / or `missing`, with the new-bill form `prefill`. Made: a staff note in the chat. 409 `reason`: `not_line`. Allowed while viewing the shop as CoreUp staff. Audited (`inbox.bill_draft`)
+         * @description Requires header `X-Tenant-Id`. Permission: `ai_chat:write`. Module: `core`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The bill or what is missing */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @enum {boolean} */
+                                made: true;
+                                /** Format: uuid */
+                                appointmentId: string;
+                                orderNo: string | null;
+                                status: string;
+                                already: boolean;
+                                slip: boolean;
+                                idCard: boolean;
+                            } | {
+                                /** @enum {boolean} */
+                                made: false;
+                                reason: string | null;
+                                missing: string[];
+                                prefill: {
+                                    name: string;
+                                    phone: string;
+                                    codes: string[];
+                                    useFrom: string | null;
+                                    days: number | null;
+                                    /** @enum {string|null} */
+                                    method: "pickup" | "parcel" | null;
+                                    pickupTime: string | null;
+                                    address: {
+                                        name: string;
+                                        phone: string;
+                                        address: string;
+                                        subdistrict: string;
+                                        district: string;
+                                        province: string;
+                                        postcode: string;
+                                    } | null;
+                                };
+                                slipUrl: string | null;
+                                idCardUrl: string | null;
                             };
                         };
                     };
@@ -94769,13 +96949,15 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The chat’s messages from `from` on, oldest first (up to 1,000): for a search hit or a message link older than the 100 the conversation shows. 404 when `from` is not a message of this chat
+         * The chat’s messages around one of them, oldest first: `from` = that message and the ones after it (up to 1,000; a search hit or a message link older than the 100 the conversation shows), `before` = the `limit` (default 50, most 100) messages just older than it (scrolling up). `hasMore` = more exist in that direction. 400 unless exactly one of the two is given, 404 when it is not a message of this chat
          * @description Requires header `X-Tenant-Id`. Permission: `ai_chat:read`. Module: `core`.
          */
         get: {
             parameters: {
-                query: {
-                    from: string;
+                query?: {
+                    from?: string;
+                    before?: string;
+                    limit?: number;
                 };
                 header?: never;
                 path: {
@@ -94856,6 +97038,7 @@ export interface paths {
                                         billId: string | null;
                                     } | null;
                                 }[];
+                                hasMore: boolean;
                             };
                         };
                     };
@@ -96310,6 +98493,7 @@ export interface paths {
                     branchId?: string;
                     customerId?: string;
                     appointmentId?: string;
+                    appointmentIds?: string;
                     status?: "held" | "applied" | "refunded" | "forfeited" | "void";
                     from?: string;
                     to?: string;
@@ -96348,7 +98532,7 @@ export interface paths {
                                 /** @description integer satang */
                                 forfeitedMinor: number;
                                 /** @enum {string} */
-                                method: "cash" | "transfer" | "promptpay" | "card_external" | "other";
+                                method: "cash" | "transfer" | "promptpay" | "card_external" | "other" | "withholding";
                                 reference: string | null;
                                 receiptNumber: string;
                                 note: string | null;
@@ -96361,6 +98545,7 @@ export interface paths {
                                 slipCheck: "basic_ok" | "no_qr" | "promptpay_qr" | "qr_invalid" | "manual_confirmed" | null;
                                 /** @enum {string} */
                                 source: "shop" | "booking" | "online" | "import" | "security";
+                                whtBp: number | null;
                             }[];
                             page: {
                                 nextCursor: string | null;
@@ -96513,7 +98698,7 @@ export interface paths {
                                 /** @description integer satang */
                                 forfeitedMinor: number;
                                 /** @enum {string} */
-                                method: "cash" | "transfer" | "promptpay" | "card_external" | "other";
+                                method: "cash" | "transfer" | "promptpay" | "card_external" | "other" | "withholding";
                                 reference: string | null;
                                 receiptNumber: string;
                                 note: string | null;
@@ -96526,6 +98711,7 @@ export interface paths {
                                 slipCheck: "basic_ok" | "no_qr" | "promptpay_qr" | "qr_invalid" | "manual_confirmed" | null;
                                 /** @enum {string} */
                                 source: "shop" | "booking" | "online" | "import" | "security";
+                                whtBp: number | null;
                             };
                         };
                     };
@@ -96660,7 +98846,7 @@ export interface paths {
                                 /** @description integer satang */
                                 forfeitedMinor: number;
                                 /** @enum {string} */
-                                method: "cash" | "transfer" | "promptpay" | "card_external" | "other";
+                                method: "cash" | "transfer" | "promptpay" | "card_external" | "other" | "withholding";
                                 reference: string | null;
                                 receiptNumber: string;
                                 note: string | null;
@@ -96673,6 +98859,7 @@ export interface paths {
                                 slipCheck: "basic_ok" | "no_qr" | "promptpay_qr" | "qr_invalid" | "manual_confirmed" | null;
                                 /** @enum {string} */
                                 source: "shop" | "booking" | "online" | "import" | "security";
+                                whtBp: number | null;
                             };
                         };
                     };
@@ -96802,7 +98989,7 @@ export interface paths {
                                 /** @description integer satang */
                                 amountMinor: number;
                                 /** @enum {string} */
-                                method: "cash" | "transfer" | "promptpay" | "card_external" | "other";
+                                method: "cash" | "transfer" | "promptpay" | "card_external" | "other" | "withholding";
                                 reference: string | null;
                                 note: string | null;
                                 /** @enum {string} */
@@ -96965,7 +99152,7 @@ export interface paths {
                                 /** @description integer satang */
                                 forfeitedMinor: number;
                                 /** @enum {string} */
-                                method: "cash" | "transfer" | "promptpay" | "card_external" | "other";
+                                method: "cash" | "transfer" | "promptpay" | "card_external" | "other" | "withholding";
                                 reference: string | null;
                                 receiptNumber: string;
                                 note: string | null;
@@ -96978,6 +99165,7 @@ export interface paths {
                                 slipCheck: "basic_ok" | "no_qr" | "promptpay_qr" | "qr_invalid" | "manual_confirmed" | null;
                                 /** @enum {string} */
                                 source: "shop" | "booking" | "online" | "import" | "security";
+                                whtBp: number | null;
                             };
                         };
                     };
@@ -97126,7 +99314,7 @@ export interface paths {
                                 /** @description integer satang */
                                 forfeitedMinor: number;
                                 /** @enum {string} */
-                                method: "cash" | "transfer" | "promptpay" | "card_external" | "other";
+                                method: "cash" | "transfer" | "promptpay" | "card_external" | "other" | "withholding";
                                 reference: string | null;
                                 receiptNumber: string;
                                 note: string | null;
@@ -97139,6 +99327,7 @@ export interface paths {
                                 slipCheck: "basic_ok" | "no_qr" | "promptpay_qr" | "qr_invalid" | "manual_confirmed" | null;
                                 /** @enum {string} */
                                 source: "shop" | "booking" | "online" | "import" | "security";
+                                whtBp: number | null;
                             };
                         };
                     };
@@ -97279,7 +99468,7 @@ export interface paths {
                                     /** @description integer satang */
                                     forfeitedMinor: number;
                                     /** @enum {string} */
-                                    method: "cash" | "transfer" | "promptpay" | "card_external" | "other";
+                                    method: "cash" | "transfer" | "promptpay" | "card_external" | "other" | "withholding";
                                     reference: string | null;
                                     receiptNumber: string;
                                     note: string | null;
@@ -97292,6 +99481,7 @@ export interface paths {
                                     slipCheck: "basic_ok" | "no_qr" | "promptpay_qr" | "qr_invalid" | "manual_confirmed" | null;
                                     /** @enum {string} */
                                     source: "shop" | "booking" | "online" | "import" | "security";
+                                    whtBp: number | null;
                                 }[];
                             };
                         };
@@ -97851,6 +100041,7 @@ export interface paths {
                             unitPriceMinor: number;
                             performerMembershipId?: string | null;
                             saleMembershipId?: string | null;
+                            isRequestedMember?: boolean;
                             /** @description integer satang */
                             labCostMinor?: number;
                             labVendor?: string | null;
@@ -97905,6 +100096,7 @@ export interface paths {
                                 totalMinor: number;
                                 /** @description integer satang */
                                 tipMinor: number;
+                                tipMembershipId: string | null;
                                 /** @description integer satang */
                                 amountDueMinor: number;
                                 /** @description integer satang */
@@ -97933,6 +100125,7 @@ export interface paths {
                                     unitPriceMinor: number;
                                     performerMembershipId: string | null;
                                     saleMembershipId: string | null;
+                                    isRequestedMember: boolean;
                                     /** @description integer satang */
                                     labCostMinor: number;
                                     labVendor: string | null;
@@ -98243,6 +100436,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/checkout/pay-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The cards of the รับเงิน page of a shop that does not rent: finished visits not billed, open bills, slips to check, deposits held for coming appointments (count and satang each)
+         * @description Requires header `X-Tenant-Id`. Permission: `bills:read`. Module: `checkout`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Summary */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                unbilled: {
+                                    count: number;
+                                    /** @description integer satang */
+                                    minor: number;
+                                };
+                                open: {
+                                    count: number;
+                                    /** @description integer satang */
+                                    minor: number;
+                                };
+                                slips: {
+                                    count: number;
+                                    /** @description integer satang */
+                                    minor: number;
+                                };
+                                depositsHeld: {
+                                    count: number;
+                                    /** @description integer satang */
+                                    minor: number;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/bills/{id}": {
         parameters: {
             query?: never;
@@ -98303,6 +100632,7 @@ export interface paths {
                                 totalMinor: number;
                                 /** @description integer satang */
                                 tipMinor: number;
+                                tipMembershipId: string | null;
                                 /** @description integer satang */
                                 amountDueMinor: number;
                                 /** @description integer satang */
@@ -98331,6 +100661,7 @@ export interface paths {
                                     unitPriceMinor: number;
                                     performerMembershipId: string | null;
                                     saleMembershipId: string | null;
+                                    isRequestedMember: boolean;
                                     /** @description integer satang */
                                     labCostMinor: number;
                                     labVendor: string | null;
@@ -98546,6 +100877,7 @@ export interface paths {
                             unitPriceMinor: number;
                             performerMembershipId?: string | null;
                             saleMembershipId?: string | null;
+                            isRequestedMember?: boolean;
                             /** @description integer satang */
                             labCostMinor?: number;
                             labVendor?: string | null;
@@ -98598,6 +100930,7 @@ export interface paths {
                                 totalMinor: number;
                                 /** @description integer satang */
                                 tipMinor: number;
+                                tipMembershipId: string | null;
                                 /** @description integer satang */
                                 amountDueMinor: number;
                                 /** @description integer satang */
@@ -98626,6 +100959,7 @@ export interface paths {
                                     unitPriceMinor: number;
                                     performerMembershipId: string | null;
                                     saleMembershipId: string | null;
+                                    isRequestedMember: boolean;
                                     /** @description integer satang */
                                     labCostMinor: number;
                                     labVendor: string | null;
@@ -98837,6 +101171,7 @@ export interface paths {
                         /** @description integer satang */
                         labCostMinor?: number;
                         labVendor?: string | null;
+                        isRequestedMember?: boolean;
                     };
                 };
             };
@@ -98879,6 +101214,7 @@ export interface paths {
                                 totalMinor: number;
                                 /** @description integer satang */
                                 tipMinor: number;
+                                tipMembershipId: string | null;
                                 /** @description integer satang */
                                 amountDueMinor: number;
                                 /** @description integer satang */
@@ -98907,6 +101243,7 @@ export interface paths {
                                     unitPriceMinor: number;
                                     performerMembershipId: string | null;
                                     saleMembershipId: string | null;
+                                    isRequestedMember: boolean;
                                     /** @description integer satang */
                                     labCostMinor: number;
                                     labVendor: string | null;
@@ -99155,6 +101492,7 @@ export interface paths {
                                     totalMinor: number;
                                     /** @description integer satang */
                                     tipMinor: number;
+                                    tipMembershipId: string | null;
                                     /** @description integer satang */
                                     amountDueMinor: number;
                                     /** @description integer satang */
@@ -99183,6 +101521,7 @@ export interface paths {
                                         unitPriceMinor: number;
                                         performerMembershipId: string | null;
                                         saleMembershipId: string | null;
+                                        isRequestedMember: boolean;
                                         /** @description integer satang */
                                         labCostMinor: number;
                                         labVendor: string | null;
@@ -99442,6 +101781,7 @@ export interface paths {
                                 totalMinor: number;
                                 /** @description integer satang */
                                 tipMinor: number;
+                                tipMembershipId: string | null;
                                 /** @description integer satang */
                                 amountDueMinor: number;
                                 /** @description integer satang */
@@ -99470,6 +101810,7 @@ export interface paths {
                                     unitPriceMinor: number;
                                     performerMembershipId: string | null;
                                     saleMembershipId: string | null;
+                                    isRequestedMember: boolean;
                                     /** @description integer satang */
                                     labCostMinor: number;
                                     labVendor: string | null;
@@ -99697,6 +102038,7 @@ export interface paths {
                                 totalMinor: number;
                                 /** @description integer satang */
                                 tipMinor: number;
+                                tipMembershipId: string | null;
                                 /** @description integer satang */
                                 amountDueMinor: number;
                                 /** @description integer satang */
@@ -99725,6 +102067,7 @@ export interface paths {
                                     unitPriceMinor: number;
                                     performerMembershipId: string | null;
                                     saleMembershipId: string | null;
+                                    isRequestedMember: boolean;
                                     /** @description integer satang */
                                     labCostMinor: number;
                                     labVendor: string | null;
@@ -99966,6 +102309,7 @@ export interface paths {
                                 totalMinor: number;
                                 /** @description integer satang */
                                 tipMinor: number;
+                                tipMembershipId: string | null;
                                 /** @description integer satang */
                                 amountDueMinor: number;
                                 /** @description integer satang */
@@ -99994,6 +102338,7 @@ export interface paths {
                                     unitPriceMinor: number;
                                     performerMembershipId: string | null;
                                     saleMembershipId: string | null;
+                                    isRequestedMember: boolean;
                                     /** @description integer satang */
                                     labCostMinor: number;
                                     labVendor: string | null;
@@ -100221,6 +102566,7 @@ export interface paths {
                                 totalMinor: number;
                                 /** @description integer satang */
                                 tipMinor: number;
+                                tipMembershipId: string | null;
                                 /** @description integer satang */
                                 amountDueMinor: number;
                                 /** @description integer satang */
@@ -100249,6 +102595,7 @@ export interface paths {
                                     unitPriceMinor: number;
                                     performerMembershipId: string | null;
                                     saleMembershipId: string | null;
+                                    isRequestedMember: boolean;
                                     /** @description integer satang */
                                     labCostMinor: number;
                                     labVendor: string | null;
@@ -100590,6 +102937,7 @@ export interface paths {
                         }[];
                         /** @description integer satang */
                         tipMinor?: number;
+                        tipMembershipId?: string | null;
                         confirmSlipPending?: boolean;
                         note?: string;
                     };
@@ -100635,6 +102983,7 @@ export interface paths {
                                     totalMinor: number;
                                     /** @description integer satang */
                                     tipMinor: number;
+                                    tipMembershipId: string | null;
                                     /** @description integer satang */
                                     amountDueMinor: number;
                                     /** @description integer satang */
@@ -100663,6 +103012,7 @@ export interface paths {
                                         unitPriceMinor: number;
                                         performerMembershipId: string | null;
                                         saleMembershipId: string | null;
+                                        isRequestedMember: boolean;
                                         /** @description integer satang */
                                         labCostMinor: number;
                                         labVendor: string | null;
@@ -100920,6 +103270,7 @@ export interface paths {
                                     totalMinor: number;
                                     /** @description integer satang */
                                     tipMinor: number;
+                                    tipMembershipId: string | null;
                                     /** @description integer satang */
                                     amountDueMinor: number;
                                     /** @description integer satang */
@@ -100948,6 +103299,7 @@ export interface paths {
                                         unitPriceMinor: number;
                                         performerMembershipId: string | null;
                                         saleMembershipId: string | null;
+                                        isRequestedMember: boolean;
                                         /** @description integer satang */
                                         labCostMinor: number;
                                         labVendor: string | null;
@@ -101208,6 +103560,7 @@ export interface paths {
                                     totalMinor: number;
                                     /** @description integer satang */
                                     tipMinor: number;
+                                    tipMembershipId: string | null;
                                     /** @description integer satang */
                                     amountDueMinor: number;
                                     /** @description integer satang */
@@ -101236,6 +103589,7 @@ export interface paths {
                                         unitPriceMinor: number;
                                         performerMembershipId: string | null;
                                         saleMembershipId: string | null;
+                                        isRequestedMember: boolean;
                                         /** @description integer satang */
                                         labCostMinor: number;
                                         labVendor: string | null;
@@ -101502,6 +103856,7 @@ export interface paths {
                                     totalMinor: number;
                                     /** @description integer satang */
                                     tipMinor: number;
+                                    tipMembershipId: string | null;
                                     /** @description integer satang */
                                     amountDueMinor: number;
                                     /** @description integer satang */
@@ -101530,6 +103885,7 @@ export interface paths {
                                         unitPriceMinor: number;
                                         performerMembershipId: string | null;
                                         saleMembershipId: string | null;
+                                        isRequestedMember: boolean;
                                         /** @description integer satang */
                                         labCostMinor: number;
                                         labVendor: string | null;
@@ -101949,6 +104305,7 @@ export interface paths {
                                     totalMinor: number;
                                     /** @description integer satang */
                                     tipMinor: number;
+                                    tipMembershipId: string | null;
                                     /** @description integer satang */
                                     amountDueMinor: number;
                                     /** @description integer satang */
@@ -101977,6 +104334,7 @@ export interface paths {
                                         unitPriceMinor: number;
                                         performerMembershipId: string | null;
                                         saleMembershipId: string | null;
+                                        isRequestedMember: boolean;
                                         /** @description integer satang */
                                         labCostMinor: number;
                                         labVendor: string | null;
@@ -102266,6 +104624,12 @@ export interface paths {
                                     grandTotalMinor: number;
                                 } | null;
                                 abbreviatedTaxNumber: string | null;
+                                withholding?: {
+                                    rateBp: number;
+                                    /** @description integer satang */
+                                    amountMinor: number;
+                                    certificateNo: string | null;
+                                }[];
                             };
                         };
                     };
@@ -113545,9 +115909,13 @@ export interface paths {
                                     sku: string | null;
                                     barcode: string | null;
                                     unit: string;
+                                    categoryId: string | null;
+                                    categoryName: string | null;
+                                    costMinor: number;
                                     expectedQty: number;
                                     countedQty: number | null;
                                     varianceQty: number | null;
+                                    reason: string | null;
                                     liveQty: number;
                                 }[];
                             };
@@ -113686,9 +116054,13 @@ export interface paths {
                                     sku: string | null;
                                     barcode: string | null;
                                     unit: string;
+                                    categoryId: string | null;
+                                    categoryName: string | null;
+                                    costMinor: number;
                                     expectedQty: number;
                                     countedQty: number | null;
                                     varianceQty: number | null;
+                                    reason: string | null;
                                     liveQty: number;
                                 }[];
                             };
@@ -113809,6 +116181,7 @@ export interface paths {
                         lines: {
                             productId: string;
                             countedQty: number | null;
+                            reason?: string | null;
                         }[];
                     };
                 };
@@ -113844,9 +116217,13 @@ export interface paths {
                                     sku: string | null;
                                     barcode: string | null;
                                     unit: string;
+                                    categoryId: string | null;
+                                    categoryName: string | null;
+                                    costMinor: number;
                                     expectedQty: number;
                                     countedQty: number | null;
                                     varianceQty: number | null;
+                                    reason: string | null;
                                     liveQty: number;
                                 }[];
                             };
@@ -113993,9 +116370,13 @@ export interface paths {
                                     sku: string | null;
                                     barcode: string | null;
                                     unit: string;
+                                    categoryId: string | null;
+                                    categoryName: string | null;
+                                    costMinor: number;
                                     expectedQty: number;
                                     countedQty: number | null;
                                     varianceQty: number | null;
+                                    reason: string | null;
                                     liveQty: number;
                                 }[];
                             };
@@ -114141,9 +116522,13 @@ export interface paths {
                                     sku: string | null;
                                     barcode: string | null;
                                     unit: string;
+                                    categoryId: string | null;
+                                    categoryName: string | null;
+                                    costMinor: number;
                                     expectedQty: number;
                                     countedQty: number | null;
                                     varianceQty: number | null;
+                                    reason: string | null;
                                     liveQty: number;
                                 }[];
                             };
@@ -117318,6 +119703,7 @@ export interface paths {
                             unitPriceMinor: number;
                             performerMembershipId?: string | null;
                             saleMembershipId?: string | null;
+                            isRequestedMember?: boolean;
                             /** @description integer satang */
                             labCostMinor?: number;
                             labVendor?: string | null;
@@ -133913,6 +136299,12 @@ export interface paths {
                                     [key: string]: unknown;
                                 };
                                 explain: string[];
+                                branchOverrides: {
+                                    branchId: string;
+                                    branchName: string;
+                                    effectiveFrom: string;
+                                    paying: boolean | null;
+                                }[];
                             };
                         };
                     };
@@ -134194,6 +136586,12 @@ export interface paths {
                                     [key: string]: unknown;
                                 };
                                 explain: string[];
+                                branchOverrides: {
+                                    branchId: string;
+                                    branchName: string;
+                                    effectiveFrom: string;
+                                    paying: boolean | null;
+                                }[];
                             };
                         };
                     };
@@ -134475,6 +136873,12 @@ export interface paths {
                                     [key: string]: unknown;
                                 };
                                 explain: string[];
+                                branchOverrides: {
+                                    branchId: string;
+                                    branchName: string;
+                                    effectiveFrom: string;
+                                    paying: boolean | null;
+                                }[];
                             };
                         };
                     };
@@ -134732,6 +137136,12 @@ export interface paths {
                                     percentBp: number | null;
                                     fixedMinor: number | null;
                                 };
+                                branchOverrides: {
+                                    branchId: string;
+                                    branchName: string;
+                                    effectiveFrom: string;
+                                    paying: boolean | null;
+                                }[];
                             };
                         };
                     };
@@ -134861,6 +137271,12 @@ export interface paths {
                                     percentBp: number | null;
                                     fixedMinor: number | null;
                                 };
+                                branchOverrides: {
+                                    branchId: string;
+                                    branchName: string;
+                                    effectiveFrom: string;
+                                    paying: boolean | null;
+                                }[];
                             };
                         };
                     };
@@ -135127,6 +137543,7 @@ export interface paths {
                             tipMinor?: number;
                             isRequestedByCustomer?: boolean;
                             usesPackage?: boolean;
+                            minutes?: number;
                             assistantCount?: number;
                             packageSale?: {
                                 packagePriceMinor: number;
@@ -139530,6 +141947,8 @@ export interface paths {
                     status?: "scheduled" | "sent" | "failed" | "cancelled" | "skipped";
                     customerId?: string;
                     appointmentId?: string;
+                    page?: number;
+                    templateKey?: string;
                     from?: string;
                     to?: string;
                 };
@@ -140087,6 +142506,8 @@ export interface paths {
                     withTotal?: "true" | "false";
                     customerId?: string;
                     direction?: "out" | "in";
+                    page?: number;
+                    templateKey?: string;
                     from?: string;
                     to?: string;
                 };
@@ -141019,6 +143440,9 @@ export interface paths {
                     "application/json": {
                         phone?: string;
                         name?: string;
+                        orderNo?: string;
+                        phoneLast4?: string;
+                        itemCode?: string;
                         token?: string;
                         /** @default false */
                         consentMessaging?: boolean;
@@ -141169,9 +143593,11 @@ export interface paths {
                                     /** @enum {string} */
                                     status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                     serviceName: string;
+                                    lengthMin: number | null;
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
                                     }[];
                                     branchName: string;
                                     branchMapUrl: string | null;
@@ -141264,10 +143690,28 @@ export interface paths {
                                     } | null;
                                     orderNo?: string;
                                     cartId?: string;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                     pieces?: {
                                         id: string;
                                         serviceId: string;
                                         serviceName: string;
+                                        endAt?: string;
+                                        practitionerName?: string | null;
+                                        rentalSet?: {
+                                            group: string;
+                                            setId: string;
+                                            setName: string;
+                                            slot: string;
+                                            slotLabel: string;
+                                            lead: boolean;
+                                        };
                                     }[];
                                     feedbackToken: string | null;
                                 }[];
@@ -141280,9 +143724,11 @@ export interface paths {
                                     /** @enum {string} */
                                     status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                     serviceName: string;
+                                    lengthMin: number | null;
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
                                     }[];
                                     branchName: string;
                                     branchMapUrl: string | null;
@@ -141375,10 +143821,28 @@ export interface paths {
                                     } | null;
                                     orderNo?: string;
                                     cartId?: string;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                     pieces?: {
                                         id: string;
                                         serviceId: string;
                                         serviceName: string;
+                                        endAt?: string;
+                                        practitionerName?: string | null;
+                                        rentalSet?: {
+                                            group: string;
+                                            setId: string;
+                                            setName: string;
+                                            slot: string;
+                                            slotLabel: string;
+                                            lead: boolean;
+                                        };
                                     }[];
                                     feedbackToken: string | null;
                                 }[];
@@ -141765,9 +144229,11 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
+                                lengthMin: number | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
                                 }[];
                                 branchName: string;
                                 branchMapUrl: string | null;
@@ -141860,10 +144326,28 @@ export interface paths {
                                 } | null;
                                 orderNo?: string;
                                 cartId?: string;
+                                rentalSet?: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                };
                                 pieces?: {
                                     id: string;
                                     serviceId: string;
                                     serviceName: string;
+                                    endAt?: string;
+                                    practitionerName?: string | null;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                 }[];
                                 feedbackToken: string | null;
                             };
@@ -141998,9 +144482,11 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
+                                lengthMin: number | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
                                 }[];
                                 branchName: string;
                                 branchMapUrl: string | null;
@@ -142093,10 +144579,28 @@ export interface paths {
                                 } | null;
                                 orderNo?: string;
                                 cartId?: string;
+                                rentalSet?: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                };
                                 pieces?: {
                                     id: string;
                                     serviceId: string;
                                     serviceName: string;
+                                    endAt?: string;
+                                    practitionerName?: string | null;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                 }[];
                                 feedbackToken: string | null;
                             };
@@ -142230,9 +144734,11 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
+                                lengthMin: number | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
                                 }[];
                                 branchName: string;
                                 branchMapUrl: string | null;
@@ -142325,10 +144831,28 @@ export interface paths {
                                 } | null;
                                 orderNo?: string;
                                 cartId?: string;
+                                rentalSet?: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                };
                                 pieces?: {
                                     id: string;
                                     serviceId: string;
                                     serviceName: string;
+                                    endAt?: string;
+                                    practitionerName?: string | null;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                 }[];
                                 feedbackToken: string | null;
                             };
@@ -142463,9 +144987,11 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
+                                lengthMin: number | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
                                 }[];
                                 branchName: string;
                                 branchMapUrl: string | null;
@@ -142558,10 +145084,28 @@ export interface paths {
                                 } | null;
                                 orderNo?: string;
                                 cartId?: string;
+                                rentalSet?: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                };
                                 pieces?: {
                                     id: string;
                                     serviceId: string;
                                     serviceName: string;
+                                    endAt?: string;
+                                    practitionerName?: string | null;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                 }[];
                                 feedbackToken: string | null;
                             };
@@ -142933,6 +145477,182 @@ export interface paths {
                             data: {
                                 reviewUrl: string | null;
                                 followupCreated: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/liff/{tenantSlug}/appointments/{id}/ai-fix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * AI chat only: correct a bill the AI made for this LINE customer (dress, days, way + address, name / phone)
+         * @description The AI line header only (403 `ai_only` otherwise). `{id}` = any piece of the customer's own bill made by the AI chat (404 otherwise). Exactly one of `swap` (the shop's "เปลี่ยนชุด", same days, the new item's own price), `dates` (the bill's days, priced by the shop's terms), `delivery` (pick-up / parcel, the address), `contact` (the customer's name / phone). `dryRun` answers the bill before / after; a refusal answers `{ok:false, code, reason}` (`INVALID_TRANSITION` `out` = a piece is picked up or shipped, `APPOINTMENT_SLOT_TAKEN` = the item is not free). A real fix (not `dryRun`) puts every live piece of the bill back to the shop's review (`aiReview` pending) and the shop is told once (`ai_chat.bill_fixed`). Audited `rental.ai_fix` with the reason.
+         *
+         *     Public endpoint (no authentication).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tenantSlug: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                        dryRun: boolean;
+                        swap?: {
+                            pieceId: string;
+                            serviceId: string;
+                        };
+                        dates?: {
+                            pickupDate: string;
+                            returnDate: string;
+                        };
+                        delivery?: {
+                            /** @enum {string} */
+                            method: "pickup" | "parcel";
+                            shipTo?: {
+                                name: string;
+                                phone: string;
+                                address: string;
+                                subdistrict: string;
+                                district: string;
+                                province: string;
+                                postcode: string;
+                                note?: string | null;
+                                pastedText?: string | null;
+                                meetingPoint?: boolean;
+                            };
+                            shipOption?: string;
+                        };
+                        contact?: {
+                            name?: string;
+                            phone?: string;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                ok: boolean;
+                                bill?: {
+                                    before: {
+                                        rentMinor: number;
+                                        discountMinor: number;
+                                        shippingMinor: number;
+                                        securityMinor: number;
+                                        totalMinor: number;
+                                        paidMinor: number;
+                                    };
+                                    after: {
+                                        rentMinor: number;
+                                        discountMinor: number;
+                                        shippingMinor: number;
+                                        securityMinor: number;
+                                        totalMinor: number;
+                                        paidMinor: number;
+                                    };
+                                } | null;
+                                code?: string;
+                                reason?: string | null;
                             };
                         };
                     };
@@ -144755,6 +147475,10 @@ export interface paths {
                                             enabled: boolean;
                                             expiryDays?: number;
                                         };
+                                        withholding?: {
+                                            enabled: boolean;
+                                            rateBp?: 100 | 200 | 300 | 500;
+                                        };
                                     } | null;
                                     tripDates?: {
                                         pickupBeforeDays: number;
@@ -144825,6 +147549,9 @@ export interface paths {
                                         messenger?: boolean;
                                         /** @default false */
                                         trackingOptional: boolean;
+                                        /** @default false */
+                                        riderLinkRequired: boolean;
+                                        cutoffTime?: string;
                                     };
                                     booking: {
                                         /** @default null */
@@ -145185,6 +147912,18 @@ export interface paths {
                                                 priceMinor: number;
                                             }[];
                                         }[];
+                                        lengths: {
+                                            minutes: number;
+                                            priceMinor: number;
+                                        }[];
+                                        promo?: {
+                                            priceMinor: number;
+                                            from: string;
+                                            to: string;
+                                            label: string;
+                                            /** @default false */
+                                            promoOnly: boolean;
+                                        };
                                         rental: {
                                             days: number;
                                             shipBeforeDays: number;
@@ -145236,9 +147975,18 @@ export interface paths {
                                                 fromChart: boolean;
                                             } | null;
                                             imageUrls: string[];
+                                            set?: {
+                                                slots: {
+                                                    key: string;
+                                                    label: string;
+                                                    categoryIds: string[];
+                                                    required: boolean;
+                                                }[];
+                                            };
                                         } | null;
                                     }[];
                                 }[];
+                                staffCount: number;
                             };
                         };
                     };
@@ -145342,7 +148090,14 @@ export interface paths {
                     branchId: string;
                     serviceId: string;
                     extraServiceIds?: string;
+                    minutes?: number;
+                    extraLengths?: string;
+                    extraOptions?: string;
+                    optionChoiceIds?: string;
                     moreServiceIds?: string;
+                    sets?: string;
+                    guests?: string;
+                    date?: string;
                     pickupDate?: string;
                     returnDate?: string;
                     pickupTime?: string;
@@ -145350,6 +148105,7 @@ export interface paths {
                     delivery?: "pickup" | "parcel";
                     shipOption?: string;
                     province?: string;
+                    ifBirthMonth?: "true" | "false";
                 };
                 header?: never;
                 path: {
@@ -145619,6 +148375,9 @@ export interface paths {
                     date: string;
                     extraServiceIds?: string;
                     partySize?: number;
+                    minutes?: number;
+                    extraLengths?: string;
+                    guests?: string;
                 };
                 header?: never;
                 path: {
@@ -145753,6 +148512,9 @@ export interface paths {
                     memberId?: string;
                     extraServiceIds?: string;
                     partySize?: number;
+                    minutes?: number;
+                    extraLengths?: string;
+                    guests?: string;
                     month: string;
                 };
                 header?: never;
@@ -145944,6 +148706,9 @@ export interface paths {
                                 latestPickup: string;
                                 fullDays: string[];
                                 pickupSlots: {
+                                    [key: string]: string[];
+                                } | null;
+                                openSlots: {
                                     [key: string]: string[];
                                 } | null;
                                 terms: {
@@ -146387,7 +149152,35 @@ export interface paths {
                         moreItems?: {
                             serviceId: string;
                         }[];
+                        sets?: {
+                            setId: string;
+                            pieces: {
+                                slot: string;
+                                serviceId: string;
+                            }[];
+                        }[];
                         optionChoiceIds?: string[];
+                        lengthMin?: number;
+                        extraLengths?: {
+                            [key: string]: number;
+                        };
+                        extraOptions?: {
+                            [key: string]: string[];
+                        };
+                        guests?: {
+                            serviceId: string;
+                            extraServiceIds?: string[];
+                            lengthMin?: number;
+                            extraLengths?: {
+                                [key: string]: number;
+                            };
+                            extraOptions?: {
+                                [key: string]: string[];
+                            };
+                            optionChoiceIds?: string[];
+                            memberId: string | null;
+                            name?: string;
+                        }[];
                         partySize?: number;
                         note?: string;
                         extras?: {
@@ -146420,6 +149213,7 @@ export interface paths {
                         };
                         /** @enum {string} */
                         payChoice?: "deposit" | "full";
+                        expectDueMinor?: number;
                         idCardFileId?: string;
                         slipFileId?: string;
                     };
@@ -146443,9 +149237,11 @@ export interface paths {
                                     /** @enum {string} */
                                     status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                     serviceName: string;
+                                    lengthMin: number | null;
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
                                     }[];
                                     branchName: string;
                                     branchMapUrl: string | null;
@@ -146538,10 +149334,28 @@ export interface paths {
                                     } | null;
                                     orderNo?: string;
                                     cartId?: string;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                     pieces?: {
                                         id: string;
                                         serviceId: string;
                                         serviceName: string;
+                                        endAt?: string;
+                                        practitionerName?: string | null;
+                                        rentalSet?: {
+                                            group: string;
+                                            setId: string;
+                                            setName: string;
+                                            slot: string;
+                                            slotLabel: string;
+                                            lead: boolean;
+                                        };
                                     }[];
                                     feedbackToken: string | null;
                                 };
@@ -146566,9 +149380,11 @@ export interface paths {
                                     /** @enum {string} */
                                     status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                     serviceName: string;
+                                    lengthMin: number | null;
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
                                     }[];
                                     branchName: string;
                                     branchMapUrl: string | null;
@@ -146661,10 +149477,28 @@ export interface paths {
                                     } | null;
                                     orderNo?: string;
                                     cartId?: string;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                     pieces?: {
                                         id: string;
                                         serviceId: string;
                                         serviceName: string;
+                                        endAt?: string;
+                                        practitionerName?: string | null;
+                                        rentalSet?: {
+                                            group: string;
+                                            setId: string;
+                                            setName: string;
+                                            slot: string;
+                                            slotLabel: string;
+                                            lead: boolean;
+                                        };
                                     }[];
                                     feedbackToken: string | null;
                                 }[];
@@ -146962,9 +149796,11 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
+                                lengthMin: number | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
                                 }[];
                                 branchName: string;
                                 branchMapUrl: string | null;
@@ -147057,10 +149893,28 @@ export interface paths {
                                 } | null;
                                 orderNo?: string;
                                 cartId?: string;
+                                rentalSet?: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                };
                                 pieces?: {
                                     id: string;
                                     serviceId: string;
                                     serviceName: string;
+                                    endAt?: string;
+                                    practitionerName?: string | null;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                 }[];
                                 feedbackToken: string | null;
                             };
@@ -147327,9 +150181,11 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
+                                lengthMin: number | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
                                 }[];
                                 branchName: string;
                                 branchMapUrl: string | null;
@@ -147422,10 +150278,28 @@ export interface paths {
                                 } | null;
                                 orderNo?: string;
                                 cartId?: string;
+                                rentalSet?: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                };
                                 pieces?: {
                                     id: string;
                                     serviceId: string;
                                     serviceName: string;
+                                    endAt?: string;
+                                    practitionerName?: string | null;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                 }[];
                                 feedbackToken: string | null;
                             };
@@ -147667,7 +150541,35 @@ export interface paths {
                         moreItems?: {
                             serviceId: string;
                         }[];
+                        sets?: {
+                            setId: string;
+                            pieces: {
+                                slot: string;
+                                serviceId: string;
+                            }[];
+                        }[];
                         optionChoiceIds?: string[];
+                        lengthMin?: number;
+                        extraLengths?: {
+                            [key: string]: number;
+                        };
+                        extraOptions?: {
+                            [key: string]: string[];
+                        };
+                        guests?: {
+                            serviceId: string;
+                            extraServiceIds?: string[];
+                            lengthMin?: number;
+                            extraLengths?: {
+                                [key: string]: number;
+                            };
+                            extraOptions?: {
+                                [key: string]: string[];
+                            };
+                            optionChoiceIds?: string[];
+                            memberId: string | null;
+                            name?: string;
+                        }[];
                         startAt?: string;
                         pickupDate?: string;
                         returnDate?: string;
@@ -147743,9 +150645,11 @@ export interface paths {
                                     /** @enum {string} */
                                     status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                     serviceName: string;
+                                    lengthMin: number | null;
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
                                     }[];
                                     branchName: string;
                                     branchMapUrl: string | null;
@@ -147838,10 +150742,28 @@ export interface paths {
                                     } | null;
                                     orderNo?: string;
                                     cartId?: string;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                     pieces?: {
                                         id: string;
                                         serviceId: string;
                                         serviceName: string;
+                                        endAt?: string;
+                                        practitionerName?: string | null;
+                                        rentalSet?: {
+                                            group: string;
+                                            setId: string;
+                                            setName: string;
+                                            slot: string;
+                                            slotLabel: string;
+                                            lead: boolean;
+                                        };
                                     }[];
                                     feedbackToken: string | null;
                                 };
@@ -147855,9 +150777,11 @@ export interface paths {
                                     /** @enum {string} */
                                     status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                     serviceName: string;
+                                    lengthMin: number | null;
                                     extraServices: {
                                         id: string;
                                         name: string;
+                                        lengthMin: number | null;
                                     }[];
                                     branchName: string;
                                     branchMapUrl: string | null;
@@ -147950,10 +150874,28 @@ export interface paths {
                                     } | null;
                                     orderNo?: string;
                                     cartId?: string;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                     pieces?: {
                                         id: string;
                                         serviceId: string;
                                         serviceName: string;
+                                        endAt?: string;
+                                        practitionerName?: string | null;
+                                        rentalSet?: {
+                                            group: string;
+                                            setId: string;
+                                            setName: string;
+                                            slot: string;
+                                            slotLabel: string;
+                                            lead: boolean;
+                                        };
                                     }[];
                                     feedbackToken: string | null;
                                 }[];
@@ -148082,9 +151024,11 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
+                                lengthMin: number | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
                                 }[];
                                 branchName: string;
                                 branchMapUrl: string | null;
@@ -148177,10 +151121,28 @@ export interface paths {
                                 } | null;
                                 orderNo?: string;
                                 cartId?: string;
+                                rentalSet?: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                };
                                 pieces?: {
                                     id: string;
                                     serviceId: string;
                                     serviceName: string;
+                                    endAt?: string;
+                                    practitionerName?: string | null;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                 }[];
                                 feedbackToken: string | null;
                             };
@@ -148318,9 +151280,11 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
+                                lengthMin: number | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
                                 }[];
                                 branchName: string;
                                 branchMapUrl: string | null;
@@ -148413,10 +151377,28 @@ export interface paths {
                                 } | null;
                                 orderNo?: string;
                                 cartId?: string;
+                                rentalSet?: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                };
                                 pieces?: {
                                     id: string;
                                     serviceId: string;
                                     serviceName: string;
+                                    endAt?: string;
+                                    practitionerName?: string | null;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                 }[];
                                 feedbackToken: string | null;
                             };
@@ -148553,9 +151535,11 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
+                                lengthMin: number | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
                                 }[];
                                 branchName: string;
                                 branchMapUrl: string | null;
@@ -148648,10 +151632,28 @@ export interface paths {
                                 } | null;
                                 orderNo?: string;
                                 cartId?: string;
+                                rentalSet?: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                };
                                 pieces?: {
                                     id: string;
                                     serviceId: string;
                                     serviceName: string;
+                                    endAt?: string;
+                                    practitionerName?: string | null;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                 }[];
                                 feedbackToken: string | null;
                             };
@@ -148922,9 +151924,11 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
+                                lengthMin: number | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
                                 }[];
                                 branchName: string;
                                 branchMapUrl: string | null;
@@ -149017,10 +152021,28 @@ export interface paths {
                                 } | null;
                                 orderNo?: string;
                                 cartId?: string;
+                                rentalSet?: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                };
                                 pieces?: {
                                     id: string;
                                     serviceId: string;
                                     serviceName: string;
+                                    endAt?: string;
+                                    practitionerName?: string | null;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                 }[];
                                 feedbackToken: string | null;
                             };
@@ -149292,6 +152314,7 @@ export interface paths {
                                     allowChooseStaff: boolean;
                                     cancellationWindowMin: number;
                                     lastStartTime: string | null;
+                                    rotation: boolean;
                                 };
                                 deposit: {
                                     enabled: boolean;
@@ -149472,6 +152495,7 @@ export interface paths {
                             allowChooseStaff: boolean;
                             cancellationWindowMin: number;
                             lastStartTime?: string | null;
+                            rotation?: boolean;
                         };
                         deposit: {
                             enabled: boolean;
@@ -149532,6 +152556,7 @@ export interface paths {
                                     allowChooseStaff: boolean;
                                     cancellationWindowMin: number;
                                     lastStartTime: string | null;
+                                    rotation: boolean;
                                 };
                                 deposit: {
                                     enabled: boolean;
@@ -150498,6 +153523,8 @@ export interface paths {
                                         /** @enum {string} */
                                         type: "text";
                                         text: string;
+                                        images?: string[];
+                                        imagesUntil?: string;
                                     } | {
                                         /** @enum {string} */
                                         type: "url";
@@ -150623,6 +153650,8 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "text";
                                 text: string;
+                                images?: string[];
+                                imagesUntil?: string;
                             } | {
                                 /** @enum {string} */
                                 type: "url";
@@ -150661,6 +153690,8 @@ export interface paths {
                                         /** @enum {string} */
                                         type: "text";
                                         text: string;
+                                        images?: string[];
+                                        imagesUntil?: string;
                                     } | {
                                         /** @enum {string} */
                                         type: "url";
@@ -150800,6 +153831,8 @@ export interface paths {
                                         /** @enum {string} */
                                         type: "text";
                                         text: string;
+                                        images?: string[];
+                                        imagesUntil?: string;
                                     } | {
                                         /** @enum {string} */
                                         type: "url";
@@ -151010,6 +154043,443 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/online-booking/ai-bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bills the AI chat opened ("ตรวจบิลจาก AI"): the ones waiting for the shop first (oldest first), then the rest newest first; offset paging; search `q`, days `from`/`to`; `meta.stages` = the stage chips' counts (add up to the total of `filter=all`); `meta.waiting` = every bill waiting
+         * @description Requires header `X-Tenant-Id`. Permission: `bills:read`. Module: `checkout`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    filter?: "all" | "waiting" | "confirmed" | "done" | "closed";
+                    q?: string;
+                    from?: string;
+                    to?: string;
+                    branchId?: string;
+                    limit?: number;
+                    offset?: number | null;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description AI bills */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                appointmentId: string;
+                                branchId: string;
+                                customerId: string;
+                                customerName: string;
+                                serviceName: string;
+                                startAt: string;
+                                appointmentStatus: string;
+                                deposit: {
+                                    /** @enum {string} */
+                                    status: "awaiting_slip" | "slip_submitted" | "confirmed" | "rejected";
+                                    amountMinor: number;
+                                    slipFileId: string | null;
+                                    slipSubmittedAt: string | null;
+                                    rejectReason: string | null;
+                                    depositId: string | null;
+                                    slipCheck: {
+                                        /** @enum {string} */
+                                        status: "passed" | "failed" | "error" | "skipped" | "basic_ok";
+                                        reasons: ("amount_low" | "wrong_receiver" | "too_old" | "duplicate" | "not_found" | "plan" | "quota" | "platform_cap" | "provider_error" | "no_qr" | "promptpay_qr" | "qr_invalid")[];
+                                        amountMinor: number | null;
+                                        receiverName: string | null;
+                                        receiverAccountMasked: string | null;
+                                        transRef: string | null;
+                                        paidAt: string | null;
+                                        checkedAt: string;
+                                        /** @enum {string} */
+                                        method?: "basic";
+                                    } | null;
+                                    payInFull?: boolean;
+                                    securityMinor?: number;
+                                    /** @enum {boolean} */
+                                    recordedOnSlip?: true;
+                                } | null;
+                                taxInvoice: {
+                                    name: string;
+                                    taxId: string;
+                                    branch: string;
+                                    address: string;
+                                    payTo: string[];
+                                    /** @enum {boolean} */
+                                    unreadable?: true;
+                                } | null;
+                                cartLead?: string;
+                                orderNo: string | null;
+                                /** @enum {string} */
+                                source: "front_desk" | "liff" | "phone" | "walk_in" | "import" | "ai_chat";
+                                customerPhone: string | null;
+                                returnDate: string | null;
+                                shipTo: {
+                                    name: string;
+                                    phone: string;
+                                    address: string;
+                                } | null;
+                                slips: {
+                                    fileId: string;
+                                    url: string;
+                                }[];
+                                /** @enum {string} */
+                                state: "waiting" | "confirmed" | "done" | "cancelled" | "rejected";
+                                /** @enum {string|null} */
+                                aiReview: "pending" | "approved" | null;
+                                createdAt: string;
+                                urgent: boolean;
+                            }[];
+                            meta: {
+                                total: number;
+                                waiting: number;
+                                stages: {
+                                    waiting: number;
+                                    confirmed: number;
+                                    done: number;
+                                    closed: number;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/online-booking/ai-bills/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The cards over "ตรวจบิลจาก AI": bills waiting, the money on them, the urgent ones (rental starts today/tomorrow), bills checked today
+         * @description Requires header `X-Tenant-Id`. Permission: `bills:read`. Module: `checkout`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Summary */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                waiting: number;
+                                waitingMinor: number;
+                                urgent: number;
+                                confirmedToday: number;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/online-booking/ai-bills/{appointmentId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * "ยืนยันบิล": the shop checked a bill the AI chat opened (every piece of it): it joins the rental lists as a normal booking; a bill already paid tells the customer it is confirmed. Audited `online_booking.ai_bill_approved`
+         * @description Requires header `X-Tenant-Id`. Permission: `bills:write`. Module: `checkout`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    appointmentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Approved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                approved: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -152544,6 +156014,7 @@ export interface paths {
                     color?: string;
                     model?: string;
                     group?: "model";
+                    set?: "true" | "false";
                     pickupDate?: string;
                     returnDate?: string;
                     delivery?: "pickup" | "parcel";
@@ -152595,6 +156066,18 @@ export interface paths {
                                             priceMinor: number;
                                         }[];
                                     }[];
+                                    lengths: {
+                                        minutes: number;
+                                        priceMinor: number;
+                                    }[];
+                                    promo?: {
+                                        priceMinor: number;
+                                        from: string;
+                                        to: string;
+                                        label: string;
+                                        /** @default false */
+                                        promoOnly: boolean;
+                                    };
                                     rental: {
                                         days: number;
                                         shipBeforeDays: number;
@@ -152646,6 +156129,14 @@ export interface paths {
                                             fromChart: boolean;
                                         } | null;
                                         imageUrls: string[];
+                                        set?: {
+                                            slots: {
+                                                key: string;
+                                                label: string;
+                                                categoryIds: string[];
+                                                required: boolean;
+                                            }[];
+                                        };
                                     } | null;
                                 }[];
                                 total: number;
@@ -152808,6 +156299,18 @@ export interface paths {
                                         priceMinor: number;
                                     }[];
                                 }[];
+                                lengths: {
+                                    minutes: number;
+                                    priceMinor: number;
+                                }[];
+                                promo?: {
+                                    priceMinor: number;
+                                    from: string;
+                                    to: string;
+                                    label: string;
+                                    /** @default false */
+                                    promoOnly: boolean;
+                                };
                                 rental: {
                                     days: number;
                                     shipBeforeDays: number;
@@ -152859,7 +156362,244 @@ export interface paths {
                                         fromChart: boolean;
                                     } | null;
                                     imageUrls: string[];
+                                    set?: {
+                                        slots: {
+                                            key: string;
+                                            label: string;
+                                            categoryIds: string[];
+                                            required: boolean;
+                                        }[];
+                                    };
                                 } | null;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/liff/{tenantSlug}/booking/rental/sets/{setId}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A set ("ชุดเซ็ต") of the booking page: per slot, the pieces the customer can pick (items in use of the slot's categories, as catalogue items) with `free` = pieces free for pickupDate..returnDate at the branch (the booking rule, ship / buffer days and quantity applied; without dates: the stock). 404 when the id is not a set customers may book
+         * @description Public endpoint (no authentication).
+         */
+        get: {
+            parameters: {
+                query: {
+                    pickupDate?: string;
+                    returnDate?: string;
+                    delivery?: "pickup" | "parcel";
+                    shipOption?: string;
+                    province?: string;
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    tenantSlug: string;
+                    setId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Slots */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                slots: {
+                                    key: string;
+                                    label: string;
+                                    categoryIds: string[];
+                                    required: boolean;
+                                    items: {
+                                        id: string;
+                                        name: string;
+                                        description: string | null;
+                                        durationMin: number;
+                                        priceMinor: number;
+                                        imageUrl: string | null;
+                                        depositMinor: number | null;
+                                        /** @enum {string} */
+                                        payMode: "none" | "deposit" | "full" | "choice";
+                                        fullMinor: number | null;
+                                        /** @enum {string} */
+                                        bookBy: "staff" | "resource";
+                                        options: {
+                                            id: string;
+                                            name: string;
+                                            required: boolean;
+                                            multi: boolean;
+                                            choices: {
+                                                id: string;
+                                                name: string;
+                                                /** @description integer satang */
+                                                priceMinor: number;
+                                            }[];
+                                        }[];
+                                        lengths: {
+                                            minutes: number;
+                                            priceMinor: number;
+                                        }[];
+                                        promo?: {
+                                            priceMinor: number;
+                                            from: string;
+                                            to: string;
+                                            label: string;
+                                            /** @default false */
+                                            promoOnly: boolean;
+                                        };
+                                        rental: {
+                                            days: number;
+                                            shipBeforeDays: number;
+                                            maxDays: number | null;
+                                            priceTable: {
+                                                days: number;
+                                                priceMinor: number;
+                                            }[] | null;
+                                            promoFreeDays?: {
+                                                paidDays: number;
+                                                freeDays: number;
+                                            };
+                                            promo?: {
+                                                label: string;
+                                                percent: number;
+                                            };
+                                            ships: boolean;
+                                            size: string | null;
+                                            modelKey: string | null;
+                                            color: string | null;
+                                            code: string | null;
+                                            measurements: {
+                                                bust?: number | {
+                                                    min: number;
+                                                    max: number;
+                                                } | null;
+                                                waist?: number | {
+                                                    min: number;
+                                                    max: number;
+                                                } | null;
+                                                hip?: number | {
+                                                    min: number;
+                                                    max: number;
+                                                } | null;
+                                                length?: number | {
+                                                    min: number;
+                                                    max: number;
+                                                } | null;
+                                                fabric?: string | null;
+                                                /** @enum {string|null} */
+                                                stretch?: "none" | "slight" | "stretchy" | null;
+                                                lined?: boolean | null;
+                                                heightCm?: number | {
+                                                    min: number;
+                                                    max: number;
+                                                } | null;
+                                                closure?: string | null;
+                                                note?: string | null;
+                                                fromChart: boolean;
+                                            } | null;
+                                            imageUrls: string[];
+                                            set?: {
+                                                slots: {
+                                                    key: string;
+                                                    label: string;
+                                                    categoryIds: string[];
+                                                    required: boolean;
+                                                }[];
+                                            };
+                                        } | null;
+                                        free: number;
+                                    }[];
+                                }[];
                             };
                         };
                     };
@@ -153126,9 +156866,11 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
+                                lengthMin: number | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
                                 }[];
                                 branchName: string;
                                 branchMapUrl: string | null;
@@ -153221,10 +156963,28 @@ export interface paths {
                                 } | null;
                                 orderNo?: string;
                                 cartId?: string;
+                                rentalSet?: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                };
                                 pieces?: {
                                     id: string;
                                     serviceId: string;
                                     serviceName: string;
+                                    endAt?: string;
+                                    practitionerName?: string | null;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                 }[];
                                 feedbackToken: string | null;
                             };
@@ -153495,9 +157255,11 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
+                                lengthMin: number | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
+                                    lengthMin: number | null;
                                 }[];
                                 branchName: string;
                                 branchMapUrl: string | null;
@@ -153590,10 +157352,28 @@ export interface paths {
                                 } | null;
                                 orderNo?: string;
                                 cartId?: string;
+                                rentalSet?: {
+                                    group: string;
+                                    setId: string;
+                                    setName: string;
+                                    slot: string;
+                                    slotLabel: string;
+                                    lead: boolean;
+                                };
                                 pieces?: {
                                     id: string;
                                     serviceId: string;
                                     serviceName: string;
+                                    endAt?: string;
+                                    practitionerName?: string | null;
+                                    rentalSet?: {
+                                        group: string;
+                                        setId: string;
+                                        setName: string;
+                                        slot: string;
+                                        slotLabel: string;
+                                        lead: boolean;
+                                    };
                                 }[];
                                 feedbackToken: string | null;
                             };
@@ -158266,6 +162046,10 @@ export interface paths {
                                     /** @enum {string} */
                                     status: "issued" | "overdue" | "paid" | "void";
                                     amountMinor: number;
+                                    /** @default 0 */
+                                    vatMinor: number;
+                                    /** @default 0 */
+                                    vatBp: number;
                                     dueOn: string;
                                     issuedOn: string;
                                     paidAt: string | null;
@@ -158951,6 +162735,10 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "issued" | "overdue" | "paid" | "void";
                                 amountMinor: number;
+                                /** @default 0 */
+                                vatMinor: number;
+                                /** @default 0 */
+                                vatBp: number;
                                 dueOn: string;
                                 issuedOn: string;
                                 paidAt: string | null;
@@ -171079,7 +174867,9 @@ export interface paths {
             parameters: {
                 query?: {
                     q?: string;
+                    status?: "all" | "near" | "ready" | "lapsed";
                     limit?: number;
+                    page?: number;
                 };
                 header?: never;
                 path?: never;
@@ -171101,14 +174891,23 @@ export interface paths {
                                 members: number;
                                 givenThisMonth: number;
                                 usedThisMonth: number;
+                                redeemedThisMonth: number;
+                                discountThisMonthMinor: number;
+                                rewardTarget: number;
+                                nearWithin: number;
+                                lapsedDays: number;
+                                nearCount: number;
+                                readyCount: number;
+                                lapsedCount: number;
                                 customers: {
                                     id: string;
                                     displayName: string;
                                     code: string | null;
                                     phone: string | null;
                                     balance: number;
+                                    lastVisitAt: string | null;
                                 }[];
-                                hasMore: boolean;
+                                total: number;
                             };
                         };
                     };
@@ -172687,6 +176486,26 @@ export interface paths {
                                 }[];
                                 rentalKit: string[];
                                 rentalSerial: string | null;
+                                lengths: {
+                                    minutes: number;
+                                    priceMinor: number;
+                                }[];
+                                promo: {
+                                    priceMinor: number;
+                                    from: string;
+                                    to: string;
+                                    label: string;
+                                    /** @default false */
+                                    promoOnly: boolean;
+                                } | null;
+                                rentalSet: {
+                                    slots: {
+                                        key: string;
+                                        label: string;
+                                        categoryIds: string[];
+                                        required: boolean;
+                                    }[];
+                                } | null;
                             }[];
                             page: {
                                 nextCursor: string | null;
@@ -172944,8 +176763,29 @@ export interface paths {
                             }[];
                         }[];
                         /** @default [] */
+                        lengths?: {
+                            minutes: number;
+                            priceMinor: number;
+                        }[];
+                        promo?: {
+                            priceMinor: number;
+                            from: string;
+                            to: string;
+                            label: string;
+                            /** @default false */
+                            promoOnly?: boolean;
+                        } | null;
+                        /** @default [] */
                         rentalKit?: string[];
                         rentalSerial?: string | null;
+                        rentalSet?: {
+                            slots: {
+                                key: string;
+                                label: string;
+                                categoryIds: string[];
+                                required: boolean;
+                            }[];
+                        } | null;
                     };
                 };
             };
@@ -173092,6 +176932,26 @@ export interface paths {
                                 }[];
                                 rentalKit: string[];
                                 rentalSerial: string | null;
+                                lengths: {
+                                    minutes: number;
+                                    priceMinor: number;
+                                }[];
+                                promo: {
+                                    priceMinor: number;
+                                    from: string;
+                                    to: string;
+                                    label: string;
+                                    /** @default false */
+                                    promoOnly: boolean;
+                                } | null;
+                                rentalSet: {
+                                    slots: {
+                                        key: string;
+                                        label: string;
+                                        categoryIds: string[];
+                                        required: boolean;
+                                    }[];
+                                } | null;
                             };
                         };
                     };
@@ -173340,6 +177200,26 @@ export interface paths {
                                 }[];
                                 rentalKit: string[];
                                 rentalSerial: string | null;
+                                lengths: {
+                                    minutes: number;
+                                    priceMinor: number;
+                                }[];
+                                promo: {
+                                    priceMinor: number;
+                                    from: string;
+                                    to: string;
+                                    label: string;
+                                    /** @default false */
+                                    promoOnly: boolean;
+                                } | null;
+                                rentalSet: {
+                                    slots: {
+                                        key: string;
+                                        label: string;
+                                        categoryIds: string[];
+                                        required: boolean;
+                                    }[];
+                                } | null;
                             };
                         };
                     };
@@ -173678,8 +177558,28 @@ export interface paths {
                                 priceMinor: number;
                             }[];
                         }[];
+                        lengths?: {
+                            minutes: number;
+                            priceMinor: number;
+                        }[];
+                        promo?: {
+                            priceMinor: number;
+                            from: string;
+                            to: string;
+                            label: string;
+                            /** @default false */
+                            promoOnly?: boolean;
+                        } | null;
                         rentalKit?: string[];
                         rentalSerial?: string | null;
+                        rentalSet?: {
+                            slots: {
+                                key: string;
+                                label: string;
+                                categoryIds: string[];
+                                required: boolean;
+                            }[];
+                        } | null;
                         force?: boolean;
                         applyToSizes?: boolean;
                     };
@@ -173828,6 +177728,26 @@ export interface paths {
                                 }[];
                                 rentalKit: string[];
                                 rentalSerial: string | null;
+                                lengths: {
+                                    minutes: number;
+                                    priceMinor: number;
+                                }[];
+                                promo: {
+                                    priceMinor: number;
+                                    from: string;
+                                    to: string;
+                                    label: string;
+                                    /** @default false */
+                                    promoOnly: boolean;
+                                } | null;
+                                rentalSet: {
+                                    slots: {
+                                        key: string;
+                                        label: string;
+                                        categoryIds: string[];
+                                        required: boolean;
+                                    }[];
+                                } | null;
                             };
                         };
                     };
@@ -174205,6 +178125,26 @@ export interface paths {
                                 }[];
                                 rentalKit: string[];
                                 rentalSerial: string | null;
+                                lengths: {
+                                    minutes: number;
+                                    priceMinor: number;
+                                }[];
+                                promo: {
+                                    priceMinor: number;
+                                    from: string;
+                                    to: string;
+                                    label: string;
+                                    /** @default false */
+                                    promoOnly: boolean;
+                                } | null;
+                                rentalSet: {
+                                    slots: {
+                                        key: string;
+                                        label: string;
+                                        categoryIds: string[];
+                                        required: boolean;
+                                    }[];
+                                } | null;
                             };
                         };
                     };
@@ -174462,6 +178402,26 @@ export interface paths {
                                 }[];
                                 rentalKit: string[];
                                 rentalSerial: string | null;
+                                lengths: {
+                                    minutes: number;
+                                    priceMinor: number;
+                                }[];
+                                promo: {
+                                    priceMinor: number;
+                                    from: string;
+                                    to: string;
+                                    label: string;
+                                    /** @default false */
+                                    promoOnly: boolean;
+                                } | null;
+                                rentalSet: {
+                                    slots: {
+                                        key: string;
+                                        label: string;
+                                        categoryIds: string[];
+                                        required: boolean;
+                                    }[];
+                                } | null;
                             };
                         };
                     };

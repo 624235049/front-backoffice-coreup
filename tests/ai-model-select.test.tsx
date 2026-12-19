@@ -28,7 +28,8 @@ const card = (over: Partial<AiChatAdmin> = {}) =>
     model: null,
     defaultModel: 'claude-haiku-5-5',
     month: '2026-12',
-    used: 223,
+    inputTokens: 1_100_000,
+    outputTokens: 123_000,
     costEstimateMinor: 176,
     avgCostPerReplyMinor: 1,
     ...over,
@@ -47,7 +48,7 @@ describe('AiModelSelect', () => {
     view(card());
     expect(screen.getByRole('combobox').textContent).toContain('ค่าเริ่มต้นของระบบ (Claude Haiku 5.5)');
     const usage = screen.getByTestId('ai-model-usage').textContent ?? '';
-    expect(usage).toContain('223');
+    expect(usage).toContain('1.2 ล้าน token');
     expect(usage).toContain('Haiku 5.5');
     expect((screen.getByRole('combobox') as HTMLButtonElement).disabled).toBe(false);
   });
