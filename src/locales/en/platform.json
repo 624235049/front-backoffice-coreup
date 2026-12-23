@@ -1359,6 +1359,7 @@
     "trialEnds": "Trial ends"
   },
   "otherInvoice": {
+    "aiNote": "One month of the AI package. Once the shop pays, the AI and its messages are switched on; from the next period it is billed with the plan.",
     "title": "Create an “Other” payment notice",
     "editTitle": "Edit draft",
     "description": "A one-off charge with as many items as you need. Saved as a draft first; no email goes to the customer until you press \"Send to customer\". The shop's package and period do not change.",
@@ -1368,7 +1369,7 @@
     "chips": {
       "aiMonthly": "{{name}} (monthly)",
       "aiTopup": "Top-up {{tokens}} tokens",
-      "aiSetup": "AI set-up fee",
+      "aiSetup": "Training the AI on the shop’s data",
       "plan": "{{name}} package"
     },
     "presets": "Common items",

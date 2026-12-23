@@ -5,9 +5,16 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { type AiTierKey, useAddons } from '../api';
 import { formatMoney, parseBahtToMinor, useIntlLocale } from '../format';
 
-export type ExtraRow = { description: string; price: string; free: boolean };
+export type ExtraRow = {
+  description: string;
+  price: string;
+  free: boolean;
+  /** the AI package this row sells (`addons.aiChat.tiers` key): paying the bill switches it on */
+  aiTier?: AiTierKey;
+};
 export const emptyExtra = (): ExtraRow => ({ description: '', price: '', free: false });
 
 /** A price typed by a person: "1,500", "0", or a discount with a minus sign ("-500"); null when it is not a number. */
@@ -26,6 +33,7 @@ export function extrasPayload(rows: ExtraRow[]) {
       description: r.description.trim(),
       unitMinor: parseSignedBaht(r.price) ?? 0,
       free: r.free || undefined,
+      ...(r.aiTier ? { aiTier: r.aiTier } : {}),
     }));
 }
 
@@ -53,6 +61,8 @@ export function ExtrasEditor({
 }) {
   const { t } = useTranslation('platform');
   const locale = useIntlLocale();
+  const ai = useAddons().data?.settings.aiChat;
+  const put = (r: ExtraRow) => onRows([...rows.filter((x) => !(x.aiTier && r.aiTier)), r]);
   const set = (i: number, patch: Partial<ExtraRow>) =>
     onRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
@@ -61,6 +71,46 @@ export function ExtrasEditor({
         <p className="text-sm font-medium">{t('invoiceTool.extras.title')}</p>
         <p className="text-xs text-muted-foreground">{t('invoiceTool.extras.hint')}</p>
       </div>
+      {ai ? (
+        <div className="flex flex-wrap gap-2" data-testid="extra-chips">
+          {ai.tiers.map((x) => (
+            <Button
+              key={x.key}
+              type="button"
+              size="sm"
+              variant={rows.some((r) => r.aiTier === x.key) ? 'default' : 'outline'}
+              className="h-auto min-h-9 whitespace-normal py-1"
+              data-testid={`extra-ai-${x.key}`}
+              onClick={() =>
+                put({
+                  description: x.th.name,
+                  price: String(x.monthlyMinor / 100),
+                  free: false,
+                  aiTier: x.key,
+                })
+              }
+            >
+              {x.th.name} {formatMoney(x.monthlyMinor, locale)}
+            </Button>
+          ))}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="h-auto min-h-9 whitespace-normal py-1"
+            data-testid="extra-ai-training"
+            onClick={() =>
+              put({
+                description: t('otherInvoice.chips.aiSetup'),
+                price: String(ai.setupMinor / 100),
+                free: false,
+              })
+            }
+          >
+            {t('otherInvoice.chips.aiSetup')} {formatMoney(ai.setupMinor, locale)}
+          </Button>
+        </div>
+      ) : null}
       {rows.map((r, i) => {
         const price = parseSignedBaht(r.price);
         return (
@@ -71,6 +121,7 @@ export function ExtrasEditor({
                 aria-label={t('invoiceTool.extras.description')}
                 placeholder={t('invoiceTool.extras.descriptionPlaceholder')}
                 value={r.description}
+                readOnly={r.aiTier !== undefined}
                 data-testid="extra-description"
                 onChange={(e) => set(i, { description: e.target.value })}
               />
@@ -92,23 +143,27 @@ export function ExtrasEditor({
                 <Trash2 />
               </Button>
             </div>
-            <label className="flex items-start gap-2 text-sm" htmlFor={`extra-free-${i}`}>
-              <Checkbox
-                id={`extra-free-${i}`}
-                checked={r.free}
-                data-testid="extra-free"
-                className="mt-0.5"
-                onCheckedChange={(v) => set(i, { free: v === true })}
-              />
-              <span>
-                {t('invoiceTool.extras.free')}
-                {r.free && price !== null && price > 0 ? (
-                  <span className="block text-xs text-muted-foreground">
-                    {formatMoney(price, locale)} − {formatMoney(price, locale)} = {formatMoney(0, locale)}
-                  </span>
-                ) : null}
-              </span>
-            </label>
+            {r.aiTier ? (
+              <p className="text-xs text-muted-foreground">{t('otherInvoice.aiNote')}</p>
+            ) : (
+              <label className="flex items-start gap-2 text-sm" htmlFor={`extra-free-${i}`}>
+                <Checkbox
+                  id={`extra-free-${i}`}
+                  checked={r.free}
+                  data-testid="extra-free"
+                  className="mt-0.5"
+                  onCheckedChange={(v) => set(i, { free: v === true })}
+                />
+                <span>
+                  {t('invoiceTool.extras.free')}
+                  {r.free && price !== null && price > 0 ? (
+                    <span className="block text-xs text-muted-foreground">
+                      {formatMoney(price, locale)} − {formatMoney(price, locale)} = {formatMoney(0, locale)}
+                    </span>
+                  ) : null}
+                </span>
+              </label>
+            )}
           </div>
         );
       })}

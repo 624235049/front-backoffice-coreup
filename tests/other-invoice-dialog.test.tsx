@@ -93,6 +93,24 @@ describe('OtherInvoiceDialog: free-form lines', () => {
     expect(field('otherInvoice.unitPrice', 0)).toBe('2500');
   });
 
+  it('an AI package is sent as one, so paying the bill switches it on; a second one takes its place', () => {
+    render(<OtherInvoiceDialog open onOpenChange={() => undefined} tenant={shop} />);
+    fireEvent.click(screen.getByTestId('ai-sales'));
+    fireEvent.click(screen.getByTestId('ai-booking'));
+    fireEvent.click(screen.getByTestId('ai-setup'));
+    fireEvent.click(screen.getByTestId('other-submit'));
+    expect(h.create).toHaveBeenCalledWith(
+      {
+        tenantId: 'shop-1',
+        lines: [
+          { description: 'AI Booking', quantity: 1, unitMinor: 499_000, aiTier: 'booking' },
+          { description: 'otherInvoice.chips.aiSetup', quantity: 1, unitMinor: 150_000 },
+        ],
+      },
+      expect.anything(),
+    );
+  });
+
   it('the quantity may be a fraction; every line and the grand total are live', () => {
     render(<OtherInvoiceDialog open onOpenChange={() => undefined} tenant={shop} />);
     type('otherInvoice.descriptionLabel', 'ค่าพัฒนา');

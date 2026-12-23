@@ -166,6 +166,9 @@ export type Addons = ApiItem<'/v1/platform/addons'>;
 export type MarketingBody = ApiBody<'/v1/platform/plans/marketing-preview', 'post'>;
 export type MarketingView = ApiItem<'/v1/platform/plans/marketing-preview', 'post'>;
 
+/** The key of an AI package (`addons.aiChat.tiers`). */
+export type AiTierKey = ApiData<'/v1/platform/addons'>['data']['settings']['aiChat']['tiers'][number]['key'];
+
 export const useAddons = () =>
   useTenantQuery([part, 'addons'], async () => (await unwrap(api.GET('/v1/platform/addons'))).data);
 

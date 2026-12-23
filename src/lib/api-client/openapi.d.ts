@@ -1544,6 +1544,7 @@ export interface paths {
                                             endDate: string;
                                         }[];
                                         promoOnePerBill: boolean;
+                                        newestFirst: boolean;
                                         autoPromos: {
                                             newCustomer: {
                                                 percent: number;
@@ -1600,6 +1601,7 @@ export interface paths {
                                 actorName: string;
                                 reason: string;
                                 expiresAt: string;
+                                platformOwner: boolean;
                             } | null;
                         };
                     };
@@ -5411,7 +5413,7 @@ export interface paths {
         };
         put?: never;
         /**
-         * Add a closure date
+         * Add a closure date, or every day of a range (`endDate`); days already closed are kept
          * @description Requires header `X-Tenant-Id`. Permission: `branches:write`. Module: `core`.
          *
          *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
@@ -5432,6 +5434,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         date: string;
+                        endDate?: string;
                         reason?: string | null;
                     };
                 };
@@ -5544,14 +5547,16 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Remove a closure date
+         * Remove a closure date, or it and the following ones up to `endDate`
          * @description Requires header `X-Tenant-Id`. Permission: `branches:write`. Module: `core`.
          *
          *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
          */
         delete: {
             parameters: {
-                query?: never;
+                query?: {
+                    endDate?: string;
+                };
                 header?: {
                     /** @description Optional; unique per logical operation. Makes the request safe to retry */
                     "idempotency-key"?: string;
@@ -6412,6 +6417,145 @@ export interface paths {
                                 name: string;
                                 isSystem: boolean;
                                 permissions: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/roles/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a custom role from another one and move the given holders to it
+         * @description All or nothing. Also needs members:write. The source may be a system role. The members keep their other roles. Pending invites that name the source role are not changed (`pendingInvites` = how many). 403 when the copy, the source or a member holds more than the caller; 409 `last_owner`, `not_in_role`.
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `roles:write`. Module: `core`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        permissions: string[];
+                        /** @default [] */
+                        membershipIds?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                key: string;
+                                name: string;
+                                isSystem: boolean;
+                                permissions: string[];
+                                movedMembershipIds: string[];
+                                pendingInvites: number;
                             };
                         };
                     };
@@ -8173,6 +8317,380 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/members/{id}/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change the login email of a staff member (needs `members:invite`; accounts of this shop only, not an owner's): at once, signed out everywhere, both addresses mailed. A CoreUp `platform_owner` viewing the shop may change any login of it, the owner's too, under the rules of POST /platform/users/{id}/change-email. 409 `email_taken` / `same_email`
+         * @description Requires header `X-Tenant-Id`. Permission: `members:invite|members:write`. Module: `core`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Email changed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                email: string;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask to change my own login email: mails a confirm link (24 h) to the new address; nothing changes until it is opened. `currentPassword` is required when the account has one (400 `invalid_password`). 409 `email_taken` / `same_email`; 403 while viewing as a shop or switched in by PIN
+         * @description Requires an authenticated session.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                        currentPassword?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Link sent */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @enum {boolean} */
+                                ok: true;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/email/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open the link of POST /me/email, signed in as the account that asked: the login email changes, other devices are signed out and the old address is told. 409 `email_link_invalid` (used, expired, replaced, or another account)
+         * @description Requires an authenticated session.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        token: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Email changed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                email: string;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/invites/{token}": {
         parameters: {
             query?: never;
@@ -9674,6 +10192,8 @@ export interface paths {
                                     selfServe: boolean;
                                     monthlyMinor: number;
                                     yearlyMinor: number | null;
+                                    cardMonthlyMinor: number;
+                                    cardYearlyMinor: number | null;
                                     limits: {
                                         [key: string]: number;
                                     };
@@ -9714,7 +10234,7 @@ export interface paths {
                                     aiChat: {
                                         tiers: {
                                             /** @enum {string} */
-                                            key: "sales" | "booking" | "bookingPro";
+                                            key: "sales" | "booking" | "salesBooking" | "bookingPro";
                                             monthlyMinor: number;
                                             includedMessages: number;
                                             th: {
@@ -14620,7 +15140,7 @@ export interface paths {
                                 enabledUntil: string | null;
                                 free: boolean;
                                 /** @enum {string|null} */
-                                tier: "sales" | "booking" | "bookingPro" | null;
+                                tier: "sales" | "booking" | "salesBooking" | "bookingPro" | null;
                                 freeQuotaTokens: number;
                                 freeUsedTokens: number;
                                 inputTokens: number;
@@ -14792,7 +15312,7 @@ export interface paths {
                         free?: boolean;
                         note?: string;
                         /** @enum {string} */
-                        tier?: "sales" | "booking" | "bookingPro";
+                        tier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                     };
                 };
             };
@@ -14840,7 +15360,7 @@ export interface paths {
                                 enabledUntil: string | null;
                                 free: boolean;
                                 /** @enum {string|null} */
-                                tier: "sales" | "booking" | "bookingPro" | null;
+                                tier: "sales" | "booking" | "salesBooking" | "bookingPro" | null;
                                 freeQuotaTokens: number;
                                 freeUsedTokens: number;
                                 inputTokens: number;
@@ -15021,7 +15541,7 @@ export interface paths {
                                 enabledUntil: string | null;
                                 free: boolean;
                                 /** @enum {string|null} */
-                                tier: "sales" | "booking" | "bookingPro" | null;
+                                tier: "sales" | "booking" | "salesBooking" | "bookingPro" | null;
                                 freeQuotaTokens: number;
                                 freeUsedTokens: number;
                                 inputTokens: number;
@@ -21626,7 +22146,7 @@ export interface paths {
                                      *       },
                                      *       {
                                      *         "q": "มี AI ตอบแชทไหม",
-                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 ระดับ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 4 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                      *       },
                                      *       {
                                      *         "q": "ตรวจสลิปได้ไหม",
@@ -21928,7 +22448,7 @@ export interface paths {
                          *       },
                          *       {
                          *         "q": "มี AI ตอบแชทไหม",
-                         *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 ระดับ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                         *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 4 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                          *       },
                          *       {
                          *         "q": "ตรวจสลิปได้ไหม",
@@ -22132,7 +22652,7 @@ export interface paths {
                                      *       },
                                      *       {
                                      *         "q": "มี AI ตอบแชทไหม",
-                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 ระดับ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 4 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                      *       },
                                      *       {
                                      *         "q": "ตรวจสลิปได้ไหม",
@@ -29081,6 +29601,8 @@ export interface paths {
                             quantity: number;
                             unitMinor: number;
                             note?: string | null;
+                            /** @enum {string} */
+                            aiTier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                         }[];
                     };
                 };
@@ -29146,6 +29668,8 @@ export interface paths {
                                     quantity: number;
                                     unitMinor: number;
                                     note?: string | null;
+                                    /** @enum {string} */
+                                    aiTier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                                     amountMinor: number;
                                 }[];
                                 recipients: string[];
@@ -29697,6 +30221,8 @@ export interface paths {
                                     quantity: number;
                                     unitMinor: number;
                                     note?: string | null;
+                                    /** @enum {string} */
+                                    aiTier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                                     amountMinor: number;
                                 }[];
                                 recipients: string[];
@@ -29829,6 +30355,8 @@ export interface paths {
                             quantity?: number;
                             unitMinor: number;
                             free?: boolean;
+                            /** @enum {string} */
+                            aiTier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                         }[];
                         note?: string;
                     };
@@ -29895,6 +30423,8 @@ export interface paths {
                                     quantity: number;
                                     unitMinor: number;
                                     note?: string | null;
+                                    /** @enum {string} */
+                                    aiTier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                                     amountMinor: number;
                                 }[];
                                 recipients: string[];
@@ -30145,6 +30675,8 @@ export interface paths {
                             quantity: number;
                             unitMinor: number;
                             note?: string | null;
+                            /** @enum {string} */
+                            aiTier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                         }[];
                     };
                 };
@@ -30210,6 +30742,8 @@ export interface paths {
                                     quantity: number;
                                     unitMinor: number;
                                     note?: string | null;
+                                    /** @enum {string} */
+                                    aiTier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                                     amountMinor: number;
                                 }[];
                                 recipients: string[];
@@ -30533,6 +31067,8 @@ export interface paths {
                                     quantity: number;
                                     unitMinor: number;
                                     note?: string | null;
+                                    /** @enum {string} */
+                                    aiTier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                                     amountMinor: number;
                                 }[];
                                 recipients: string[];
@@ -30726,6 +31262,8 @@ export interface paths {
                                     quantity: number;
                                     unitMinor: number;
                                     note?: string | null;
+                                    /** @enum {string} */
+                                    aiTier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                                     amountMinor: number;
                                 }[];
                                 recipients: string[];
@@ -31062,6 +31600,8 @@ export interface paths {
                                     quantity: number;
                                     unitMinor: number;
                                     note?: string | null;
+                                    /** @enum {string} */
+                                    aiTier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                                     amountMinor: number;
                                 }[];
                                 recipients: string[];
@@ -31253,6 +31793,8 @@ export interface paths {
                                     quantity: number;
                                     unitMinor: number;
                                     note?: string | null;
+                                    /** @enum {string} */
+                                    aiTier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                                     amountMinor: number;
                                 }[];
                                 recipients: string[];
@@ -31443,6 +31985,8 @@ export interface paths {
                                     quantity: number;
                                     unitMinor: number;
                                     note?: string | null;
+                                    /** @enum {string} */
+                                    aiTier?: "sales" | "booking" | "salesBooking" | "bookingPro";
                                     amountMinor: number;
                                 }[];
                                 recipients: string[];
@@ -32266,7 +32810,7 @@ export interface paths {
                                 setupFee: string;
                                 footnotes: string[];
                             };
-                        };
+                        } | null;
                         applyToShops?: boolean;
                     };
                 };
@@ -32661,7 +33205,7 @@ export interface paths {
                                     aiChat: {
                                         tiers: {
                                             /** @enum {string} */
-                                            key: "sales" | "booking" | "bookingPro";
+                                            key: "sales" | "booking" | "salesBooking" | "bookingPro";
                                             monthlyMinor: number;
                                             includedMessages: number;
                                             th: {
@@ -32838,7 +33382,7 @@ export interface paths {
                         aiChat: {
                             tiers: {
                                 /** @enum {string} */
-                                key: "sales" | "booking" | "bookingPro";
+                                key: "sales" | "booking" | "salesBooking" | "bookingPro";
                                 monthlyMinor: number;
                                 includedMessages: number;
                                 th: {
@@ -32929,7 +33473,7 @@ export interface paths {
                                     aiChat: {
                                         tiers: {
                                             /** @enum {string} */
-                                            key: "sales" | "booking" | "bookingPro";
+                                            key: "sales" | "booking" | "salesBooking" | "bookingPro";
                                             monthlyMinor: number;
                                             includedMessages: number;
                                             th: {
@@ -55138,6 +55682,7 @@ export interface paths {
                                     customerName: string;
                                     serviceName: string;
                                     isRequested: boolean;
+                                    rental: boolean;
                                 }[];
                                 followups: {
                                     id: string;
@@ -58206,6 +58751,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/shifts/range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * One person, one time, many days (from, to, weekdays; up to 92 days). Conflicting days are skipped and reported like /shifts/generate
+         * @description Requires header `X-Tenant-Id`. Permission: `shifts:write`. Module: `shifts`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        branchId: string;
+                        membershipId: string;
+                        from: string;
+                        to: string;
+                        weekdays: number[];
+                        startTime: string;
+                        endTime: string;
+                        shiftTemplateId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Added */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                created: number;
+                                skipped: {
+                                    membershipId: string;
+                                    date: string;
+                                    /** @enum {string} */
+                                    reason: "exists" | "overlap" | "on_leave" | "branch_closed" | "not_in_branch";
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/shifts/{id}": {
         parameters: {
             query?: never;
@@ -58217,14 +58901,16 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Delete a shift (pending swap requests for it are closed)
+         * Delete a shift (pending swap requests for it are closed). following=true also deletes the same person's later planned shifts at the branch with the same times
          * @description Requires header `X-Tenant-Id`. Permission: `shifts:delete`. Module: `shifts`.
          *
          *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
          */
         delete: {
             parameters: {
-                query?: never;
+                query?: {
+                    following?: "true" | "false";
+                };
                 header?: {
                     /** @description Optional; unique per logical operation. Makes the request safe to retry */
                     "idempotency-key"?: string;
@@ -64758,6 +65444,7 @@ export interface paths {
                                 isRequestedMember: boolean;
                                 partySize: number;
                                 customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 saleMembershipId: string | null;
                                 note: string | null;
                                 version: number;
@@ -65005,6 +65692,7 @@ export interface paths {
                                 isRequestedMember: boolean;
                                 partySize: number;
                                 customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 saleMembershipId: string | null;
                                 note: string | null;
                                 version: number;
@@ -65219,6 +65907,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -65318,6 +66007,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -65417,6 +66107,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -65517,6 +66208,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -65616,6 +66308,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -66005,6 +66698,7 @@ export interface paths {
                                 isRequestedMember: boolean;
                                 partySize: number;
                                 customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 saleMembershipId: string | null;
                                 note: string | null;
                                 version: number;
@@ -66229,6 +66923,7 @@ export interface paths {
                                 isRequestedMember: boolean;
                                 partySize: number;
                                 customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 saleMembershipId: string | null;
                                 note: string | null;
                                 version: number;
@@ -66456,6 +67151,7 @@ export interface paths {
                                 isRequestedMember: boolean;
                                 partySize: number;
                                 customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 saleMembershipId: string | null;
                                 note: string | null;
                                 version: number;
@@ -67037,6 +67733,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -67215,6 +67912,256 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/appointments/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start my own visit (checks the customer in on the way)
+         * @description Requires header `X-Tenant-Id`. Permission: `appointments:read:own`. Module: `crm`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                /** @enum {string} */
+                                status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/appointments/{id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish my own visit at the agreed price; the desk is told to take the money
+         * @description 409 `CONFLICT` with `reason`: `visit_not_today` (before its day), `desk_closes_visit` (needs a choice at the desk).
+         *
+         *     Requires header `X-Tenant-Id`. Permission: `appointments:read:own`. Module: `crm`.
+         *
+         *     Requires header `Idempotency-Key` (replayed for 24h).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Required; unique per logical operation */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                /** @enum {string} */
+                                status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/availability": {
         parameters: {
             query?: never;
@@ -67238,6 +68185,7 @@ export interface paths {
                     partySize?: number;
                     minutes?: number;
                     extraLengths?: string;
+                    customerPackageId?: string;
                 };
                 header?: never;
                 path?: never;
@@ -67473,6 +68421,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -70590,6 +71539,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -70830,6 +71780,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -71070,6 +72021,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -71310,6 +72262,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -71550,6 +72503,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -71790,6 +72744,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -72030,6 +72985,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -72270,6 +73226,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -72510,6 +73467,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -72894,6 +73852,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -74089,6 +75048,7 @@ export interface paths {
                                     earliestPickup: string;
                                     latestPickup: string;
                                     fullDays: string[];
+                                    closedDates?: string[];
                                     pickupSlots: {
                                         [key: string]: string[];
                                     } | null;
@@ -74230,6 +75190,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -74494,6 +75455,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -74980,6 +75942,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -75520,6 +76483,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -76465,6 +77429,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -76836,6 +77801,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -77593,6 +78559,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -85144,6 +86111,7 @@ export interface paths {
                                         isRequestedMember: boolean;
                                         partySize: number;
                                         customerPackageId: string | null;
+                                        customerPackageName: string | null;
                                         saleMembershipId: string | null;
                                         note: string | null;
                                         version: number;
@@ -85916,6 +86884,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -86297,6 +87266,7 @@ export interface paths {
                                     isRequestedMember: boolean;
                                     partySize: number;
                                     customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     saleMembershipId: string | null;
                                     note: string | null;
                                     version: number;
@@ -89701,7 +90671,7 @@ export interface paths {
                                 enabledUntil: string | null;
                                 free: boolean;
                                 /** @enum {string|null} */
-                                tier: "sales" | "booking" | "bookingPro" | null;
+                                tier: "sales" | "booking" | "salesBooking" | "bookingPro" | null;
                                 lineConnected: boolean;
                                 lineName: string | null;
                                 tested: boolean;
@@ -89927,7 +90897,7 @@ export interface paths {
                                 enabledUntil: string | null;
                                 free: boolean;
                                 /** @enum {string|null} */
-                                tier: "sales" | "booking" | "bookingPro" | null;
+                                tier: "sales" | "booking" | "salesBooking" | "bookingPro" | null;
                                 lineConnected: boolean;
                                 lineName: string | null;
                                 tested: boolean;
@@ -90108,7 +91078,7 @@ export interface paths {
                                 enabledUntil: string | null;
                                 free: boolean;
                                 /** @enum {string|null} */
-                                tier: "sales" | "booking" | "bookingPro" | null;
+                                tier: "sales" | "booking" | "salesBooking" | "bookingPro" | null;
                                 lineConnected: boolean;
                                 lineName: string | null;
                                 tested: boolean;
@@ -139786,7 +140756,107 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete an open period made by mistake (409 when closed or holding adjustments)
+         * @description Requires header `X-Tenant-Id`. Permission: `payouts:close`. Module: `payouts`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -144662,6 +145732,8 @@ export interface paths {
                                     status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                     serviceName: string;
                                     lengthMin: number | null;
+                                    customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     extraServices: {
                                         id: string;
                                         name: string;
@@ -144793,6 +145865,8 @@ export interface paths {
                                     status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                     serviceName: string;
                                     lengthMin: number | null;
+                                    customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     extraServices: {
                                         id: string;
                                         name: string;
@@ -145008,7 +146082,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * My packages (sessions left, expiry)
+         * My packages (sessions left, expiry, what each may be used for and booked online)
          * @description Public endpoint (no authentication).
          */
         get: {
@@ -145040,6 +146114,14 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "active" | "exhausted" | "expired";
                                 expiringSoon: boolean;
+                                durationMin: number | null;
+                                sessionsBookable: number;
+                                services: {
+                                    id: string;
+                                    name: string;
+                                    durationMin: number;
+                                    bookable: boolean;
+                                }[];
                             }[];
                         };
                     };
@@ -145298,6 +146380,8 @@ export interface paths {
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
                                 lengthMin: number | null;
+                                customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
@@ -145551,6 +146635,8 @@ export interface paths {
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
                                 lengthMin: number | null;
+                                customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
@@ -145803,6 +146889,8 @@ export interface paths {
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
                                 lengthMin: number | null;
+                                customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
@@ -146056,6 +147144,8 @@ export interface paths {
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
                                 lengthMin: number | null;
+                                customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
@@ -148412,6 +149502,19 @@ export interface paths {
                                     backgroundColor: string | null;
                                     backgroundUrl: string | null;
                                 };
+                                announcement: {
+                                    headline: string;
+                                    lines: string[];
+                                } | null;
+                                socialLinks: {
+                                    facebook: string | null;
+                                    instagram: string | null;
+                                    tiktok: string | null;
+                                };
+                                faq: {
+                                    question: string;
+                                    answer: string;
+                                }[];
                                 autoConfirm: boolean;
                                 deposit: {
                                     /** @enum {string} */
@@ -148680,6 +149783,15 @@ export interface paths {
                                         comment: string;
                                     }[];
                                 } | null;
+                                courses: boolean;
+                                coursesForSale: {
+                                    id: string;
+                                    name: string;
+                                    priceMinor: number;
+                                    sessions: number;
+                                    validDays: number;
+                                    services: string[];
+                                }[];
                                 branches: {
                                     id: string;
                                     name: string;
@@ -149159,6 +150271,7 @@ export interface paths {
                     serviceId: string;
                     extraServiceIds?: string;
                     minutes?: number;
+                    customerPackageId?: string;
                     extraLengths?: string;
                     extraOptions?: string;
                     optionChoiceIds?: string;
@@ -149444,6 +150557,7 @@ export interface paths {
                     extraServiceIds?: string;
                     partySize?: number;
                     minutes?: number;
+                    customerPackageId?: string;
                     extraLengths?: string;
                     guests?: string;
                 };
@@ -149581,6 +150695,7 @@ export interface paths {
                     extraServiceIds?: string;
                     partySize?: number;
                     minutes?: number;
+                    customerPackageId?: string;
                     extraLengths?: string;
                     guests?: string;
                     month: string;
@@ -149773,6 +150888,7 @@ export interface paths {
                                 earliestPickup: string;
                                 latestPickup: string;
                                 fullDays: string[];
+                                closedDates?: string[];
                                 pickupSlots: {
                                     [key: string]: string[];
                                 } | null;
@@ -150229,6 +151345,7 @@ export interface paths {
                         }[];
                         optionChoiceIds?: string[];
                         lengthMin?: number;
+                        customerPackageId?: string;
                         extraLengths?: {
                             [key: string]: number;
                         };
@@ -150284,6 +151401,7 @@ export interface paths {
                         expectDueMinor?: number;
                         idCardFileId?: string;
                         slipFileId?: string;
+                        trafficSource?: string;
                     };
                 };
             };
@@ -150306,6 +151424,8 @@ export interface paths {
                                     status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                     serviceName: string;
                                     lengthMin: number | null;
+                                    customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     extraServices: {
                                         id: string;
                                         name: string;
@@ -150449,6 +151569,8 @@ export interface paths {
                                     status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                     serviceName: string;
                                     lengthMin: number | null;
+                                    customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     extraServices: {
                                         id: string;
                                         name: string;
@@ -150865,6 +151987,8 @@ export interface paths {
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
                                 lengthMin: number | null;
+                                customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
@@ -151250,6 +152374,8 @@ export interface paths {
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
                                 lengthMin: number | null;
+                                customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
@@ -151618,6 +152744,7 @@ export interface paths {
                         }[];
                         optionChoiceIds?: string[];
                         lengthMin?: number;
+                        customerPackageId?: string;
                         extraLengths?: {
                             [key: string]: number;
                         };
@@ -151691,6 +152818,7 @@ export interface paths {
                         payChoice?: "deposit" | "full";
                         idCardFileId?: string;
                         slipFileId?: string;
+                        trafficSource?: string;
                         turnstileToken: string;
                     };
                 };
@@ -151714,6 +152842,8 @@ export interface paths {
                                     status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                     serviceName: string;
                                     lengthMin: number | null;
+                                    customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     extraServices: {
                                         id: string;
                                         name: string;
@@ -151846,6 +152976,8 @@ export interface paths {
                                     status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                     serviceName: string;
                                     lengthMin: number | null;
+                                    customerPackageId: string | null;
+                                    customerPackageName: string | null;
                                     extraServices: {
                                         id: string;
                                         name: string;
@@ -152093,6 +153225,8 @@ export interface paths {
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
                                 lengthMin: number | null;
+                                customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
@@ -152349,6 +153483,8 @@ export interface paths {
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
                                 lengthMin: number | null;
+                                customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
@@ -152604,6 +153740,8 @@ export interface paths {
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
                                 lengthMin: number | null;
+                                customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
@@ -152993,6 +154131,8 @@ export interface paths {
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
                                 lengthMin: number | null;
+                                customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
@@ -153368,7 +154508,23 @@ export interface paths {
                                     backgroundFileId: string | null;
                                     backgroundUrl: string | null;
                                 };
+                                announcement: {
+                                    headline: string;
+                                    lines: string[];
+                                    from: string | null;
+                                    to: string | null;
+                                } | null;
+                                socialLinks: {
+                                    facebook: string | null;
+                                    instagram: string | null;
+                                    tiktok: string | null;
+                                };
+                                faq: {
+                                    question: string;
+                                    answer: string;
+                                }[];
                                 autoConfirm: boolean;
+                                showCourses: boolean;
                                 terms: {
                                     required: boolean;
                                     text: string | null;
@@ -153551,7 +154707,23 @@ export interface paths {
                             backgroundColor: string | null;
                             backgroundFileId: string | null;
                         };
+                        announcement?: {
+                            headline: string;
+                            lines: string[];
+                            from: string | null;
+                            to: string | null;
+                        } | null;
+                        socialLinks?: {
+                            facebook: string | null;
+                            instagram: string | null;
+                            tiktok: string | null;
+                        };
+                        faq?: {
+                            question: string;
+                            answer: string;
+                        }[];
                         autoConfirm: boolean;
+                        showCourses?: boolean;
                         terms: {
                             required: boolean;
                             text: string | null;
@@ -153610,7 +154782,23 @@ export interface paths {
                                     backgroundFileId: string | null;
                                     backgroundUrl: string | null;
                                 };
+                                announcement: {
+                                    headline: string;
+                                    lines: string[];
+                                    from: string | null;
+                                    to: string | null;
+                                } | null;
+                                socialLinks: {
+                                    facebook: string | null;
+                                    instagram: string | null;
+                                    tiktok: string | null;
+                                };
+                                faq: {
+                                    question: string;
+                                    answer: string;
+                                }[];
                                 autoConfirm: boolean;
+                                showCourses: boolean;
                                 terms: {
                                     required: boolean;
                                     text: string | null;
@@ -157935,6 +159123,8 @@ export interface paths {
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
                                 lengthMin: number | null;
+                                customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
@@ -158324,6 +159514,8 @@ export interface paths {
                                 status: "booked" | "confirmed" | "reschedule_requested" | "checked_in" | "in_service" | "completed" | "no_show" | "cancelled";
                                 serviceName: string;
                                 lengthMin: number | null;
+                                customerPackageId: string | null;
+                                customerPackageName: string | null;
                                 extraServices: {
                                     id: string;
                                     name: string;
@@ -159051,6 +160243,666 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/liff/{tenantSlug}/booking/opens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The booking page was opened from this source (daily total per source; nothing about the visitor is kept)
+         * @description Public endpoint (no authentication).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tenantSlug: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        source: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Counted, or ignored (an unknown code, a crawler) */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketing/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opens, bookings, cancellations, new / returning customers and money received per source
+         * @description Requires header `X-Tenant-Id`. Permission: `kpi:read`. Module: `core`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    period?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Report */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                period: string;
+                                fromDate: string;
+                                toDate: string;
+                                today: string;
+                                rows: {
+                                    /** @enum {string} */
+                                    source: "ig" | "fb" | "line" | "tiktok" | "google" | "direct" | "unknown" | "ai_chat" | "staff" | "phone" | "walk_in" | "import" | "link";
+                                    link: {
+                                        id: string;
+                                        name: string;
+                                        /** @enum {string} */
+                                        channel: "ig" | "fb" | "line" | "tiktok" | "google" | "other";
+                                        archived: boolean;
+                                    } | null;
+                                    opens: number | null;
+                                    /** @description bookings made in the period (a cart, a party or a multi-item bill = one) */
+                                    bookings: number;
+                                    /** @description of those, cancelled whole */
+                                    cancelled: number;
+                                    /** @description of those, the first booking of a customer who never paid a bill before */
+                                    newCustomers: number;
+                                    /** @description the other bookings: customers the shop already had */
+                                    returningCustomers: number;
+                                    /** @description satang received so far for those bookings, refunds taken off; null = the plan has no money reports */
+                                    receivedMinor: number | null;
+                                }[];
+                                totals: {
+                                    opens: number;
+                                    /** @description bookings made in the period (a cart, a party or a multi-item bill = one) */
+                                    bookings: number;
+                                    /** @description of those, cancelled whole */
+                                    cancelled: number;
+                                    /** @description of those, the first booking of a customer who never paid a bill before */
+                                    newCustomers: number;
+                                    /** @description the other bookings: customers the shop already had */
+                                    returningCustomers: number;
+                                    /** @description satang received so far for those bookings, refunds taken off; null = the plan has no money reports */
+                                    receivedMinor: number | null;
+                                };
+                                days: {
+                                    date: string;
+                                    opens: number;
+                                    bookings: number;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketing/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The booking link of each channel and the shop’s own links (archived ones included)
+         * @description Requires header `X-Tenant-Id`. Permission: `tenant:read`. Module: `core`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Links */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                channels: {
+                                    /** @enum {string} */
+                                    channel: "ig" | "fb" | "line" | "tiktok" | "google";
+                                    url: string;
+                                }[];
+                                links: {
+                                    id: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    channel: "ig" | "fb" | "line" | "tiktok" | "google" | "other";
+                                    url: string;
+                                    archived: boolean;
+                                    createdAt: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Make a link for an ad or a post
+         * @description Requires header `X-Tenant-Id`. Permission: `tenant:write`. Module: `core`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @enum {string} */
+                        channel: "ig" | "fb" | "line" | "tiktok" | "google" | "other";
+                    };
+                };
+            };
+            responses: {
+                /** @description Link */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                name: string;
+                                /** @enum {string} */
+                                channel: "ig" | "fb" | "line" | "tiktok" | "google" | "other";
+                                url: string;
+                                archived: boolean;
+                                createdAt: string;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketing/links/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Rename, archive or restore a link (its address never changes)
+         * @description Requires header `X-Tenant-Id`. Permission: `tenant:write`. Module: `core`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        /** @enum {string} */
+                        channel?: "ig" | "fb" | "line" | "tiktok" | "google" | "other";
+                        archived?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Link */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                name: string;
+                                /** @enum {string} */
+                                channel: "ig" | "fb" | "line" | "tiktok" | "google" | "other";
+                                url: string;
+                                archived: boolean;
+                                createdAt: string;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/v1/kpi/catalog": {
@@ -163141,8 +164993,6 @@ export interface paths {
                                     receiptNumber: string | null;
                                     receiptUrl: string | null;
                                 };
-                                /** @enum {string|null} */
-                                blocked: "ai_included" | null;
                                 shopName: string;
                                 accounts: {
                                     id: string;
@@ -163185,6 +165035,7 @@ export interface paths {
                                         id: string;
                                         label: string;
                                     }[];
+                                    cardTotalMinor: number | null;
                                 } | null;
                             };
                         };
@@ -164974,6 +166825,18 @@ export interface paths {
                                     priceMinor: number;
                                     vatMinor: number;
                                     totalMinor: number;
+                                    cardTotalMinor: number;
+                                    purchase: {
+                                        from: string;
+                                        to: string;
+                                        totalMinor: number;
+                                        cardTotalMinor: number;
+                                        autoRenew: {
+                                            chargeTodayMinor: number;
+                                            nextChargeOn: string;
+                                            nextChargeMinor: number;
+                                        };
+                                    } | null;
                                     /** @enum {string} */
                                     interval: "month" | "year";
                                     modules: string[];
@@ -165023,6 +166886,18 @@ export interface paths {
                                     priceMinor: number;
                                     vatMinor: number;
                                     totalMinor: number;
+                                    cardTotalMinor: number;
+                                    purchase: {
+                                        from: string;
+                                        to: string;
+                                        totalMinor: number;
+                                        cardTotalMinor: number;
+                                        autoRenew: {
+                                            chargeTodayMinor: number;
+                                            nextChargeOn: string;
+                                            nextChargeMinor: number;
+                                        };
+                                    } | null;
                                     /** @enum {string} */
                                     interval: "month" | "year";
                                     modules: string[];
@@ -165077,6 +166952,7 @@ export interface paths {
                                     amountMinor: number;
                                     vatMinor: number;
                                     totalMinor: number;
+                                    cardTotalMinor: number | null;
                                     issuedOn: string;
                                     dueOn: string;
                                     paidAt: string | null;
@@ -165096,9 +166972,19 @@ export interface paths {
                                     days: number | null;
                                     tiers: {
                                         /** @enum {string} */
-                                        key: "sales" | "booking" | "bookingPro";
+                                        key: "sales" | "booking" | "salesBooking" | "bookingPro";
                                         amountMinor: number;
+                                        cardAmountMinor: number;
                                     }[];
+                                    topup: {
+                                        amountMinor: number;
+                                        cardAmountMinor: number;
+                                    };
+                                };
+                                serviceCards: {
+                                    aiSetupMinor: number;
+                                    setupServiceMinor: number;
+                                    migrationMinor: (number | null)[];
                                 };
                                 extraSeats: {
                                     count: number;
@@ -165107,6 +166993,8 @@ export interface paths {
                                     quote: {
                                         days: number | null;
                                         amountMinor: number;
+                                        cardAmountMinor: number;
+                                        cardAmountsMinor: number[];
                                     };
                                     granted: {
                                         value: number;
@@ -165120,6 +167008,8 @@ export interface paths {
                                     quote: {
                                         days: number | null;
                                         amountMinor: number;
+                                        cardAmountMinor: number;
+                                        cardAmountsMinor: number[];
                                     };
                                     granted: {
                                         value: number;
@@ -165293,7 +167183,7 @@ export interface paths {
                         /** @enum {string} */
                         addon: "ai_chat";
                         /** @enum {string} */
-                        tier: "sales" | "booking" | "bookingPro";
+                        tier: "sales" | "booking" | "salesBooking" | "bookingPro";
                     } | {
                         /** @enum {string} */
                         addon: "migration";
@@ -165436,6 +167326,7 @@ export interface paths {
                                 amountMinor: number;
                                 vatMinor: number;
                                 totalMinor: number;
+                                cardTotalMinor: number | null;
                                 issuedOn: string;
                                 dueOn: string;
                                 paidAt: string | null;
@@ -166851,7 +168742,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Wizard progress: branch, team, LINE and catalog set up?
+         * Wizard progress: branch, team, LINE and catalog set up? `guide` = the mandatory setup of a new shop (its owner only), `practice` = show the practice cards
          * @description Requires header `X-Tenant-Id`. Permission: `tenant:read`. Module: `core`.
          */
         get: {
@@ -166880,6 +168771,16 @@ export interface paths {
                                 completed: boolean;
                                 trialEndsOn: string | null;
                                 pendingInvites: number;
+                                guide: {
+                                    steps: {
+                                        /** @enum {string} */
+                                        key: "hours" | "catalog" | "pay" | "share";
+                                        done: boolean;
+                                        canConfirm: boolean;
+                                    }[];
+                                    bookingOpen: boolean;
+                                } | null;
+                                practice: boolean;
                             };
                         };
                     };
@@ -166976,7 +168877,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Mark onboarding finished
+         * Mark onboarding finished; 409 `SETUP_INCOMPLETE` (`details.steps`) while a new shop still has mandatory steps
          * @description Requires header `X-Tenant-Id`. Permission: `tenant:write`. Module: `core`.
          *
          *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
@@ -167010,6 +168911,16 @@ export interface paths {
                                 completed: boolean;
                                 trialEndsOn: string | null;
                                 pendingInvites: number;
+                                guide: {
+                                    steps: {
+                                        /** @enum {string} */
+                                        key: "hours" | "catalog" | "pay" | "share";
+                                        done: boolean;
+                                        canConfirm: boolean;
+                                    }[];
+                                    bookingOpen: boolean;
+                                } | null;
+                                practice: boolean;
                             };
                         };
                     };
@@ -167089,6 +169000,289 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/onboarding/guide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer a setup step of a new shop (`confirm`: hours / items are right, cash only, link shared) and open its booking page once the steps before `share` are done. 409 `SETUP_INCOMPLETE` when the answer does not hold yet; nothing changes on a shop without a guide
+         * @description Requires header `X-Tenant-Id`. Permission: `tenant:write`. Module: `core`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        confirm?: "hours" | "catalog" | "pay" | "share";
+                    };
+                };
+            };
+            responses: {
+                /** @description Progress */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                steps: {
+                                    /** @enum {string} */
+                                    key: "business" | "branch" | "team" | "line" | "catalog";
+                                    done: boolean;
+                                    detail: string | null;
+                                }[];
+                                completed: boolean;
+                                trialEndsOn: string | null;
+                                pendingInvites: number;
+                                guide: {
+                                    steps: {
+                                        /** @enum {string} */
+                                        key: "hours" | "catalog" | "pay" | "share";
+                                        done: boolean;
+                                        canConfirm: boolean;
+                                    }[];
+                                    bookingOpen: boolean;
+                                } | null;
+                                practice: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/onboarding/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove the practice cards of a new shop for everyone in it (they are never stored rows: no real data is touched)
+         * @description Requires header `X-Tenant-Id`. Permission: `tenant:write`. Module: `core`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Progress */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                steps: {
+                                    /** @enum {string} */
+                                    key: "business" | "branch" | "team" | "line" | "catalog";
+                                    done: boolean;
+                                    detail: string | null;
+                                }[];
+                                completed: boolean;
+                                trialEndsOn: string | null;
+                                pendingInvites: number;
+                                guide: {
+                                    steps: {
+                                        /** @enum {string} */
+                                        key: "hours" | "catalog" | "pay" | "share";
+                                        done: boolean;
+                                        canConfirm: boolean;
+                                    }[];
+                                    bookingOpen: boolean;
+                                } | null;
+                                practice: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -174298,6 +176492,8 @@ export interface paths {
                                 sessionsTotal: number;
                                 sessionsUsed: number;
                                 sessionsRemaining: number;
+                                sessionsHeld: number;
+                                durationMin: number | null;
                                 purchasedAt: string;
                                 expiresAt: string;
                                 daysUntilExpiry: number;
@@ -174445,6 +176641,8 @@ export interface paths {
                                 sessionsTotal: number;
                                 sessionsUsed: number;
                                 sessionsRemaining: number;
+                                sessionsHeld: number;
+                                durationMin: number | null;
                                 purchasedAt: string;
                                 expiresAt: string;
                                 daysUntilExpiry: number;
@@ -174610,6 +176808,8 @@ export interface paths {
                                 sessionsTotal: number;
                                 sessionsUsed: number;
                                 sessionsRemaining: number;
+                                sessionsHeld: number;
+                                durationMin: number | null;
                                 purchasedAt: string;
                                 expiresAt: string;
                                 daysUntilExpiry: number;
@@ -180636,6 +182836,8 @@ export interface paths {
                                 validDays: number;
                                 priceMinor: number;
                                 active: boolean;
+                                onlineVisible: boolean;
+                                durationMin: number | null;
                             }[];
                             page: {
                                 nextCursor: string | null;
@@ -180748,6 +182950,9 @@ export interface paths {
                         priceMinor: number;
                         /** @default true */
                         active?: boolean;
+                        /** @default true */
+                        onlineVisible?: boolean;
+                        durationMin?: number | null;
                     };
                 };
             };
@@ -180767,6 +182972,8 @@ export interface paths {
                                 validDays: number;
                                 priceMinor: number;
                                 active: boolean;
+                                onlineVisible: boolean;
+                                durationMin: number | null;
                             };
                         };
                     };
@@ -180888,6 +183095,8 @@ export interface paths {
                                 validDays: number;
                                 priceMinor: number;
                                 active: boolean;
+                                onlineVisible: boolean;
+                                durationMin: number | null;
                             };
                         };
                     };
@@ -181098,6 +183307,8 @@ export interface paths {
                         validDays?: number;
                         priceMinor?: number;
                         active?: boolean;
+                        onlineVisible?: boolean;
+                        durationMin?: number | null;
                     };
                 };
             };
@@ -181117,6 +183328,8 @@ export interface paths {
                                 validDays: number;
                                 priceMinor: number;
                                 active: boolean;
+                                onlineVisible: boolean;
+                                durationMin: number | null;
                             };
                         };
                     };
@@ -182769,7 +184982,7 @@ export interface components {
         ErrorBody: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "MODULE_DISABLED" | "PLAN_LIMIT_REACHED" | "PLAN_FEATURE_REQUIRED" | "TENANT_REQUIRED" | "TENANT_ACCESS_DENIED" | "NOT_FOUND" | "CONFLICT" | "APPOINTMENT_SLOT_TAKEN" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "VERSION_MISMATCH" | "SETTINGS_CHANGED" | "INVITE_INVALID" | "INVITE_EXPIRED" | "INVITE_ALREADY_ACCEPTED" | "TURNSTILE_FAILED" | "RULE_INVALID" | "ANONYMITY_THRESHOLD" | "RATE_LIMITED" | "INVALID_TRANSITION" | "SLOT_NOT_BOOKABLE" | "PACKAGE_NOT_USABLE" | "IF_MATCH_REQUIRED" | "PIN_INVALID" | "ISSUE_PIN_REQUIRED" | "ISSUE_PIN_WRONG" | "PERIOD_CLOSED" | "RECORD_LOCKED" | "LEDGER_PENDING" | "CLOSE_BLOCKED" | "ALREADY_CLOSED" | "BILL_NOT_EDITABLE" | "APPROVAL_PENDING" | "APPROVAL_REQUIRED" | "APPROVAL_INVALID" | "APPROVAL_EXPIRED" | "APPROVAL_USED" | "APPROVAL_MISMATCH" | "APPROVAL_PIN_LOCKED" | "CHECKOUT_RULE" | "PRODUCT_CODE_TAKEN" | "PRODUCT_IN_USE" | "PRODUCT_UNIT_LOCKED" | "STOCK_INSUFFICIENT" | "PERFORMER_REQUIRED" | "CLINICAL_CONSENT_REQUIRED" | "CLINICAL_RECORD_LOCKED" | "CASH_SESSION_REQUIRED" | "CASH_SESSION_OPEN" | "DEPOSIT_ALREADY_TAKEN" | "NOT_A_DEMO_TENANT" | "NOT_A_RENTAL_TENANT" | "DEMO_PREREQUISITE_MISSING" | "PROMPTPAY_NOT_CONFIGURED" | "TAX_NOT_REGISTERED" | "TWO_FACTOR_REQUIRED" | "TWO_FACTOR_INVALID" | "EMAIL_NOT_VERIFIED" | "IMPORT_INVALID" | "CHANNEL_NOT_CONFIGURED" | "AI_NOT_CONFIGURED" | "AI_TEST_LIMIT_REACHED" | "AI_UNAVAILABLE" | "CHANNEL_VERIFY_FAILED" | "CANCELLATION_WINDOW_PASSED" | "LIFF_LINK_FAILED" | "ONLINE_BOOKING_DISABLED" | "WALK_IN_DISABLED" | "CONSENT_REQUIRED" | "TERMS_NOT_ACCEPTED" | "ATTACHMENTS_REQUIRED" | "TEMPLATE_INVALID" | "PAY_TERMS_REQUIRED" | "PAYMENT_FAILED" | "SUBSCRIPTION_REQUIRED" | "IP_NOT_ALLOWED" | "INTERNAL";
+                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "MODULE_DISABLED" | "PLAN_LIMIT_REACHED" | "PLAN_FEATURE_REQUIRED" | "TENANT_REQUIRED" | "TENANT_ACCESS_DENIED" | "NOT_FOUND" | "CONFLICT" | "APPOINTMENT_SLOT_TAKEN" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "VERSION_MISMATCH" | "SETTINGS_CHANGED" | "INVITE_INVALID" | "INVITE_EXPIRED" | "INVITE_ALREADY_ACCEPTED" | "TURNSTILE_FAILED" | "RULE_INVALID" | "ANONYMITY_THRESHOLD" | "RATE_LIMITED" | "INVALID_TRANSITION" | "SLOT_NOT_BOOKABLE" | "PACKAGE_NOT_USABLE" | "IF_MATCH_REQUIRED" | "PIN_INVALID" | "ISSUE_PIN_REQUIRED" | "ISSUE_PIN_WRONG" | "PERIOD_CLOSED" | "RECORD_LOCKED" | "LEDGER_PENDING" | "CLOSE_BLOCKED" | "ALREADY_CLOSED" | "BILL_NOT_EDITABLE" | "APPROVAL_PENDING" | "APPROVAL_REQUIRED" | "APPROVAL_INVALID" | "APPROVAL_EXPIRED" | "APPROVAL_USED" | "APPROVAL_MISMATCH" | "APPROVAL_PIN_LOCKED" | "CHECKOUT_RULE" | "PRODUCT_CODE_TAKEN" | "PRODUCT_IN_USE" | "PRODUCT_UNIT_LOCKED" | "STOCK_INSUFFICIENT" | "PERFORMER_REQUIRED" | "CLINICAL_CONSENT_REQUIRED" | "CLINICAL_RECORD_LOCKED" | "CASH_SESSION_REQUIRED" | "CASH_SESSION_OPEN" | "DEPOSIT_ALREADY_TAKEN" | "NOT_A_DEMO_TENANT" | "NOT_A_RENTAL_TENANT" | "DEMO_PREREQUISITE_MISSING" | "PROMPTPAY_NOT_CONFIGURED" | "TAX_NOT_REGISTERED" | "TWO_FACTOR_REQUIRED" | "TWO_FACTOR_INVALID" | "EMAIL_NOT_VERIFIED" | "SETUP_INCOMPLETE" | "IMPORT_INVALID" | "CHANNEL_NOT_CONFIGURED" | "AI_NOT_CONFIGURED" | "AI_TEST_LIMIT_REACHED" | "AI_UNAVAILABLE" | "CHANNEL_VERIFY_FAILED" | "CANCELLATION_WINDOW_PASSED" | "LIFF_LINK_FAILED" | "ONLINE_BOOKING_DISABLED" | "WALK_IN_DISABLED" | "CONSENT_REQUIRED" | "TERMS_NOT_ACCEPTED" | "ATTACHMENTS_REQUIRED" | "TEMPLATE_INVALID" | "PAY_TERMS_REQUIRED" | "PAYMENT_FAILED" | "SUBSCRIPTION_REQUIRED" | "IP_NOT_ALLOWED" | "INTERNAL";
                 message: string;
                 details?: unknown;
                 requestId: string;

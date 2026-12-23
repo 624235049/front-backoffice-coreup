@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { ShopDetails } from '@/features/accounting/components/shop-details';
 import { ShopPicker } from '@/features/accounting/components/shop-picker';
 import {
+  type AiTierKey,
   type Invoice,
   type TenantRow,
   useAddons,
@@ -26,7 +27,14 @@ import {
 import { formatMoney, parseBahtToMinor, useIntlLocale, usePlanLabel } from '../format';
 import { TOKENS_PER_MESSAGE, tokensText } from '../tokens';
 
-type Line = { description: string; quantity: string; price: string; note: string };
+type Line = {
+  description: string;
+  quantity: string;
+  price: string;
+  note: string;
+  /** the AI package this line sells: paying the bill switches it on */
+  aiTier?: AiTierKey;
+};
 const blank = (): Line => ({ description: '', quantity: '1', price: '', note: '' });
 const PRESETS = ['move', 'setup', 'dev'] as const;
 const MAX_LINES = 100;
@@ -93,6 +101,7 @@ export function OtherInvoiceDialog({
           quantity: String(l.quantity),
           price: String(l.unitMinor / 100),
           note: l.note ?? '',
+          aiTier: l.aiTier,
         }))
       : [blank()],
   );
@@ -122,12 +131,16 @@ export function OtherInvoiceDialog({
       return next;
     });
   // a chip fills the first still-empty line, else adds one (so a half-typed form is never overwritten)
-  const add = (item: { description: string; price?: number }) =>
-    setLines((all) => {
+  const add = (item: { description: string; price?: number; aiTier?: AiTierKey }) =>
+    setLines((before) => {
+      // one AI package a bill: another one takes its place
+      const kept = item.aiTier ? before.filter((l) => !l.aiTier) : before;
+      const all = kept.length > 0 ? kept : [blank()];
       const filled: Line = {
         ...blank(),
         description: item.description,
         price: item.price === undefined ? '' : String(item.price / 100),
+        aiTier: item.aiTier,
       };
       const empty = all.findIndex((l) => l.description.trim() === '' && l.price.trim() === '');
       if (empty >= 0) return all.map((l, n) => (n === empty ? filled : l));
@@ -139,7 +152,13 @@ export function OtherInvoiceDialog({
   const topupTokens = ai
     ? tokensText(ai.topupMessages * TOKENS_PER_MESSAGE, locale, (m) => t('aiChat.million', { n: m }))
     : '';
-  const chips: { key: string; label: string; description: string; price?: number }[] = [
+  const chips: {
+    key: string;
+    label: string;
+    description: string;
+    price?: number;
+    aiTier?: AiTierKey;
+  }[] = [
     ...PRESETS.map((k) => ({
       key: `preset-${k}`,
       label: t(`otherInvoice.presetList.${k}`),
@@ -152,8 +171,9 @@ export function OtherInvoiceDialog({
           ...ai.tiers.map((x) => ({
             key: `ai-${x.key}`,
             label: t('otherInvoice.chips.aiMonthly', { name: x.th.name }),
-            description: t('otherInvoice.chips.aiMonthly', { name: x.th.name }),
+            description: x.th.name,
             price: x.monthlyMinor,
+            aiTier: x.key,
           })),
           {
             key: 'ai-topup',
@@ -188,6 +208,7 @@ export function OtherInvoiceDialog({
         quantity: p.quantity,
         unitMinor: p.unitMinor,
         ...(l.note.trim() ? { note: l.note.trim() } : {}),
+        ...(l.aiTier ? { aiTier: l.aiTier } : {}),
       };
     });
     const onSuccess = (res: { data: Invoice }) => {
@@ -280,6 +301,7 @@ export function OtherInvoiceDialog({
                     id={`other-desc-${i}`}
                     maxLength={200}
                     value={l.description}
+                    readOnly={l.aiTier !== undefined}
                     placeholder={t('otherInvoice.descriptionPlaceholder')}
                     onChange={(e) => setLine(i, { description: e.target.value })}
                   />
@@ -291,6 +313,7 @@ export function OtherInvoiceDialog({
                       id={`other-qty-${i}`}
                       inputMode="decimal"
                       value={l.quantity}
+                      readOnly={l.aiTier !== undefined}
                       onChange={(e) => setLine(i, { quantity: e.target.value })}
                     />
                   </div>
@@ -314,6 +337,9 @@ export function OtherInvoiceDialog({
                     onChange={(e) => setLine(i, { note: e.target.value })}
                   />
                 </div>
+                {l.aiTier ? (
+                  <p className="text-xs text-muted-foreground">{t('otherInvoice.aiNote')}</p>
+                ) : null}
                 <p className="text-right text-sm text-muted-foreground" data-testid="line-total">
                   {t('otherInvoice.lineTotal')}:{' '}
                   {p === undefined || typeof p === 'string' ? '–' : formatMoney(lineTotal(p), locale)}
