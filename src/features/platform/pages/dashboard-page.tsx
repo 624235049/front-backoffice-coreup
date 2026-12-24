@@ -31,7 +31,8 @@ import { type Overview, useOverview } from '../api';
 import { SlipUsageCard } from '../components/slip-usage-card';
 import { formatDate, formatMoney, useIntlLocale } from '../format';
 
-type Shop = Overview['paying'][number];
+/** a row of the money table; `periodEnd` null = counted as revenue because it is at work, nothing paid yet */
+type Shop = Omit<Overview['paying'][number], 'periodEnd'> & { periodEnd: string | null };
 type ActivityKey = 'total' | 'bookings7d' | 'bills7d' | 'chats7d' | 'logins7d';
 const COLS = ['bookings7d', 'bills7d', 'chats7d', 'logins7d'] as const;
 const WIN_KEYS = ['bookings7d', 'bills7d', 'chats7d'] as const;
@@ -39,7 +40,7 @@ const WIN_KEYS = ['bookings7d', 'bills7d', 'chats7d'] as const;
 const MRR_GOAL_MINOR = 5_000_000;
 const PAYING_GOAL = 20;
 
-const work = (s: Omit<Shop, 'periodEnd' | 'startingUp'>) => s.bookings7d + s.bills7d + s.chats7d + s.logins7d;
+const work = (s: Pick<Shop, (typeof COLS)[number]>) => s.bookings7d + s.bills7d + s.chats7d + s.logins7d;
 
 export function DashboardPage() {
   const { t } = useTranslation('platform');
@@ -75,6 +76,17 @@ export function DashboardPage() {
           const callToday = o.trials.filter((s) => s.callToday);
           const quiet = o.trials.filter((s) => s.quiet);
           const busyTrials = o.trials.filter((s) => work(s) > 0).length;
+          // every shop that makes up the monthly revenue: the ones that paid, and the ones at work that have not yet
+          const counted: Shop[] = [
+            ...o.paying,
+            ...[...o.lapsed, ...o.trials]
+              .filter((s) => s.revenue)
+              .map((s) => ({ ...s, periodEnd: null, startingUp: false })),
+          ];
+          const unpaid = counted.reduce(
+            (a, s) => a + (s.revenue?.paid === false ? s.revenue.monthlyMinor : 0),
+            0,
+          );
           const wins = [
             ...o.paying.map((s) => ({ ...s, trial: false })),
             ...o.trials.map((s) => ({ ...s, trial: true })),
@@ -131,7 +143,14 @@ export function DashboardPage() {
                       icon={TrendingUp}
                       label={t('dashboard.mrr')}
                       value={money(r.mrrMinor)}
-                      hint={t('dashboard.mrrHint')}
+                      hint={
+                        unpaid > 0
+                          ? t('dashboard.mrrSplit', {
+                              paid: money(r.mrrMinor - unpaid),
+                              unpaid: money(unpaid),
+                            })
+                          : t('dashboard.mrrHint')
+                      }
                     />
                     <Kpi
                       icon={Banknote}
@@ -211,11 +230,11 @@ export function DashboardPage() {
                 </Section>
               </div>
 
-              <Section icon={Store} title={t('dashboard.payingTitle')} count={o.paying.length}>
-                {o.paying.length === 0 ? (
+              <Section icon={Store} title={t('dashboard.payingTitle')} count={counted.length}>
+                {counted.length === 0 ? (
                   <Empty>{t('dashboard.payingEmpty')}</Empty>
                 ) : (
-                  <PayingTable rows={o.paying} />
+                  <PayingTable rows={counted} />
                 )}
               </Section>
 
@@ -493,6 +512,8 @@ function PayingTable({ rows }: { rows: Shop[] }) {
   const [sort, setSort] = useState<ActivityKey>('total');
   const value = (s: Shop) => (sort === 'total' ? work(s) : s[sort]);
   const sorted = rows.toSorted((a, b) => value(b) - value(a) || a.name.localeCompare(b.name));
+  // the server leaves the money out for everyone but the owner
+  const showMoney = rows.some((s) => s.revenue);
   const head = (k: ActivityKey, label: string) => (
     <TableHead key={k} className="text-right">
       <button
@@ -512,6 +533,7 @@ function PayingTable({ rows }: { rows: Shop[] }) {
         <TableHeader>
           <TableRow>
             <TableHead>{t('dashboard.col.shop')}</TableHead>
+            {showMoney ? <TableHead className="text-right">{t('dashboard.col.monthly')}</TableHead> : null}
             <TableHead>{t('dashboard.col.paidTo')}</TableHead>
             {COLS.map((k) => head(k, t(`dashboard.col.${k}`)))}
             {head('total', t('dashboard.col.total'))}
@@ -535,7 +557,23 @@ function PayingTable({ rows }: { rows: Shop[] }) {
                   </div>
                 </div>
               </TableCell>
-              <TableCell className="whitespace-nowrap">{formatDate(s.periodEnd, locale)}</TableCell>
+              {showMoney ? (
+                <TableCell className="whitespace-nowrap text-right tabular-nums">
+                  {s.revenue ? formatMoney(s.revenue.monthlyMinor, locale) : null}
+                  {s.revenue?.aiMinor ? (
+                    <div className="text-xs text-muted-foreground">
+                      {t('dashboard.withAi', { value: formatMoney(s.revenue.aiMinor, locale) })}
+                    </div>
+                  ) : null}
+                </TableCell>
+              ) : null}
+              <TableCell className="whitespace-nowrap">
+                {s.periodEnd ? (
+                  formatDate(s.periodEnd, locale)
+                ) : (
+                  <Badge variant="warning">{t('dashboard.notPaidYet')}</Badge>
+                )}
+              </TableCell>
               {COLS.map((k) => (
                 <TableCell key={k} className="text-right tabular-nums">
                   {s[k].toLocaleString(locale)}

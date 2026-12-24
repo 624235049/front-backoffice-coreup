@@ -1180,6 +1180,13 @@ export interface paths {
                                                 tripBeforeDays?: number;
                                                 shipBeforeDays?: number;
                                                 returnPostDays?: number;
+                                                feeAreas?: {
+                                                    id: string;
+                                                    name: string;
+                                                    places: string | null;
+                                                    feeMinor: number;
+                                                }[];
+                                                roundTrip?: boolean;
                                             }[];
                                             returnPostDays: number;
                                             marginDays: number;
@@ -10486,7 +10493,7 @@ export interface paths {
                                     };
                                 };
                                 revenue: {
-                                    /** @description paying shops only (see `paying`): plan price (yearly / 12) + active AI add-on fee */
+                                    /** @description the sum of `revenue.monthlyMinor` of every shop listed in `paying`, `lapsed` and `trials`: shops that paid, and shops really at work */
                                     mrrMinor: number;
                                     engagementThisMonthMinor: number;
                                     invoicedThisMonthMinor: number;
@@ -10515,6 +10522,15 @@ export interface paths {
                                     chats7d: number;
                                     /** @description members who logged in within 7 days */
                                     logins7d: number;
+                                    /** @description null = not counted in `revenue.mrrMinor`, or the caller lacks `platform:revenue` */
+                                    revenue: {
+                                        /** @description package (yearly / 12) + AI package + monthly service agreements */
+                                        monthlyMinor: number;
+                                        /** @description the AI package part of `monthlyMinor` */
+                                        aiMinor: number;
+                                        /** @description false = at work in the system but has not paid yet (free trial, or late) */
+                                        paid: boolean;
+                                    } | null;
                                     periodEnd: string;
                                     /** @description no work in 14 days yet, and it paid a getting-started invoice (engagement or a one-off setup line) */
                                     startingUp: boolean;
@@ -10531,6 +10547,15 @@ export interface paths {
                                     chats7d: number;
                                     /** @description members who logged in within 7 days */
                                     logins7d: number;
+                                    /** @description null = not counted in `revenue.mrrMinor`, or the caller lacks `platform:revenue` */
+                                    revenue: {
+                                        /** @description package (yearly / 12) + AI package + monthly service agreements */
+                                        monthlyMinor: number;
+                                        /** @description the AI package part of `monthlyMinor` */
+                                        aiMinor: number;
+                                        /** @description false = at work in the system but has not paid yet (free trial, or late) */
+                                        paid: boolean;
+                                    } | null;
                                     periodEnd: string | null;
                                 }[];
                                 trials: {
@@ -10545,6 +10570,15 @@ export interface paths {
                                     chats7d: number;
                                     /** @description members who logged in within 7 days */
                                     logins7d: number;
+                                    /** @description null = not counted in `revenue.mrrMinor`, or the caller lacks `platform:revenue` */
+                                    revenue: {
+                                        /** @description package (yearly / 12) + AI package + monthly service agreements */
+                                        monthlyMinor: number;
+                                        /** @description the AI package part of `monthlyMinor` */
+                                        aiMinor: number;
+                                        /** @description false = at work in the system but has not paid yet (free trial, or late) */
+                                        paid: boolean;
+                                    } | null;
                                     trialEndsOn: string | null;
                                     daysLeft: number | null;
                                     /** @description worked in the last 7 days and the trial ends within 7 days */
@@ -75095,6 +75129,14 @@ export interface paths {
                                         trip: {
                                             pickupBeforeDays: number;
                                             returnAfterDays: number;
+                                        } | null;
+                                        area: {
+                                            optionId: string;
+                                            optionName: string;
+                                            id: string;
+                                            name: string;
+                                            places: string | null;
+                                            trips: 1 | 2;
                                         } | null;
                                     }[];
                                     shipOption: string | null;
@@ -149782,6 +149824,21 @@ export interface paths {
                                             tripBeforeDays?: number;
                                             shipBeforeDays?: number;
                                             returnPostDays?: number;
+                                            feeAreas?: {
+                                                id: string;
+                                                name: string;
+                                                places: string | null;
+                                                feeMinor: number;
+                                            }[];
+                                            roundTrip?: boolean;
+                                            area?: {
+                                                optionId: string;
+                                                optionName: string;
+                                                id: string;
+                                                name: string;
+                                                places: string | null;
+                                                trips: 1 | 2;
+                                            };
                                         }[];
                                         returnPostDays: number;
                                         marginDays: number;
@@ -150961,6 +151018,14 @@ export interface paths {
                                     trip: {
                                         pickupBeforeDays: number;
                                         returnAfterDays: number;
+                                    } | null;
+                                    area: {
+                                        optionId: string;
+                                        optionName: string;
+                                        id: string;
+                                        name: string;
+                                        places: string | null;
+                                        trips: 1 | 2;
                                     } | null;
                                 }[];
                                 shipOption: string | null;
