@@ -1279,7 +1279,7 @@
       "tier": {
         "sales": "แพ็กเกจ AI Sales",
         "booking": "แพ็กเกจ AI Booking",
-        "salesBooking": "แพ็กเกจ AI Sales + AI Booking",
+        "salesBooking": "แพ็กเกจ AI All-in-One",
         "bookingPro": "แพ็กเกจ AI Booking Pro"
       },
       "tiersHint": "แพ็กเกจ AI แต่ละตัว: ราคา ข้อความต่อเดือน และฟีเจอร์ที่ร้านเห็นในหน้าซื้อ",

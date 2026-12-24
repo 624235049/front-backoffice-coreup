@@ -1280,7 +1280,7 @@
       "tier": {
         "sales": "AI Sales package",
         "booking": "AI Booking package",
-        "salesBooking": "AI Sales + AI Booking package",
+        "salesBooking": "AI All-in-One package",
         "bookingPro": "AI Booking Pro package"
       },
       "tiersHint": "The AI packages: price, messages a month and the features the shop sees when buying",
