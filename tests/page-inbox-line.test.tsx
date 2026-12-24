@@ -7,6 +7,7 @@ import { ApiError } from '@/lib/api';
 const h = vi.hoisted(() => ({
   send: vi.fn(),
   review: vi.fn(),
+  reviewOn: true,
   retry: vi.fn(),
   read: vi.fn(),
   patch: vi.fn(),
@@ -54,6 +55,7 @@ vi.mock('@/features/page-inbox/api', async (orig) => ({
   ...(await orig<typeof PageApi>()),
   useSendLine: () => ({ mutate: h.send, isPending: false }),
   reviewDraft: h.review,
+  usePageStatus: () => ({ data: { settings: { assist: { review: h.reviewOn, suggest: false } } } }),
   useSendMessage: () => ({ mutate: h.send, isPending: false }),
   checkDraft: async () => [],
   useRetryLine: () => ({ mutate: h.retry, isPending: false }),
@@ -295,6 +297,21 @@ describe('the LINE reply box', () => {
     await waitFor(() => expect(h.send).toHaveBeenCalledTimes(1));
     expect(h.review.mock.calls[0]?.[0]).toMatchObject({ conversationId: 'c1', text: 'สวัสดีค่ะ' });
     expect(h.send.mock.calls[0]?.[0]).toMatchObject({ id: 'c1', text: 'สวัสดีค่ะ', images: [] });
+  });
+
+  it('the AI check switched off (as it starts): the reply goes out as typed, nobody asks the AI', async () => {
+    h.reviewOn = false;
+    try {
+      render(
+        <LineComposer detail={detail({ freeReplyUntil: new Date(Date.now() + 40_000).toISOString() })} />,
+      );
+      type('สวัสดีค่ะ');
+      fireEvent.click(screen.getByTestId('send-button'));
+      await waitFor(() => expect(h.send).toHaveBeenCalledTimes(1));
+      expect(h.review).not.toHaveBeenCalled();
+    } finally {
+      h.reviewOn = true;
+    }
   });
 
   it('the AI found issues: nothing is sent; the rewrite, as typed, or edit by hand', async () => {

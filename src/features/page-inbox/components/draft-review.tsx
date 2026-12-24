@@ -2,7 +2,7 @@ import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { type DraftReview, type PageDetail, reviewDraft } from '../api';
+import { type DraftReview, type PageDetail, reviewDraft, usePageStatus } from '../api';
 
 /** the server gives up on the model at 5 s; past this the browser stops waiting too and sends */
 const WAIT_MS = 6_000;
@@ -12,11 +12,13 @@ type Go = (text: string, confirmed: boolean) => void;
 type Found = { text: string; review: DraftReview; go: Go };
 
 /**
- * Claude checks every reply before it goes out: ok → `go` at once, issues → `found` (shown by {@link DraftReviewPanel}).
+ * With "AI ตรวจข้อความก่อนส่ง" on (settings, off by default) Claude checks every reply before it goes out: ok → `go` at once,
+ * issues → `found` (shown by {@link DraftReviewPanel}). Off = the reply goes out as typed.
  * A failed or slow check never blocks the team: it sends and warns in the console.
  */
 export function useDraftReview(detail: PageDetail) {
   const c = detail.conversation;
+  const on = usePageStatus().data?.settings.assist.review === true;
   const [checking, setChecking] = useState(false);
   const [found, setFound] = useState<Found | null>(null);
 
@@ -25,6 +27,7 @@ export function useDraftReview(detail: PageDetail) {
 
   const check = async (text: string, go: Go) => {
     setFound(null);
+    if (!on) return go(text, false);
     setChecking(true);
     const context = detail.messages
       .filter((m) => m.text)

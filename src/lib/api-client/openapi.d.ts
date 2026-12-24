@@ -24028,6 +24028,13 @@ export interface paths {
                                         /** @default false */
                                         enabled: boolean;
                                     };
+                                    /** @default {} */
+                                    assist: {
+                                        /** @default false */
+                                        review: boolean;
+                                        /** @default false */
+                                        suggest: boolean;
+                                    };
                                 };
                                 webhookUrl: string;
                                 conversations: number;
@@ -24181,6 +24188,13 @@ export interface paths {
                                     autoFollowUp: {
                                         /** @default false */
                                         enabled: boolean;
+                                    };
+                                    /** @default {} */
+                                    assist: {
+                                        /** @default false */
+                                        review: boolean;
+                                        /** @default false */
+                                        suggest: boolean;
                                     };
                                 };
                                 webhookUrl: string;
@@ -24426,6 +24440,8 @@ export interface paths {
                         autoReplyEnabled?: boolean;
                         autoReplyMaxPerDay?: number;
                         autoFollowUpEnabled?: boolean;
+                        reviewEnabled?: boolean;
+                        suggestEnabled?: boolean;
                     };
                 };
             };
@@ -24466,6 +24482,13 @@ export interface paths {
                                     autoFollowUp: {
                                         /** @default false */
                                         enabled: boolean;
+                                    };
+                                    /** @default {} */
+                                    assist: {
+                                        /** @default false */
+                                        review: boolean;
+                                        /** @default false */
+                                        suggest: boolean;
                                     };
                                 };
                                 webhookUrl: string;
@@ -29646,6 +29669,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 planName: string | null;
                                 periodStart: string | null;
@@ -30199,6 +30223,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 planName: string | null;
                                 periodStart: string | null;
@@ -30401,6 +30426,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 planName: string | null;
                                 periodStart: string | null;
@@ -30720,6 +30746,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 planName: string | null;
                                 periodStart: string | null;
@@ -31045,6 +31072,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 planName: string | null;
                                 periodStart: string | null;
@@ -31240,6 +31268,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 planName: string | null;
                                 periodStart: string | null;
@@ -31578,6 +31607,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 planName: string | null;
                                 periodStart: string | null;
@@ -31771,6 +31801,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 planName: string | null;
                                 periodStart: string | null;
@@ -31963,6 +31994,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 planName: string | null;
                                 periodStart: string | null;
@@ -65469,6 +65501,7 @@ export interface paths {
                                         checkedAt: string;
                                         /** @enum {string} */
                                         method?: "basic";
+                                        earlierMinor?: number;
                                     } | null;
                                     payInFull?: boolean;
                                     securityMinor?: number;
@@ -65717,6 +65750,7 @@ export interface paths {
                                         checkedAt: string;
                                         /** @enum {string} */
                                         method?: "basic";
+                                        earlierMinor?: number;
                                     } | null;
                                     payInFull?: boolean;
                                     securityMinor?: number;
@@ -65932,6 +65966,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -66032,6 +66067,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -66132,6 +66168,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -66233,6 +66270,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -66333,6 +66371,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -66723,6 +66762,7 @@ export interface paths {
                                         checkedAt: string;
                                         /** @enum {string} */
                                         method?: "basic";
+                                        earlierMinor?: number;
                                     } | null;
                                     payInFull?: boolean;
                                     securityMinor?: number;
@@ -66948,6 +66988,7 @@ export interface paths {
                                         checkedAt: string;
                                         /** @enum {string} */
                                         method?: "basic";
+                                        earlierMinor?: number;
                                     } | null;
                                     payInFull?: boolean;
                                     securityMinor?: number;
@@ -67176,6 +67217,7 @@ export interface paths {
                                         checkedAt: string;
                                         /** @enum {string} */
                                         method?: "basic";
+                                        earlierMinor?: number;
                                     } | null;
                                     payInFull?: boolean;
                                     securityMinor?: number;
@@ -67758,6 +67800,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -68446,6 +68489,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -71564,6 +71608,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -71805,6 +71850,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -72046,6 +72092,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -72287,6 +72334,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -72528,6 +72576,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -72769,6 +72818,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -73010,6 +73060,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -73251,6 +73302,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -73492,6 +73544,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -73877,6 +73930,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -75215,6 +75269,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -75480,6 +75535,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -75967,6 +76023,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -76508,6 +76565,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -77454,6 +77512,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -77826,6 +77885,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -78584,6 +78644,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -78852,7 +78913,7 @@ export interface paths {
                     offset?: number | null;
                     limit?: number;
                     active?: "true" | "false" | "all";
-                    sort?: "rentals";
+                    sort?: "rentals" | "newest" | "code" | "price" | "priceDesc";
                     stock?: "all" | "ready" | "rented" | "care";
                 };
                 header?: never;
@@ -78957,6 +79018,7 @@ export interface paths {
                                             key: string;
                                             label: string;
                                             categoryIds: string[];
+                                            itemIds?: string[];
                                             required: boolean;
                                         }[];
                                     } | null;
@@ -79232,6 +79294,7 @@ export interface paths {
                                     key: string;
                                     label: string;
                                     categoryIds: string[];
+                                    itemIds?: string[];
                                     required: boolean;
                                     items: {
                                         id: string;
@@ -86136,6 +86199,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             payInFull?: boolean;
                                             securityMinor?: number;
@@ -86909,6 +86973,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -87291,6 +87356,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         payInFull?: boolean;
                                         securityMinor?: number;
@@ -122474,6 +122540,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 shipTo: {
                                     name: string;
@@ -129680,6 +129747,7 @@ export interface paths {
                                             checkedAt: string;
                                             /** @enum {string} */
                                             method?: "basic";
+                                            earlierMinor?: number;
                                         } | null;
                                         rejectReason: string | null;
                                         /** @enum {string} */
@@ -131957,6 +132025,7 @@ export interface paths {
                                                 checkedAt: string;
                                                 /** @enum {string} */
                                                 method?: "basic";
+                                                earlierMinor?: number;
                                             } | null;
                                             rejectReason: string | null;
                                             /** @enum {string} */
@@ -132164,6 +132233,7 @@ export interface paths {
                                         checkedAt: string;
                                         /** @enum {string} */
                                         method?: "basic";
+                                        earlierMinor?: number;
                                     } | null;
                                     rejectReason: string | null;
                                     /** @enum {string} */
@@ -132411,6 +132481,7 @@ export interface paths {
                                         checkedAt: string;
                                         /** @enum {string} */
                                         method?: "basic";
+                                        earlierMinor?: number;
                                     } | null;
                                     rejectReason: string | null;
                                     /** @enum {string} */
@@ -133046,6 +133117,7 @@ export interface paths {
                                         checkedAt: string;
                                         /** @enum {string} */
                                         method?: "basic";
+                                        earlierMinor?: number;
                                     } | null;
                                     rejectReason: string | null;
                                     /** @enum {string} */
@@ -133276,6 +133348,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 rejectReason: string | null;
                                 /** @enum {string} */
@@ -133492,6 +133565,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 rejectReason: string | null;
                                 /** @enum {string} */
@@ -133704,6 +133778,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 rejectReason: string | null;
                                 /** @enum {string} */
@@ -133909,6 +133984,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 rejectReason: string | null;
                                 /** @enum {string} */
@@ -134125,6 +134201,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 rejectReason: string | null;
                                 /** @enum {string} */
@@ -134337,6 +134414,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 rejectReason: string | null;
                                 /** @enum {string} */
@@ -134906,6 +134984,7 @@ export interface paths {
                                     checkedAt: string;
                                     /** @enum {string} */
                                     method?: "basic";
+                                    earlierMinor?: number;
                                 } | null;
                                 rejectReason: string | null;
                                 /** @enum {string} */
@@ -150160,6 +150239,7 @@ export interface paths {
                                                     key: string;
                                                     label: string;
                                                     categoryIds: string[];
+                                                    itemIds?: string[];
                                                     required: boolean;
                                                 }[];
                                             };
@@ -156368,6 +156448,7 @@ export interface paths {
                                         checkedAt: string;
                                         /** @enum {string} */
                                         method?: "basic";
+                                        earlierMinor?: number;
                                     } | null;
                                     payInFull?: boolean;
                                     securityMinor?: number;
@@ -156801,6 +156882,7 @@ export interface paths {
                                         checkedAt: string;
                                         /** @enum {string} */
                                         method?: "basic";
+                                        earlierMinor?: number;
                                     } | null;
                                     payInFull?: boolean;
                                     securityMinor?: number;
@@ -156993,6 +157075,7 @@ export interface paths {
                                         checkedAt: string;
                                         /** @enum {string} */
                                         method?: "basic";
+                                        earlierMinor?: number;
                                     } | null;
                                     payInFull?: boolean;
                                     securityMinor?: number;
@@ -157178,6 +157261,7 @@ export interface paths {
                                         checkedAt: string;
                                         /** @enum {string} */
                                         method?: "basic";
+                                        earlierMinor?: number;
                                     } | null;
                                     payInFull?: boolean;
                                     securityMinor?: number;
@@ -158390,6 +158474,7 @@ export interface paths {
                                                 key: string;
                                                 label: string;
                                                 categoryIds: string[];
+                                                itemIds?: string[];
                                                 required: boolean;
                                             }[];
                                         };
@@ -158623,6 +158708,7 @@ export interface paths {
                                             key: string;
                                             label: string;
                                             categoryIds: string[];
+                                            itemIds?: string[];
                                             required: boolean;
                                         }[];
                                     };
@@ -158755,6 +158841,7 @@ export interface paths {
                                     key: string;
                                     label: string;
                                     categoryIds: string[];
+                                    itemIds?: string[];
                                     required: boolean;
                                     items: {
                                         id: string;
@@ -158849,6 +158936,7 @@ export interface paths {
                                                     key: string;
                                                     label: string;
                                                     categoryIds: string[];
+                                                    itemIds?: string[];
                                                     required: boolean;
                                                 }[];
                                             };
@@ -180397,6 +180485,7 @@ export interface paths {
                                 id: string;
                                 categoryId: string | null;
                                 categoryName: string | null;
+                                extraCategoryIds: string[];
                                 name: string;
                                 description: string | null;
                                 durationMin: number;
@@ -180545,6 +180634,7 @@ export interface paths {
                                         key: string;
                                         label: string;
                                         categoryIds: string[];
+                                        itemIds?: string[];
                                         required: boolean;
                                     }[];
                                 } | null;
@@ -180655,6 +180745,8 @@ export interface paths {
                     "application/json": {
                         name: string;
                         categoryId?: string | null;
+                        /** @default [] */
+                        extraCategoryIds?: string[];
                         description?: string | null;
                         durationMin: number;
                         /** @default 0 */
@@ -180825,6 +180917,7 @@ export interface paths {
                                 key: string;
                                 label: string;
                                 categoryIds: string[];
+                                itemIds?: string[];
                                 required: boolean;
                             }[];
                         } | null;
@@ -180843,6 +180936,7 @@ export interface paths {
                                 id: string;
                                 categoryId: string | null;
                                 categoryName: string | null;
+                                extraCategoryIds: string[];
                                 name: string;
                                 description: string | null;
                                 durationMin: number;
@@ -180991,6 +181085,7 @@ export interface paths {
                                         key: string;
                                         label: string;
                                         categoryIds: string[];
+                                        itemIds?: string[];
                                         required: boolean;
                                     }[];
                                 } | null;
@@ -181111,6 +181206,7 @@ export interface paths {
                                 id: string;
                                 categoryId: string | null;
                                 categoryName: string | null;
+                                extraCategoryIds: string[];
                                 name: string;
                                 description: string | null;
                                 durationMin: number;
@@ -181259,6 +181355,7 @@ export interface paths {
                                         key: string;
                                         label: string;
                                         categoryIds: string[];
+                                        itemIds?: string[];
                                         required: boolean;
                                     }[];
                                 } | null;
@@ -181473,6 +181570,7 @@ export interface paths {
                     "application/json": {
                         name?: string;
                         categoryId?: string | null;
+                        extraCategoryIds?: string[];
                         description?: string | null;
                         durationMin?: number;
                         bufferMin?: number;
@@ -181619,6 +181717,7 @@ export interface paths {
                                 key: string;
                                 label: string;
                                 categoryIds: string[];
+                                itemIds?: string[];
                                 required: boolean;
                             }[];
                         } | null;
@@ -181639,6 +181738,7 @@ export interface paths {
                                 id: string;
                                 categoryId: string | null;
                                 categoryName: string | null;
+                                extraCategoryIds: string[];
                                 name: string;
                                 description: string | null;
                                 durationMin: number;
@@ -181787,6 +181887,7 @@ export interface paths {
                                         key: string;
                                         label: string;
                                         categoryIds: string[];
+                                        itemIds?: string[];
                                         required: boolean;
                                     }[];
                                 } | null;
@@ -182036,6 +182137,7 @@ export interface paths {
                                 id: string;
                                 categoryId: string | null;
                                 categoryName: string | null;
+                                extraCategoryIds: string[];
                                 name: string;
                                 description: string | null;
                                 durationMin: number;
@@ -182184,6 +182286,7 @@ export interface paths {
                                         key: string;
                                         label: string;
                                         categoryIds: string[];
+                                        itemIds?: string[];
                                         required: boolean;
                                     }[];
                                 } | null;
@@ -182313,6 +182416,7 @@ export interface paths {
                                 id: string;
                                 categoryId: string | null;
                                 categoryName: string | null;
+                                extraCategoryIds: string[];
                                 name: string;
                                 description: string | null;
                                 durationMin: number;
@@ -182461,6 +182565,7 @@ export interface paths {
                                         key: string;
                                         label: string;
                                         categoryIds: string[];
+                                        itemIds?: string[];
                                         required: boolean;
                                     }[];
                                 } | null;

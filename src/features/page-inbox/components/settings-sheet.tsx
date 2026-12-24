@@ -40,7 +40,7 @@ function Setting({
   );
 }
 
-/** The owner's side: what is connected, what to paste in the Meta dashboard, "sync now" and the two automatic switches (both OFF by default). */
+/** The owner's side: what is connected, what to paste in the Meta dashboard, "sync now" and the automatic switches and the AI helpers (all OFF by default). */
 export function SettingsSheet({
   open,
   onOpenChange,
@@ -156,6 +156,22 @@ export function SettingsSheet({
                 disabled={patch.isPending}
                 onChange={(v) => save({ autoFollowUpEnabled: v })}
                 testId="switch-auto-followup"
+              />
+              <Setting
+                label={t('settings.review')}
+                hint={t('settings.reviewHint')}
+                checked={s.assist.review}
+                disabled={patch.isPending}
+                onChange={(v) => save({ reviewEnabled: v })}
+                testId="switch-review"
+              />
+              <Setting
+                label={t('settings.suggest')}
+                hint={t('settings.suggestHint')}
+                checked={s.assist.suggest}
+                disabled={patch.isPending}
+                onChange={(v) => save({ suggestEnabled: v })}
+                testId="switch-suggest"
               />
             </>
           ) : (
