@@ -1,6 +1,6 @@
 # CI for the CoreUp-team back office (standalone pnpm project, repo root = this directory).
 # Runs on PRs and on the pushes Railway deploys from; enable "Wait for CI" on the Railway service so
-# a red run blocks the deployment (main -> staging, tag v* / branch production -> production).
+# a red run blocks the deployment (branch deploy_production = the live system; develop never deploys).
 # This workflow does not deploy anything and holds no Railway credentials.
 name: CI
 
@@ -8,7 +8,7 @@ on:
   pull_request:
   push:
     # ci/** = run the full suite in the cloud before merging (Railway deploys only main / production / tags)
-    branches: [main, production, "ci/**"]
+    branches: [develop, deploy_production, "ci/**"]
     tags: ["v*"]
 
 concurrency:
