@@ -27,7 +27,8 @@ export default defineConfig(() => ({
   },
   server: { port: 15174, strictPort: true },
   preview: { port: 15174 },
-  build: { sourcemap: true },
+  // never published: a map holds the whole source code
+  build: { sourcemap: false },
   plugins: [
     // Must come before react().
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
