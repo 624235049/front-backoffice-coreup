@@ -523,6 +523,7 @@
     "signedUp": "Signed up {{count}} day(s) ago",
     "signedUpToday": "Signed up today",
     "trialEnds": "Trial until {{date}}",
+    "moveData": "Wants data moved in",
     "dueReason": {
       "new": "New shop, not contacted yet",
       "scheduled": "Follow-up date reached",

@@ -523,6 +523,7 @@
     "signedUp": "สมัคร {{count}} วันก่อน",
     "signedUpToday": "สมัครวันนี้",
     "trialEnds": "ทดลองถึง {{date}}",
+    "moveData": "ขอให้ช่วยย้ายข้อมูล",
     "dueReason": {
       "new": "ร้านใหม่ ยังไม่ได้ติดต่อ",
       "scheduled": "ถึงวันนัดติดตาม",

@@ -171,6 +171,7 @@ function ShopInfo({ r }: { r: OnboardingRow }) {
         {age === 0 ? t('onboarding.signedUpToday') : t('onboarding.signedUp', { count: age })}
         {r.trialEndsOn ? ` · ${t('onboarding.trialEnds', { date: formatDate(r.trialEndsOn, locale) })}` : ''}
       </div>
+      {r.moveData ? <Badge variant="warning">{t('onboarding.moveData')}</Badge> : null}
       {r.dueReason ? (
         <Badge variant={DUE_TONE[r.dueReason]}>{t(`onboarding.dueReason.${r.dueReason}`)}</Badge>
       ) : null}
