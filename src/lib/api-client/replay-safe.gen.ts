@@ -199,6 +199,7 @@ export const REPLAY_SAFE_OPERATIONS: readonly string[] = [
   'POST /v1/cash-sessions/movements',
   'POST /v1/cash-sessions/open',
   'POST /v1/channel-accounts',
+  'POST /v1/channel-accounts/{id}/liff',
   'POST /v1/channel-accounts/{id}/test-message',
   'POST /v1/channel-accounts/{id}/verify',
   'POST /v1/channel-accounts/{id}/webhook',

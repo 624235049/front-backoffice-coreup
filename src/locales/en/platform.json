@@ -1244,7 +1244,7 @@
     "addons": {
       "title": "Add-ons",
       "editTitle": "Edit add-ons",
-      "editHint": "Prices and copy of the add-ons shown on the website. AI package prices and the top-up price apply to invoices at once",
+      "editHint": "Prices and copy of the add-ons shown on the website. AI package prices apply to new purchases, shops that already bought keep their price · more messages a month also go to the shops on that package · the top-up price applies at once",
       "aiChat": "AI chat replies on LINE OA",
       "setupService": "Full shop set-up by the team",
       "migration": "Customer list migration",
@@ -1283,10 +1283,10 @@
       "from": "from {{price}}",
       "extras": "Extras: staff accounts and branches",
       "tier": {
-        "sales": "AI Sales package",
-        "booking": "AI Booking package",
-        "salesBooking": "AI All-in-One package",
-        "bookingPro": "AI Booking Pro package"
+        "sales": "AI Quick Reply package",
+        "booking": "AI Booking package (no longer sold)",
+        "salesBooking": "AI Book-in-Chat package",
+        "bookingPro": "AI Busy Chat package"
       },
       "tiersHint": "The AI packages: price, messages a month and the features the shop sees when buying",
       "tierLine": "{{monthly}}/month · {{included}} messages included (≈ {{tokens}} tokens)"
@@ -1373,7 +1373,7 @@
     "lineTotal": "Item total",
     "chips": {
       "aiMonthly": "{{name}} (monthly)",
-      "aiTopup": "Top-up {{tokens}} tokens",
+      "aiTopup": "AI top-up: {{n}} messages",
       "aiSetup": "Training the AI on the shop’s data",
       "plan": "{{name}} package"
     },
@@ -1698,8 +1698,8 @@
     "free": "Free first tokens (once, all months together)",
     "tier": {
       "label": "AI package",
-      "option": "{{name}} · {{monthly}}/month · {{tokens}} tokens",
-      "hint": "Pick the package before switching on, or change the one the shop uses. The monthly message quota follows the package (editable below); the next invoice bills this package.",
+      "option": "{{name}} · {{monthly}}/month · {{messages}} messages",
+      "hint": "Pick the package before switching on, or change the one the shop uses. The monthly message quota follows the package (editable below). A changed package bills its current price from the next invoice; otherwise the shop keeps the price it bought at.",
       "saved": "Package changed."
     }
   },

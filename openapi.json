@@ -42160,7 +42160,7 @@
                                 },
                                 {
                                   "q": "มี AI ตอบแชทไหม",
-                                  "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 4 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                  "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                 },
                                 {
                                   "q": "ตรวจสลิปได้ไหม",
@@ -42682,7 +42682,7 @@
                       },
                       {
                         "q": "มี AI ตอบแชทไหม",
-                        "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 4 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                        "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                       },
                       {
                         "q": "ตรวจสลิปได้ไหม",
@@ -43038,7 +43038,7 @@
                                 },
                                 {
                                   "q": "มี AI ตอบแชทไหม",
-                                  "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 4 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                  "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                 },
                                 {
                                   "q": "ตรวจสลิปได้ไหม",
@@ -321495,6 +321495,289 @@
         }
       }
     },
+    "/v1/channel-accounts/{id}/liff": {
+      "post": {
+        "tags": [
+          "messaging"
+        ],
+        "summary": "Create (or find) the shop's LIFF app on its LINE Login channel and save its LIFF ID. The channel secret is used once and never stored. 422 `CHANNEL_VERIFY_FAILED` `details.error`: `invalid_credentials`, `messaging_channel` (that is the OA's Messaging API channel, not a LINE Login one), or LINE's code",
+        "description": "Requires header `X-Tenant-Id`. Permission: `channels:manage`. Module: `messaging`.\n\nOptional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-replay-safe": true,
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Optional; unique per logical operation. Makes the request safe to retry"
+            },
+            "required": false,
+            "description": "Optional; unique per logical operation. Makes the request safe to retry",
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "loginChannelId": {
+                    "type": "string",
+                    "pattern": "^\\d{6,20}$"
+                  },
+                  "loginChannelSecret": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "loginChannelId",
+                  "loginChannelSecret"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                        },
+                        "provider": {
+                          "type": "string",
+                          "enum": [
+                            "line",
+                            "sms",
+                            "email",
+                            "whatsapp",
+                            "messenger",
+                            "instagram"
+                          ]
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "externalId": {
+                          "type": "string"
+                        },
+                        "liffId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "paused"
+                          ]
+                        },
+                        "hasChannelSecret": {
+                          "type": "boolean"
+                        },
+                        "hasAccessToken": {
+                          "type": "boolean"
+                        },
+                        "tokenSource": {
+                          "type": "string",
+                          "enum": [
+                            "manual",
+                            "issued"
+                          ]
+                        },
+                        "tokenExpiresAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "webhookUrl": {
+                          "type": "string"
+                        },
+                        "quota": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "used": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "limit": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 0
+                            },
+                            "checkedAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "used",
+                            "limit",
+                            "checkedAt"
+                          ]
+                        },
+                        "lastWebhookAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "lastTestSentAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "welcomeEnabled": {
+                          "type": "boolean"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "provider",
+                        "name",
+                        "externalId",
+                        "liffId",
+                        "status",
+                        "hasChannelSecret",
+                        "hasAccessToken",
+                        "tokenSource",
+                        "tokenExpiresAt",
+                        "webhookUrl",
+                        "quota",
+                        "lastWebhookAt",
+                        "lastTestSentAt",
+                        "welcomeEnabled",
+                        "createdAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/channel-accounts/{id}/verify": {
       "post": {
         "tags": [
@@ -378284,6 +378567,84 @@
                             "topup"
                           ]
                         },
+                        "aiPackage": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "enum": [
+                                "sales",
+                                "booking",
+                                "salesBooking",
+                                "bookingPro"
+                              ]
+                            },
+                            "monthlyMinor": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "includedMessages": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "th": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                },
+                                "features": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "maxItems": 10
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "features"
+                              ]
+                            },
+                            "en": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                },
+                                "features": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "maxItems": 10
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "features"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "monthlyMinor",
+                            "includedMessages",
+                            "th",
+                            "en"
+                          ]
+                        },
                         "serviceCards": {
                           "type": "object",
                           "properties": {
@@ -378663,6 +379024,7 @@
                         "usage",
                         "invoices",
                         "aiChatQuote",
+                        "aiPackage",
                         "serviceCards",
                         "extraSeats",
                         "extraBranches"
@@ -380874,6 +381236,9 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "termsVersion": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -380881,7 +381246,8 @@
                         "plans",
                         "defaultPlanCode",
                         "defaultTimezone",
-                        "ownerPhone"
+                        "ownerPhone",
+                        "termsVersion"
                       ]
                     }
                   },
@@ -380980,7 +381346,7 @@
         "tags": [
           "onboarding"
         ],
-        "summary": "Open a new shop (1-month free trial, TRIAL_DAYS, of the package in `planCode` or the default trial package) from an industry template; the caller becomes its owner. The same user opening a shop with the same name (trim, any case) within 10 minutes gets that first shop back (200) instead of a second one",
+        "summary": "Open a new shop (14-day free trial, TRIAL_DAYS, of the package in `planCode` or the default trial package) from an industry template; the caller becomes its owner. The same user opening a shop with the same name (trim, any case) within 10 minutes gets that first shop back (200) instead of a second one",
         "description": "Requires an authenticated session.",
         "security": [
           {
@@ -381032,6 +381398,19 @@
                   },
                   "moveData": {
                     "type": "boolean"
+                  },
+                  "acceptTerms": {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                      }
+                    },
+                    "required": [
+                      "version"
+                    ]
                   }
                 },
                 "required": [
@@ -381293,7 +381672,19 @@
                                       "hours",
                                       "catalog",
                                       "pay",
-                                      "share"
+                                      "rules",
+                                      "stock",
+                                      "pin",
+                                      "pickup",
+                                      "delivery",
+                                      "team",
+                                      "places",
+                                      "deposit",
+                                      "share",
+                                      "line",
+                                      "liff",
+                                      "menu",
+                                      "try"
                                     ]
                                   },
                                   "done": {
@@ -381301,12 +381692,16 @@
                                   },
                                   "canConfirm": {
                                     "type": "boolean"
+                                  },
+                                  "skipped": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
                                   "key",
                                   "done",
-                                  "canConfirm"
+                                  "canConfirm",
+                                  "skipped"
                                 ]
                               }
                             },
@@ -381319,6 +381714,30 @@
                             "bookingOpen"
                           ]
                         },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "hours",
+                              "catalog",
+                              "pay",
+                              "rules",
+                              "stock",
+                              "pin",
+                              "pickup",
+                              "delivery",
+                              "team",
+                              "places",
+                              "deposit",
+                              "share",
+                              "line",
+                              "liff",
+                              "menu",
+                              "try"
+                            ]
+                          }
+                        },
                         "practice": {
                           "type": "boolean"
                         }
@@ -381329,6 +381748,7 @@
                         "trialEndsOn",
                         "pendingInvites",
                         "guide",
+                        "skipped",
                         "practice"
                       ]
                     }
@@ -381428,7 +381848,7 @@
         "tags": [
           "onboarding"
         ],
-        "summary": "Mark onboarding finished; 409 `SETUP_INCOMPLETE` (`details.steps`) while a new shop still has mandatory steps",
+        "summary": "Mark onboarding finished; 409 `SETUP_INCOMPLETE` (`details.steps`) while a new shop still has steps neither done nor skipped",
         "description": "Requires header `X-Tenant-Id`. Permission: `tenant:write`. Module: `core`.\n\nOptional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.",
         "security": [
           {
@@ -381521,7 +381941,19 @@
                                       "hours",
                                       "catalog",
                                       "pay",
-                                      "share"
+                                      "rules",
+                                      "stock",
+                                      "pin",
+                                      "pickup",
+                                      "delivery",
+                                      "team",
+                                      "places",
+                                      "deposit",
+                                      "share",
+                                      "line",
+                                      "liff",
+                                      "menu",
+                                      "try"
                                     ]
                                   },
                                   "done": {
@@ -381529,12 +381961,16 @@
                                   },
                                   "canConfirm": {
                                     "type": "boolean"
+                                  },
+                                  "skipped": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
                                   "key",
                                   "done",
-                                  "canConfirm"
+                                  "canConfirm",
+                                  "skipped"
                                 ]
                               }
                             },
@@ -381547,6 +381983,30 @@
                             "bookingOpen"
                           ]
                         },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "hours",
+                              "catalog",
+                              "pay",
+                              "rules",
+                              "stock",
+                              "pin",
+                              "pickup",
+                              "delivery",
+                              "team",
+                              "places",
+                              "deposit",
+                              "share",
+                              "line",
+                              "liff",
+                              "menu",
+                              "try"
+                            ]
+                          }
+                        },
                         "practice": {
                           "type": "boolean"
                         }
@@ -381557,6 +382017,7 @@
                         "trialEndsOn",
                         "pendingInvites",
                         "guide",
+                        "skipped",
                         "practice"
                       ]
                     }
@@ -381656,7 +382117,7 @@
         "tags": [
           "onboarding"
         ],
-        "summary": "Answer a setup step of a new shop (`confirm`: hours / items are right, cash only, link shared) and open its booking page once the steps before `share` are done. 409 `SETUP_INCOMPLETE` when the answer does not hold yet; nothing changes on a shop without a guide",
+        "summary": "Answer a setup step of a new shop (`confirm`: values are right, cash only, link shared; `stock` / `pin` / `pickup` / `line` / `liff` / `menu` / `try` = skipped for now) and open its booking page once hours / catalog / pay are done. 409 `SETUP_INCOMPLETE` when the answer does not hold yet; nothing changes on a shop without a guide",
         "description": "Requires header `X-Tenant-Id`. Permission: `tenant:write`. Module: `core`.\n\nOptional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.",
         "security": [
           {
@@ -381690,7 +382151,19 @@
                       "hours",
                       "catalog",
                       "pay",
-                      "share"
+                      "rules",
+                      "stock",
+                      "pin",
+                      "pickup",
+                      "delivery",
+                      "team",
+                      "places",
+                      "deposit",
+                      "share",
+                      "line",
+                      "liff",
+                      "menu",
+                      "try"
                     ]
                   }
                 }
@@ -381770,7 +382243,19 @@
                                       "hours",
                                       "catalog",
                                       "pay",
-                                      "share"
+                                      "rules",
+                                      "stock",
+                                      "pin",
+                                      "pickup",
+                                      "delivery",
+                                      "team",
+                                      "places",
+                                      "deposit",
+                                      "share",
+                                      "line",
+                                      "liff",
+                                      "menu",
+                                      "try"
                                     ]
                                   },
                                   "done": {
@@ -381778,12 +382263,16 @@
                                   },
                                   "canConfirm": {
                                     "type": "boolean"
+                                  },
+                                  "skipped": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
                                   "key",
                                   "done",
-                                  "canConfirm"
+                                  "canConfirm",
+                                  "skipped"
                                 ]
                               }
                             },
@@ -381796,6 +382285,30 @@
                             "bookingOpen"
                           ]
                         },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "hours",
+                              "catalog",
+                              "pay",
+                              "rules",
+                              "stock",
+                              "pin",
+                              "pickup",
+                              "delivery",
+                              "team",
+                              "places",
+                              "deposit",
+                              "share",
+                              "line",
+                              "liff",
+                              "menu",
+                              "try"
+                            ]
+                          }
+                        },
                         "practice": {
                           "type": "boolean"
                         }
@@ -381806,6 +382319,7 @@
                         "trialEndsOn",
                         "pendingInvites",
                         "guide",
+                        "skipped",
                         "practice"
                       ]
                     }
@@ -381998,7 +382512,19 @@
                                       "hours",
                                       "catalog",
                                       "pay",
-                                      "share"
+                                      "rules",
+                                      "stock",
+                                      "pin",
+                                      "pickup",
+                                      "delivery",
+                                      "team",
+                                      "places",
+                                      "deposit",
+                                      "share",
+                                      "line",
+                                      "liff",
+                                      "menu",
+                                      "try"
                                     ]
                                   },
                                   "done": {
@@ -382006,12 +382532,16 @@
                                   },
                                   "canConfirm": {
                                     "type": "boolean"
+                                  },
+                                  "skipped": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
                                   "key",
                                   "done",
-                                  "canConfirm"
+                                  "canConfirm",
+                                  "skipped"
                                 ]
                               }
                             },
@@ -382024,6 +382554,30 @@
                             "bookingOpen"
                           ]
                         },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "hours",
+                              "catalog",
+                              "pay",
+                              "rules",
+                              "stock",
+                              "pin",
+                              "pickup",
+                              "delivery",
+                              "team",
+                              "places",
+                              "deposit",
+                              "share",
+                              "line",
+                              "liff",
+                              "menu",
+                              "try"
+                            ]
+                          }
+                        },
                         "practice": {
                           "type": "boolean"
                         }
@@ -382034,6 +382588,7 @@
                         "trialEndsOn",
                         "pendingInvites",
                         "guide",
+                        "skipped",
                         "practice"
                       ]
                     }

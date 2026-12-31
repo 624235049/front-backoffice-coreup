@@ -25,7 +25,6 @@ import {
   usePlans,
 } from '../api';
 import { formatMoney, parseBahtToMinor, useIntlLocale, usePlanLabel } from '../format';
-import { TOKENS_PER_MESSAGE, tokensText } from '../tokens';
 
 type Line = {
   description: string;
@@ -149,9 +148,8 @@ export function OtherInvoiceDialog({
 
   // common items from data we already hold: package prices, AI add-on, set-up fee (all editable once added)
   const ai = addons.data?.settings.aiChat;
-  const topupTokens = ai
-    ? tokensText(ai.topupMessages * TOKENS_PER_MESSAGE, locale, (m) => t('aiChat.million', { n: m }))
-    : '';
+  // the shop reads this line on its bill: messages, never tokens
+  const topup = ai ? t('otherInvoice.chips.aiTopup', { n: ai.topupMessages.toLocaleString(locale) }) : '';
   const chips: {
     key: string;
     label: string;
@@ -177,8 +175,8 @@ export function OtherInvoiceDialog({
           })),
           {
             key: 'ai-topup',
-            label: t('otherInvoice.chips.aiTopup', { tokens: topupTokens }),
-            description: t('otherInvoice.chips.aiTopup', { tokens: topupTokens }),
+            label: topup,
+            description: topup,
             price: ai.topupMinor,
           },
           {

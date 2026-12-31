@@ -148,12 +148,16 @@ function Body({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
+              {/* a shop on a package that is no longer sold: still there, not to pick for others */}
+              {d.tier && !tiers.some((x) => x.key === d.tier) ? (
+                <SelectItem value={d.tier}>{t(`plans.addons.tier.${d.tier}`)}</SelectItem>
+              ) : null}
               {tiers.map((x) => (
                 <SelectItem key={x.key} value={x.key}>
                   {t('aiChat.tier.option', {
                     name: x[lang].name,
                     monthly: formatMoney(x.monthlyMinor, locale),
-                    tokens: tok(x.includedMessages * TOKENS_PER_MESSAGE),
+                    messages: n(x.includedMessages),
                   })}
                 </SelectItem>
               ))}

@@ -22224,7 +22224,7 @@ export interface paths {
                                      *       },
                                      *       {
                                      *         "q": "มี AI ตอบแชทไหม",
-                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 4 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                      *       },
                                      *       {
                                      *         "q": "ตรวจสลิปได้ไหม",
@@ -22526,7 +22526,7 @@ export interface paths {
                          *       },
                          *       {
                          *         "q": "มี AI ตอบแชทไหม",
-                         *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 4 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                         *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                          *       },
                          *       {
                          *         "q": "ตรวจสลิปได้ไหม",
@@ -22730,7 +22730,7 @@ export interface paths {
                                      *       },
                                      *       {
                                      *         "q": "มี AI ตอบแชทไหม",
-                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 1.5 ล้าน token แรก (≈ 100 ข้อความ ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 4 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                      *       },
                                      *       {
                                      *         "q": "ตรวจสลิปได้ไหม",
@@ -145568,6 +145568,157 @@ export interface paths {
         };
         trace?: never;
     };
+    "/v1/channel-accounts/{id}/liff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create (or find) the shop's LIFF app on its LINE Login channel and save its LIFF ID. The channel secret is used once and never stored. 422 `CHANNEL_VERIFY_FAILED` `details.error`: `invalid_credentials`, `messaging_channel` (that is the OA's Messaging API channel, not a LINE Login one), or LINE's code
+         * @description Requires header `X-Tenant-Id`. Permission: `channels:manage`. Module: `messaging`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        loginChannelId: string;
+                        loginChannelSecret: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                /** @enum {string} */
+                                provider: "line" | "sms" | "email" | "whatsapp" | "messenger" | "instagram";
+                                name: string;
+                                externalId: string;
+                                liffId: string | null;
+                                /** @enum {string} */
+                                status: "active" | "paused";
+                                hasChannelSecret: boolean;
+                                hasAccessToken: boolean;
+                                /** @enum {string} */
+                                tokenSource: "manual" | "issued";
+                                tokenExpiresAt: string | null;
+                                webhookUrl: string;
+                                quota: {
+                                    used: number;
+                                    limit: number | null;
+                                    checkedAt: string;
+                                } | null;
+                                lastWebhookAt: string | null;
+                                lastTestSentAt: string | null;
+                                welcomeEnabled: boolean;
+                                createdAt: string;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/channel-accounts/{id}/verify": {
         parameters: {
             query?: never;
@@ -171040,6 +171191,20 @@ export interface paths {
                                         cardAmountMinor: number;
                                     };
                                 };
+                                aiPackage: {
+                                    /** @enum {string} */
+                                    key: "sales" | "booking" | "salesBooking" | "bookingPro";
+                                    monthlyMinor: number;
+                                    includedMessages: number;
+                                    th: {
+                                        name: string;
+                                        features: string[];
+                                    };
+                                    en: {
+                                        name: string;
+                                        features: string[];
+                                    };
+                                } | null;
                                 serviceCards: {
                                     aiSetupMinor: number;
                                     setupServiceMinor: number;
@@ -172560,6 +172725,7 @@ export interface paths {
                                 defaultPlanCode: string;
                                 defaultTimezone: string;
                                 ownerPhone: string | null;
+                                termsVersion: string;
                             };
                         };
                     };
@@ -172656,7 +172822,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Open a new shop (1-month free trial, TRIAL_DAYS, of the package in `planCode` or the default trial package) from an industry template; the caller becomes its owner. The same user opening a shop with the same name (trim, any case) within 10 minutes gets that first shop back (200) instead of a second one
+         * Open a new shop (14-day free trial, TRIAL_DAYS, of the package in `planCode` or the default trial package) from an industry template; the caller becomes its owner. The same user opening a shop with the same name (trim, any case) within 10 minutes gets that first shop back (200) instead of a second one
          * @description Requires an authenticated session.
          */
         post: {
@@ -172678,6 +172844,9 @@ export interface paths {
                         ownerPhone: string;
                         leadRef?: string;
                         moveData?: boolean;
+                        acceptTerms?: {
+                            version: string;
+                        };
                     };
                 };
             };
@@ -172834,12 +173003,14 @@ export interface paths {
                                 guide: {
                                     steps: {
                                         /** @enum {string} */
-                                        key: "hours" | "catalog" | "pay" | "share";
+                                        key: "hours" | "catalog" | "pay" | "rules" | "stock" | "pin" | "pickup" | "delivery" | "team" | "places" | "deposit" | "share" | "line" | "liff" | "menu" | "try";
                                         done: boolean;
                                         canConfirm: boolean;
+                                        skipped: boolean;
                                     }[];
                                     bookingOpen: boolean;
                                 } | null;
+                                skipped: ("hours" | "catalog" | "pay" | "rules" | "stock" | "pin" | "pickup" | "delivery" | "team" | "places" | "deposit" | "share" | "line" | "liff" | "menu" | "try")[];
                                 practice: boolean;
                             };
                         };
@@ -172937,7 +173108,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Mark onboarding finished; 409 `SETUP_INCOMPLETE` (`details.steps`) while a new shop still has mandatory steps
+         * Mark onboarding finished; 409 `SETUP_INCOMPLETE` (`details.steps`) while a new shop still has steps neither done nor skipped
          * @description Requires header `X-Tenant-Id`. Permission: `tenant:write`. Module: `core`.
          *
          *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
@@ -172974,12 +173145,14 @@ export interface paths {
                                 guide: {
                                     steps: {
                                         /** @enum {string} */
-                                        key: "hours" | "catalog" | "pay" | "share";
+                                        key: "hours" | "catalog" | "pay" | "rules" | "stock" | "pin" | "pickup" | "delivery" | "team" | "places" | "deposit" | "share" | "line" | "liff" | "menu" | "try";
                                         done: boolean;
                                         canConfirm: boolean;
+                                        skipped: boolean;
                                     }[];
                                     bookingOpen: boolean;
                                 } | null;
+                                skipped: ("hours" | "catalog" | "pay" | "rules" | "stock" | "pin" | "pickup" | "delivery" | "team" | "places" | "deposit" | "share" | "line" | "liff" | "menu" | "try")[];
                                 practice: boolean;
                             };
                         };
@@ -173075,7 +173248,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Answer a setup step of a new shop (`confirm`: hours / items are right, cash only, link shared) and open its booking page once the steps before `share` are done. 409 `SETUP_INCOMPLETE` when the answer does not hold yet; nothing changes on a shop without a guide
+         * Answer a setup step of a new shop (`confirm`: values are right, cash only, link shared; `stock` / `pin` / `pickup` / `line` / `liff` / `menu` / `try` = skipped for now) and open its booking page once hours / catalog / pay are done. 409 `SETUP_INCOMPLETE` when the answer does not hold yet; nothing changes on a shop without a guide
          * @description Requires header `X-Tenant-Id`. Permission: `tenant:write`. Module: `core`.
          *
          *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
@@ -173094,7 +173267,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        confirm?: "hours" | "catalog" | "pay" | "share";
+                        confirm?: "hours" | "catalog" | "pay" | "rules" | "stock" | "pin" | "pickup" | "delivery" | "team" | "places" | "deposit" | "share" | "line" | "liff" | "menu" | "try";
                     };
                 };
             };
@@ -173119,12 +173292,14 @@ export interface paths {
                                 guide: {
                                     steps: {
                                         /** @enum {string} */
-                                        key: "hours" | "catalog" | "pay" | "share";
+                                        key: "hours" | "catalog" | "pay" | "rules" | "stock" | "pin" | "pickup" | "delivery" | "team" | "places" | "deposit" | "share" | "line" | "liff" | "menu" | "try";
                                         done: boolean;
                                         canConfirm: boolean;
+                                        skipped: boolean;
                                     }[];
                                     bookingOpen: boolean;
                                 } | null;
+                                skipped: ("hours" | "catalog" | "pay" | "rules" | "stock" | "pin" | "pickup" | "delivery" | "team" | "places" | "deposit" | "share" | "line" | "liff" | "menu" | "try")[];
                                 practice: boolean;
                             };
                         };
@@ -173258,12 +173433,14 @@ export interface paths {
                                 guide: {
                                     steps: {
                                         /** @enum {string} */
-                                        key: "hours" | "catalog" | "pay" | "share";
+                                        key: "hours" | "catalog" | "pay" | "rules" | "stock" | "pin" | "pickup" | "delivery" | "team" | "places" | "deposit" | "share" | "line" | "liff" | "menu" | "try";
                                         done: boolean;
                                         canConfirm: boolean;
+                                        skipped: boolean;
                                     }[];
                                     bookingOpen: boolean;
                                 } | null;
+                                skipped: ("hours" | "catalog" | "pay" | "rules" | "stock" | "pin" | "pickup" | "delivery" | "team" | "places" | "deposit" | "share" | "line" | "liff" | "menu" | "try")[];
                                 practice: boolean;
                             };
                         };
