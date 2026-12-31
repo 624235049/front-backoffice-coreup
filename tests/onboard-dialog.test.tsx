@@ -179,7 +179,7 @@ describe('OnboardDialog', () => {
         'อีเมล: owner@shop.test',
         'รหัสผ่าน: P96L-LmAc-EbQm',
         'แนะนำเปลี่ยนรหัสผ่านหลังเข้าใช้ครั้งแรกที่ ตั้งค่า › บัญชี ค่ะ',
-        'ทดลองฟรี 1 เดือน มีอะไรสงสัยทักแอดมินทาง LINE ได้เลยค่ะ: lin.ee/YOZXXvW',
+        'ทดลองฟรี 14 วัน มีอะไรสงสัยทักแอดมินทาง LINE ได้เลยค่ะ: lin.ee/YOZXXvW',
       ].join('\n'),
     );
     fireEvent.click(screen.getByRole('button', { name: 'คัดลอกรหัสผ่าน' }));
