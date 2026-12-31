@@ -250,6 +250,12 @@ function useMut<TData, TVars>(fn: (v: TVars) => Promise<TData>) {
   });
 }
 
+export const useSaveCash = () =>
+  useMut(
+    async (body: ApiBody<'/v1/platform/accounting/cash', 'put'>) =>
+      (await unwrap(api.PUT(`${B}/cash`, { body }))).data,
+  );
+
 export const useSaveCompany = () =>
   useMut(async (body: CompanyBody) => (await unwrap(api.PUT(`${B}/company`, { body }))).data);
 

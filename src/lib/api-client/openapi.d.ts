@@ -46124,6 +46124,135 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/platform/accounting/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the real bank balance and the money still held by Stripe (dated today)
+         * @description Requires header `X-Tenant-Id`. Permission: `platform:accounting`. Module: `platform`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        bankMinor: number;
+                        stripeMinor: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Cash */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                bankMinor: number;
+                                stripeMinor: number;
+                                asOf: string;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/platform/accounting/profit-share": {
         parameters: {
             query?: never;
@@ -46155,6 +46284,11 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: {
+                                cash: {
+                                    bankMinor: number;
+                                    stripeMinor: number;
+                                    asOf: string;
+                                } | null;
                                 from: string;
                                 to: string;
                                 rates: {
@@ -46181,6 +46315,7 @@ export interface paths {
                                         category: string;
                                         /** @enum {string|null} */
                                         partner: "lada" | "boat" | null;
+                                        paid: boolean;
                                         amountMinor: number;
                                     }[];
                                     profitMinor: number;
@@ -46194,6 +46329,7 @@ export interface paths {
                                         category: string;
                                         /** @enum {string|null} */
                                         partner: "lada" | "boat" | null;
+                                        paid: boolean;
                                         amountMinor: number;
                                     }[];
                                     ladaDrawMinor: number;
@@ -103600,6 +103736,7 @@ export interface paths {
                                 gift: string | null;
                                 validDays: number;
                                 active: boolean;
+                                saleCommissionBp: number | null;
                                 id: string;
                             }[];
                         };
@@ -103707,6 +103844,7 @@ export interface paths {
                         validDays?: number;
                         /** @default true */
                         active?: boolean;
+                        saleCommissionBp?: number | null;
                     };
                 };
             };
@@ -103725,6 +103863,7 @@ export interface paths {
                                 gift: string | null;
                                 validDays: number;
                                 active: boolean;
+                                saleCommissionBp: number | null;
                                 id: string;
                             };
                         };
@@ -103847,6 +103986,7 @@ export interface paths {
                         validDays?: number;
                         /** @default true */
                         active?: boolean;
+                        saleCommissionBp?: number | null;
                     };
                 };
             };
@@ -103865,6 +104005,7 @@ export interface paths {
                                 gift: string | null;
                                 validDays: number;
                                 active: boolean;
+                                saleCommissionBp: number | null;
                                 id: string;
                             };
                         };
@@ -107741,6 +107882,140 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{id}/trail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who did what to the bill, when and why, and the staff money it made with every take-back (staffPay needs payouts:read, else null)
+         * @description Requires header `X-Tenant-Id`. Permission: `bills:read`. Module: `checkout`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Trail */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                events: {
+                                    id: number;
+                                    at: string;
+                                    action: string;
+                                    reason: string | null;
+                                    byName: string | null;
+                                    /** @enum {string} */
+                                    by: "member" | "team" | "system" | "customer";
+                                }[];
+                                staffPay: {
+                                    id: number;
+                                    at: string;
+                                    memberName: string;
+                                    /** @description integer satang */
+                                    amountMinor: number;
+                                    summary: string;
+                                    reversal: boolean;
+                                }[] | null;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -143521,6 +143796,17 @@ export interface paths {
                                         amountMinor: number;
                                         reason: string;
                                     }[];
+                                    details?: {
+                                        id: number;
+                                        at: string;
+                                        component: string;
+                                        amountMinor: number;
+                                        summary: string;
+                                        reversal: boolean;
+                                        billId: string | null;
+                                        customerName: string | null;
+                                        byName: string | null;
+                                    }[];
                                 }[];
                                 preview: boolean;
                             };
@@ -143665,6 +143951,17 @@ export interface paths {
                                     adjustments: {
                                         amountMinor: number;
                                         reason: string;
+                                    }[];
+                                    details?: {
+                                        id: number;
+                                        at: string;
+                                        component: string;
+                                        amountMinor: number;
+                                        summary: string;
+                                        reversal: boolean;
+                                        billId: string | null;
+                                        customerName: string | null;
+                                        byName: string | null;
                                     }[];
                                 }[];
                                 preview: boolean;
@@ -143920,6 +144217,17 @@ export interface paths {
                                         amountMinor: number;
                                         reason: string;
                                     }[];
+                                    details?: {
+                                        id: number;
+                                        at: string;
+                                        component: string;
+                                        amountMinor: number;
+                                        summary: string;
+                                        reversal: boolean;
+                                        billId: string | null;
+                                        customerName: string | null;
+                                        byName: string | null;
+                                    }[];
                                 }[];
                                 preview: boolean;
                             };
@@ -144065,6 +144373,17 @@ export interface paths {
                                     adjustments: {
                                         amountMinor: number;
                                         reason: string;
+                                    }[];
+                                    details?: {
+                                        id: number;
+                                        at: string;
+                                        component: string;
+                                        amountMinor: number;
+                                        summary: string;
+                                        reversal: boolean;
+                                        billId: string | null;
+                                        customerName: string | null;
+                                        byName: string | null;
                                     }[];
                                 }[];
                                 preview: boolean;
@@ -186819,6 +187138,7 @@ export interface paths {
                                 active: boolean;
                                 onlineVisible: boolean;
                                 durationMin: number | null;
+                                saleCommissionBp: number | null;
                             }[];
                             page: {
                                 nextCursor: string | null;
@@ -186934,6 +187254,7 @@ export interface paths {
                         /** @default true */
                         onlineVisible?: boolean;
                         durationMin?: number | null;
+                        saleCommissionBp?: number | null;
                     };
                 };
             };
@@ -186955,6 +187276,7 @@ export interface paths {
                                 active: boolean;
                                 onlineVisible: boolean;
                                 durationMin: number | null;
+                                saleCommissionBp: number | null;
                             };
                         };
                     };
@@ -187078,6 +187400,7 @@ export interface paths {
                                 active: boolean;
                                 onlineVisible: boolean;
                                 durationMin: number | null;
+                                saleCommissionBp: number | null;
                             };
                         };
                     };
@@ -187290,6 +187613,7 @@ export interface paths {
                         active?: boolean;
                         onlineVisible?: boolean;
                         durationMin?: number | null;
+                        saleCommissionBp?: number | null;
                     };
                 };
             };
@@ -187311,6 +187635,7 @@ export interface paths {
                                 active: boolean;
                                 onlineVisible: boolean;
                                 durationMin: number | null;
+                                saleCommissionBp: number | null;
                             };
                         };
                     };

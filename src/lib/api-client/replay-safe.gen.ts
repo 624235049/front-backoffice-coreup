@@ -527,6 +527,7 @@ export const REPLAY_SAFE_OPERATIONS: readonly string[] = [
   'PUT /v1/online-booking/settings',
   'PUT /v1/online-booking/staff/{id}',
   'PUT /v1/online-booking/walk-in',
+  'PUT /v1/platform/accounting/cash',
   'PUT /v1/platform/accounting/company',
   'PUT /v1/platform/accounting/documents/{id}',
   'PUT /v1/platform/accounting/expenses/{id}',

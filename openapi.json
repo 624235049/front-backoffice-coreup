@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:18913"
+      "url": "http://localhost:18787"
     }
   ],
   "components": {
@@ -93710,6 +93710,180 @@
         }
       }
     },
+    "/v1/platform/accounting/cash": {
+      "put": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "Save the real bank balance and the money still held by Stripe (dated today)",
+        "description": "Requires header `X-Tenant-Id`. Permission: `platform:accounting`. Module: `platform`.\n\nOptional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-replay-safe": true,
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Optional; unique per logical operation. Makes the request safe to retry"
+            },
+            "required": false,
+            "description": "Optional; unique per logical operation. Makes the request safe to retry",
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bankMinor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000000000
+                  },
+                  "stripeMinor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000000000
+                  }
+                },
+                "required": [
+                  "bankMinor",
+                  "stripeMinor"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cash",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "bankMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000000000
+                        },
+                        "stripeMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000000000
+                        },
+                        "asOf": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "bankMinor",
+                        "stripeMinor",
+                        "asOf"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/platform/accounting/profit-share": {
       "get": {
         "tags": [
@@ -93753,6 +93927,32 @@
                     "data": {
                       "type": "object",
                       "properties": {
+                        "cash": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "bankMinor": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 10000000000000
+                            },
+                            "stripeMinor": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 10000000000000
+                            },
+                            "asOf": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "bankMinor",
+                            "stripeMinor",
+                            "asOf"
+                          ]
+                        },
                         "from": {
                           "type": "string"
                         },
@@ -93861,6 +94061,9 @@
                                         null
                                       ]
                                     },
+                                    "paid": {
+                                      "type": "boolean"
+                                    },
                                     "amountMinor": {
                                       "type": "integer"
                                     }
@@ -93871,6 +94074,7 @@
                                     "note",
                                     "category",
                                     "partner",
+                                    "paid",
                                     "amountMinor"
                                   ]
                                 }
@@ -93918,6 +94122,9 @@
                                         null
                                       ]
                                     },
+                                    "paid": {
+                                      "type": "boolean"
+                                    },
                                     "amountMinor": {
                                       "type": "integer"
                                     }
@@ -93928,6 +94135,7 @@
                                     "note",
                                     "category",
                                     "partner",
+                                    "paid",
                                     "amountMinor"
                                   ]
                                 }
@@ -94249,6 +94457,7 @@
                         }
                       },
                       "required": [
+                        "cash",
                         "from",
                         "to",
                         "rates",
@@ -227402,6 +227611,12 @@
                           "active": {
                             "type": "boolean"
                           },
+                          "saleCommissionBp": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
                           "id": {
                             "type": "string",
                             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
@@ -227414,6 +227629,7 @@
                           "gift",
                           "validDays",
                           "active",
+                          "saleCommissionBp",
                           "id"
                         ]
                       }
@@ -227571,6 +227787,14 @@
                   "active": {
                     "type": "boolean",
                     "default": true
+                  },
+                  "saleCommissionBp": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 10000
                   }
                 },
                 "required": [
@@ -227622,6 +227846,12 @@
                         "active": {
                           "type": "boolean"
                         },
+                        "saleCommissionBp": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
                         "id": {
                           "type": "string",
                           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
@@ -227634,6 +227864,7 @@
                         "gift",
                         "validDays",
                         "active",
+                        "saleCommissionBp",
                         "id"
                       ]
                     }
@@ -227801,6 +228032,14 @@
                   "active": {
                     "type": "boolean",
                     "default": true
+                  },
+                  "saleCommissionBp": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 10000
                   }
                 },
                 "required": [
@@ -227852,6 +228091,12 @@
                         "active": {
                           "type": "boolean"
                         },
+                        "saleCommissionBp": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
                         "id": {
                           "type": "string",
                           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
@@ -227864,6 +228109,7 @@
                         "gift",
                         "validDays",
                         "active",
+                        "saleCommissionBp",
                         "id"
                       ]
                     }
@@ -239095,6 +239341,222 @@
                         "linkedRental",
                         "prepay",
                         "reissue"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bills/{id}/trail": {
+      "get": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Who did what to the bill, when and why, and the staff money it made with every take-back (staffPay needs payouts:read, else null)",
+        "description": "Requires header `X-Tenant-Id`. Permission: `bills:read`. Module: `checkout`.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "events": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "at": {
+                                "type": "string"
+                              },
+                              "action": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "byName": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "by": {
+                                "type": "string",
+                                "enum": [
+                                  "member",
+                                  "team",
+                                  "system",
+                                  "customer"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "action",
+                              "reason",
+                              "byName",
+                              "by"
+                            ]
+                          }
+                        },
+                        "staffPay": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "at": {
+                                "type": "string"
+                              },
+                              "memberName": {
+                                "type": "string"
+                              },
+                              "amountMinor": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "integer satang"
+                              },
+                              "summary": {
+                                "type": "string"
+                              },
+                              "reversal": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "memberName",
+                              "amountMinor",
+                              "summary",
+                              "reversal"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "events",
+                        "staffPay"
                       ]
                     }
                   },
@@ -317759,6 +318221,62 @@
                                     "reason"
                                   ]
                                 }
+                              },
+                              "details": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "at": {
+                                      "type": "string"
+                                    },
+                                    "component": {
+                                      "type": "string"
+                                    },
+                                    "amountMinor": {
+                                      "type": "integer"
+                                    },
+                                    "summary": {
+                                      "type": "string"
+                                    },
+                                    "reversal": {
+                                      "type": "boolean"
+                                    },
+                                    "billId": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                                    },
+                                    "customerName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "byName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "at",
+                                    "component",
+                                    "amountMinor",
+                                    "summary",
+                                    "reversal",
+                                    "billId",
+                                    "customerName",
+                                    "byName"
+                                  ]
+                                }
                               }
                             },
                             "required": [
@@ -318034,6 +318552,62 @@
                                   "required": [
                                     "amountMinor",
                                     "reason"
+                                  ]
+                                }
+                              },
+                              "details": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "at": {
+                                      "type": "string"
+                                    },
+                                    "component": {
+                                      "type": "string"
+                                    },
+                                    "amountMinor": {
+                                      "type": "integer"
+                                    },
+                                    "summary": {
+                                      "type": "string"
+                                    },
+                                    "reversal": {
+                                      "type": "boolean"
+                                    },
+                                    "billId": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                                    },
+                                    "customerName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "byName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "at",
+                                    "component",
+                                    "amountMinor",
+                                    "summary",
+                                    "reversal",
+                                    "billId",
+                                    "customerName",
+                                    "byName"
                                   ]
                                 }
                               }
@@ -318445,6 +319019,62 @@
                                     "reason"
                                   ]
                                 }
+                              },
+                              "details": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "at": {
+                                      "type": "string"
+                                    },
+                                    "component": {
+                                      "type": "string"
+                                    },
+                                    "amountMinor": {
+                                      "type": "integer"
+                                    },
+                                    "summary": {
+                                      "type": "string"
+                                    },
+                                    "reversal": {
+                                      "type": "boolean"
+                                    },
+                                    "billId": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                                    },
+                                    "customerName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "byName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "at",
+                                    "component",
+                                    "amountMinor",
+                                    "summary",
+                                    "reversal",
+                                    "billId",
+                                    "customerName",
+                                    "byName"
+                                  ]
+                                }
                               }
                             },
                             "required": [
@@ -318729,6 +319359,62 @@
                                   "required": [
                                     "amountMinor",
                                     "reason"
+                                  ]
+                                }
+                              },
+                              "details": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "at": {
+                                      "type": "string"
+                                    },
+                                    "component": {
+                                      "type": "string"
+                                    },
+                                    "amountMinor": {
+                                      "type": "integer"
+                                    },
+                                    "summary": {
+                                      "type": "string"
+                                    },
+                                    "reversal": {
+                                      "type": "boolean"
+                                    },
+                                    "billId": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                                    },
+                                    "customerName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "byName": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "at",
+                                    "component",
+                                    "amountMinor",
+                                    "summary",
+                                    "reversal",
+                                    "billId",
+                                    "customerName",
+                                    "byName"
                                   ]
                                 }
                               }
@@ -410806,6 +411492,12 @@
                               "integer",
                               "null"
                             ]
+                          },
+                          "saleCommissionBp": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -410817,7 +411509,8 @@
                           "priceMinor",
                           "active",
                           "onlineVisible",
-                          "durationMin"
+                          "durationMin",
+                          "saleCommissionBp"
                         ]
                       }
                     },
@@ -411017,6 +411710,14 @@
                     ],
                     "minimum": 5,
                     "maximum": 720
+                  },
+                  "saleCommissionBp": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 10000
                   }
                 },
                 "required": [
@@ -411075,6 +411776,12 @@
                             "integer",
                             "null"
                           ]
+                        },
+                        "saleCommissionBp": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -411086,7 +411793,8 @@
                         "priceMinor",
                         "active",
                         "onlineVisible",
-                        "durationMin"
+                        "durationMin",
+                        "saleCommissionBp"
                       ]
                     }
                   },
@@ -411248,6 +411956,12 @@
                             "integer",
                             "null"
                           ]
+                        },
+                        "saleCommissionBp": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -411259,7 +411973,8 @@
                         "priceMinor",
                         "active",
                         "onlineVisible",
-                        "durationMin"
+                        "durationMin",
+                        "saleCommissionBp"
                       ]
                     }
                   },
@@ -411435,6 +412150,14 @@
                     ],
                     "minimum": 5,
                     "maximum": 720
+                  },
+                  "saleCommissionBp": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 10000
                   }
                 }
               }
@@ -411486,6 +412209,12 @@
                             "integer",
                             "null"
                           ]
+                        },
+                        "saleCommissionBp": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -411497,7 +412226,8 @@
                         "priceMinor",
                         "active",
                         "onlineVisible",
-                        "durationMin"
+                        "durationMin",
+                        "saleCommissionBp"
                       ]
                     }
                   },

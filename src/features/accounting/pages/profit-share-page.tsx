@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDate, useIntlLocale } from '@/features/platform/format';
 import { cn } from '@/lib/utils';
 import { type ProfitShare, useProfitShare } from '../api';
+import { CashLedger } from '../components/cash-ledger';
 import { DataTable, DtCell, DtHead, DtRow, DtTh, DtTotalCell, DtTotals } from '../components/data-table';
 import { formatAmount, formatAmountOrDash, formatBp, formatMonthKey } from '../lib/format';
 
@@ -281,6 +282,7 @@ function Body({ d, locale }: { d: ProfitShare; locale: string }) {
           {t('profitShare.unassigned', { amount: money(d.totals.unassignedDrawMinor, locale) })}
         </div>
       ) : null}
+      <CashLedger d={d} locale={locale} />
       <Recurring d={d} locale={locale} />
       <MonthTable d={d} locale={locale} />
       <Owners d={d} locale={locale} />
