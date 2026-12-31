@@ -49,9 +49,9 @@ describe('LockCard', () => {
   it('shows a locked shop and sends the new trial end', () => {
     show({});
     expect(screen.getByText('ล็อกอยู่')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('วันสิ้นสุดช่วงทดลอง'), { target: { value: '2026-12-31' } });
+    fireEvent.change(screen.getByLabelText('วันสิ้นสุดช่วงทดลอง'), { target: { value: '2099-12-31' } });
     fireEvent.click(screen.getByRole('button', { name: 'บันทึกวันที่' }));
-    expect(state.mutate).toHaveBeenCalledWith({ trialEndsOn: '2026-12-31' }, expect.anything());
+    expect(state.mutate).toHaveBeenCalledWith({ trialEndsOn: '2099-12-31' }, expect.anything());
   });
 
   it('offers no extension without platform:billing or for a paying shop', () => {
