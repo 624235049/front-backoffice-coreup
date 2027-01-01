@@ -25017,6 +25017,180 @@
         }
       }
     },
+    "/v1/platform/tenants/{id}/grace": {
+      "put": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Keep a shop whose paid package ran out open to `graceUntil` (last usable day, at most 14 days ahead); a locked shop opens at once. Its period and invoice do not change. 409 `not_overdue` for a trial shop or one that is paid up",
+        "description": "Requires header `X-Tenant-Id`. Permission: `platform:billing`. Module: `platform`.\n\nOptional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-replay-safe": true,
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Optional; unique per logical operation. Makes the request safe to retry"
+            },
+            "required": false,
+            "description": "Optional; unique per logical operation. Makes the request safe to retry",
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "graceUntil": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "graceUntil"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New lock date",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "lockOn": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "access": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "grace",
+                            "locked"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "lockOn",
+                        "access"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/platform/tenants/{id}/demo-data": {
       "post": {
         "tags": [
@@ -27953,6 +28127,15 @@
                         "topupTokens": {
                           "type": "integer"
                         },
+                        "carriesOver": {
+                          "type": "boolean"
+                        },
+                        "giftTokens": {
+                          "type": "integer"
+                        },
+                        "giftLeftTokens": {
+                          "type": "integer"
+                        },
                         "state": {
                           "type": "string",
                           "enum": [
@@ -28129,6 +28312,9 @@
                         "usedTokens",
                         "quotaTokens",
                         "topupTokens",
+                        "carriesOver",
+                        "giftTokens",
+                        "giftLeftTokens",
                         "state",
                         "allowance",
                         "includedTokens",
@@ -28629,6 +28815,15 @@
                         "topupTokens": {
                           "type": "integer"
                         },
+                        "carriesOver": {
+                          "type": "boolean"
+                        },
+                        "giftTokens": {
+                          "type": "integer"
+                        },
+                        "giftLeftTokens": {
+                          "type": "integer"
+                        },
                         "state": {
                           "type": "string",
                           "enum": [
@@ -28805,6 +29000,9 @@
                         "usedTokens",
                         "quotaTokens",
                         "topupTokens",
+                        "carriesOver",
+                        "giftTokens",
+                        "giftLeftTokens",
                         "state",
                         "allowance",
                         "includedTokens",
@@ -28928,7 +29126,7 @@
         "tags": [
           "platform"
         ],
-        "summary": "Add the top-up (10M AI tokens) this month and its ฿400 charge on the next subscription invoice",
+        "summary": "Add the top-up (10M AI tokens) to the balance and its ฿400 charge on the next subscription invoice",
         "description": "Requires header `X-Tenant-Id`. Permission: `platform:write`. Module: `platform`.\n\nOptional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.",
         "security": [
           {
@@ -29096,6 +29294,15 @@
                         "topupTokens": {
                           "type": "integer"
                         },
+                        "carriesOver": {
+                          "type": "boolean"
+                        },
+                        "giftTokens": {
+                          "type": "integer"
+                        },
+                        "giftLeftTokens": {
+                          "type": "integer"
+                        },
                         "state": {
                           "type": "string",
                           "enum": [
@@ -29272,6 +29479,9 @@
                         "usedTokens",
                         "quotaTokens",
                         "topupTokens",
+                        "carriesOver",
+                        "giftTokens",
+                        "giftLeftTokens",
                         "state",
                         "allowance",
                         "includedTokens",
@@ -29297,6 +29507,278 @@
                         "urgentToCoreupLine",
                         "linkLeads",
                         "thanksReply"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/platform/tenants/{id}/ai-chat/balance": {
+      "post": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Open the shop's AI token balance (once) or add messages to it (once per `requestId`); `dryRun` answers given / used / left before and after and saves nothing. Audited",
+        "description": "Requires header `X-Tenant-Id`. Permission: `platform:manage`. Module: `platform`.\n\nOptional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-replay-safe": true,
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Optional; unique per logical operation. Makes the request safe to retry"
+            },
+            "required": false,
+            "description": "Optional; unique per logical operation. Makes the request safe to retry",
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "open": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      },
+                      "givenMessages": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000
+                      },
+                      "from": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}$"
+                      },
+                      "noGift": {
+                        "type": "boolean"
+                      },
+                      "dryRun": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "open"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "addMessages": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                      },
+                      "note": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "dryRun": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "addMessages",
+                      "requestId"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Before and after",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "changed": {
+                          "type": "boolean"
+                        },
+                        "dryRun": {
+                          "type": "boolean"
+                        },
+                        "before": {
+                          "type": "object",
+                          "properties": {
+                            "givenTokens": {
+                              "type": "integer"
+                            },
+                            "usedTokens": {
+                              "type": "integer"
+                            },
+                            "leftTokens": {
+                              "type": "integer"
+                            },
+                            "giftTokens": {
+                              "type": "integer"
+                            },
+                            "carriesOver": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "givenTokens",
+                            "usedTokens",
+                            "leftTokens",
+                            "giftTokens",
+                            "carriesOver"
+                          ]
+                        },
+                        "after": {
+                          "type": "object",
+                          "properties": {
+                            "givenTokens": {
+                              "type": "integer"
+                            },
+                            "usedTokens": {
+                              "type": "integer"
+                            },
+                            "leftTokens": {
+                              "type": "integer"
+                            },
+                            "giftTokens": {
+                              "type": "integer"
+                            },
+                            "carriesOver": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "givenTokens",
+                            "usedTokens",
+                            "leftTokens",
+                            "giftTokens",
+                            "carriesOver"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "dryRun",
+                        "before",
+                        "after"
                       ]
                     }
                   },
@@ -42100,7 +42582,7 @@
                                 },
                                 {
                                   "q": "มีระบบมัดจำไหม",
-                                  "a": "มีค่ะ ตั้งแต่แพ็กเกจ Premium ลูกค้าโอนมัดจำแนบสลิปตอนจอง ร้านเช็กยอดแล้วกดยืนยัน ช่วยลดลูกค้าเทนัด"
+                                  "a": "มีค่ะ ทุกแพ็กเกจ ลูกค้าโอนมัดจำแนบสลิปตอนจอง ร้านเช็กยอดแล้วกดยืนยัน ช่วยลดลูกค้าเทนัด"
                                 },
                                 {
                                   "q": "ลูกค้า walk-in ลงคิวยังไง",
@@ -42160,7 +42642,7 @@
                                 },
                                 {
                                   "q": "มี AI ตอบแชทไหม",
-                                  "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                  "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) แพ็กเกจ Business และ Enterprise แถมข้อความ AI ทุกเดือนเมื่อชำระค่าแพ็กเกจแล้ว ใช้มากกว่านั้นซื้อแพ็กเกจ AI เพิ่มได้ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                 },
                                 {
                                   "q": "ตรวจสลิปได้ไหม",
@@ -42622,7 +43104,7 @@
                       },
                       {
                         "q": "มีระบบมัดจำไหม",
-                        "a": "มีค่ะ ตั้งแต่แพ็กเกจ Premium ลูกค้าโอนมัดจำแนบสลิปตอนจอง ร้านเช็กยอดแล้วกดยืนยัน ช่วยลดลูกค้าเทนัด"
+                        "a": "มีค่ะ ทุกแพ็กเกจ ลูกค้าโอนมัดจำแนบสลิปตอนจอง ร้านเช็กยอดแล้วกดยืนยัน ช่วยลดลูกค้าเทนัด"
                       },
                       {
                         "q": "ลูกค้า walk-in ลงคิวยังไง",
@@ -42682,7 +43164,7 @@
                       },
                       {
                         "q": "มี AI ตอบแชทไหม",
-                        "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                        "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) แพ็กเกจ Business และ Enterprise แถมข้อความ AI ทุกเดือนเมื่อชำระค่าแพ็กเกจแล้ว ใช้มากกว่านั้นซื้อแพ็กเกจ AI เพิ่มได้ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                       },
                       {
                         "q": "ตรวจสลิปได้ไหม",
@@ -42978,7 +43460,7 @@
                                 },
                                 {
                                   "q": "มีระบบมัดจำไหม",
-                                  "a": "มีค่ะ ตั้งแต่แพ็กเกจ Premium ลูกค้าโอนมัดจำแนบสลิปตอนจอง ร้านเช็กยอดแล้วกดยืนยัน ช่วยลดลูกค้าเทนัด"
+                                  "a": "มีค่ะ ทุกแพ็กเกจ ลูกค้าโอนมัดจำแนบสลิปตอนจอง ร้านเช็กยอดแล้วกดยืนยัน ช่วยลดลูกค้าเทนัด"
                                 },
                                 {
                                   "q": "ลูกค้า walk-in ลงคิวยังไง",
@@ -43038,7 +43520,7 @@
                                 },
                                 {
                                   "q": "มี AI ตอบแชทไหม",
-                                  "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                  "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) แพ็กเกจ Business และ Enterprise แถมข้อความ AI ทุกเดือนเมื่อชำระค่าแพ็กเกจแล้ว ใช้มากกว่านั้นซื้อแพ็กเกจ AI เพิ่มได้ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                 },
                                 {
                                   "q": "ตรวจสลิปได้ไหม",
@@ -204303,6 +204785,15 @@
                         "topupTokens": {
                           "type": "integer"
                         },
+                        "carriesOver": {
+                          "type": "boolean"
+                        },
+                        "giftTokens": {
+                          "type": "integer"
+                        },
+                        "giftLeftTokens": {
+                          "type": "integer"
+                        },
                         "state": {
                           "type": "string",
                           "enum": [
@@ -204382,6 +204873,9 @@
                         "usedTokens",
                         "quotaTokens",
                         "topupTokens",
+                        "carriesOver",
+                        "giftTokens",
+                        "giftLeftTokens",
                         "state",
                         "allowance",
                         "includedTokens",
@@ -204868,6 +205362,15 @@
                         "topupTokens": {
                           "type": "integer"
                         },
+                        "carriesOver": {
+                          "type": "boolean"
+                        },
+                        "giftTokens": {
+                          "type": "integer"
+                        },
+                        "giftLeftTokens": {
+                          "type": "integer"
+                        },
                         "state": {
                           "type": "string",
                           "enum": [
@@ -204947,6 +205450,9 @@
                         "usedTokens",
                         "quotaTokens",
                         "topupTokens",
+                        "carriesOver",
+                        "giftTokens",
+                        "giftLeftTokens",
                         "state",
                         "allowance",
                         "includedTokens",
@@ -205259,6 +205765,15 @@
                         "topupTokens": {
                           "type": "integer"
                         },
+                        "carriesOver": {
+                          "type": "boolean"
+                        },
+                        "giftTokens": {
+                          "type": "integer"
+                        },
+                        "giftLeftTokens": {
+                          "type": "integer"
+                        },
                         "state": {
                           "type": "string",
                           "enum": [
@@ -205338,6 +205853,9 @@
                         "usedTokens",
                         "quotaTokens",
                         "topupTokens",
+                        "carriesOver",
+                        "giftTokens",
+                        "giftLeftTokens",
                         "state",
                         "allowance",
                         "includedTokens",

@@ -31,6 +31,12 @@ export const usePatchAiChatAdmin = (id: string) =>
 export const useAiChatTopup = (id: string) =>
   useAiMut(() => unwrap(api.POST('/v1/platform/tenants/{id}/ai-chat/topup', { params: { path: { id } } })));
 
+/** Adds messages to the shop's token balance, once per `requestId` (audited; nothing is billed). */
+export const useAddAiTokens = (id: string) =>
+  useAiMut((body: { addMessages: number; requestId: string }) =>
+    unwrap(api.POST('/v1/platform/tenants/{id}/ai-chat/balance', { params: { path: { id } }, body })),
+  );
+
 export type AiTestBody = ApiBody<'/v1/platform/tenants/{id}/ai-chat/test', 'post'>;
 export type AiTestResult = ApiItem<'/v1/platform/tenants/{id}/ai-chat/test', 'post'>;
 export type AiFollower = ApiItem<'/v1/platform/tenants/{id}/ai-chat/followers'>[number];

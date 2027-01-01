@@ -21,6 +21,7 @@ import { useAddons } from '../api';
 import { formatMoney, useIntlLocale } from '../format';
 import { TOKENS_PER_MESSAGE, tokensText } from '../tokens';
 import { AiAudienceCard } from './ai-audience-card';
+import { AiBalance } from './ai-balance';
 import { AiDemoShops } from './ai-demo-shops';
 import { AiFreeGrant } from './ai-free-grant';
 import { AiKnowledgeTopics, topicsValid } from './ai-knowledge-topics';
@@ -236,16 +237,18 @@ function Body({
       {on ? <AiModelSelect id={id} d={d} /> : null}
       {on && demo ? <AiDemoShops id={id} shops={d.demoShops} /> : null}
 
+      <AiBalance id={id} d={d} />
+
       {on ? (
         <>
           {included ? (
             <p className="text-sm" data-testid="ai-chat-included">
               {t('aiChat.included', {
-                n: tok(d.quotaTokens - d.topupTokens),
-                messages: n(Math.round((d.quotaTokens - d.topupTokens) / TOKENS_PER_MESSAGE)),
+                n: tok(d.giftTokens),
+                messages: n(Math.round(d.giftTokens / TOKENS_PER_MESSAGE)),
               })}
             </p>
-          ) : (
+          ) : d.free ? null : (
             <div className="flex flex-wrap items-end gap-3">
               <label htmlFor="ai-chat-quota" className="grid gap-1 text-sm">
                 <span className="font-medium">{t('aiChat.quota')}</span>
@@ -282,16 +285,6 @@ function Body({
                 {tok(d.freeUsedTokens)} / {tok(d.freeQuotaTokens)}
               </span>
             </Row>
-            <Row label={t('aiChat.used', { month: d.month })}>
-              <span className={d.state === 'ok' ? '' : 'font-semibold text-destructive'}>
-                {tok(d.usedTokens)} / {tok(d.quotaTokens)}
-              </span>{' '}
-              <span className="text-xs text-muted-foreground">{t(`aiChat.allowance.${d.allowance}`)}</span>
-            </Row>
-            <Row label={t('aiChat.paidQuota')}>
-              {on ? `${tok(d.monthlyQuota * TOKENS_PER_MESSAGE)} + ${tok(d.topupTokens)}` : '-'}
-            </Row>
-            <Row label={t('aiChat.topups')}>{tok(d.topupTokens)}</Row>
             <Row label={t('aiChat.tokens')}>
               {n(d.inputTokens)} / {n(d.outputTokens)}
             </Row>

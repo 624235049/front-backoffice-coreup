@@ -13402,6 +13402,136 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/platform/tenants/{id}/grace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Keep a shop whose paid package ran out open to `graceUntil` (last usable day, at most 14 days ahead); a locked shop opens at once. Its period and invoice do not change. 409 `not_overdue` for a trial shop or one that is paid up
+         * @description Requires header `X-Tenant-Id`. Permission: `platform:billing`. Module: `platform`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        graceUntil: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description New lock date */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                lockOn: string;
+                                /** @enum {string} */
+                                access: "ok" | "grace" | "locked";
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/platform/tenants/{id}/demo-data": {
         parameters: {
             query?: never;
@@ -15208,6 +15338,9 @@ export interface paths {
                                 usedTokens: number;
                                 quotaTokens: number;
                                 topupTokens: number;
+                                carriesOver: boolean;
+                                giftTokens: number;
+                                giftLeftTokens: number;
                                 /** @enum {string} */
                                 state: "ok" | "near" | "reached";
                                 /** @enum {string} */
@@ -15428,6 +15561,9 @@ export interface paths {
                                 usedTokens: number;
                                 quotaTokens: number;
                                 topupTokens: number;
+                                carriesOver: boolean;
+                                giftTokens: number;
+                                giftLeftTokens: number;
                                 /** @enum {string} */
                                 state: "ok" | "near" | "reached";
                                 /** @enum {string} */
@@ -15555,7 +15691,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Add the top-up (10M AI tokens) this month and its ฿400 charge on the next subscription invoice
+         * Add the top-up (10M AI tokens) to the balance and its ฿400 charge on the next subscription invoice
          * @description Requires header `X-Tenant-Id`. Permission: `platform:write`. Module: `platform`.
          *
          *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
@@ -15609,6 +15745,9 @@ export interface paths {
                                 usedTokens: number;
                                 quotaTokens: number;
                                 topupTokens: number;
+                                carriesOver: boolean;
+                                giftTokens: number;
+                                giftLeftTokens: number;
                                 /** @enum {string} */
                                 state: "ok" | "near" | "reached";
                                 /** @enum {string} */
@@ -15646,6 +15785,159 @@ export interface paths {
                                         stickerId: string;
                                     };
                                 } | null;
+                            };
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED / TENANT_REQUIRED / IDEMPOTENCY_KEY_REQUIRED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description SUBSCRIPTION_REQUIRED (trial / package ended; billing routes stay open) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description FORBIDDEN / MODULE_DISABLED / TENANT_ACCESS_DENIED / PLAN_LIMIT_REACHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description CONFLICT / IDEMPOTENCY_IN_PROGRESS / VERSION_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+                /** @description INTERNAL */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorBody"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/tenants/{id}/ai-chat/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open the shop's AI token balance (once) or add messages to it (once per `requestId`); `dryRun` answers given / used / left before and after and saves nothing. Audited
+         * @description Requires header `X-Tenant-Id`. Permission: `platform:manage`. Module: `platform`.
+         *
+         *     Optional header `Idempotency-Key`: when sent, a retry with the same key and body replays the stored response (24h) instead of repeating the change.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional; unique per logical operation. Makes the request safe to retry */
+                    "idempotency-key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        open: true;
+                        givenMessages?: number;
+                        from?: string;
+                        noGift?: boolean;
+                        dryRun?: boolean;
+                    } | {
+                        addMessages: number;
+                        requestId: string;
+                        note?: string;
+                        dryRun?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Before and after */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                changed: boolean;
+                                dryRun: boolean;
+                                before: {
+                                    givenTokens: number;
+                                    usedTokens: number;
+                                    leftTokens: number;
+                                    giftTokens: number;
+                                    carriesOver: boolean;
+                                };
+                                after: {
+                                    givenTokens: number;
+                                    usedTokens: number;
+                                    leftTokens: number;
+                                    giftTokens: number;
+                                    carriesOver: boolean;
+                                };
                             };
                         };
                     };
@@ -22164,7 +22456,7 @@ export interface paths {
                                      *       },
                                      *       {
                                      *         "q": "มีระบบมัดจำไหม",
-                                     *         "a": "มีค่ะ ตั้งแต่แพ็กเกจ Premium ลูกค้าโอนมัดจำแนบสลิปตอนจอง ร้านเช็กยอดแล้วกดยืนยัน ช่วยลดลูกค้าเทนัด"
+                                     *         "a": "มีค่ะ ทุกแพ็กเกจ ลูกค้าโอนมัดจำแนบสลิปตอนจอง ร้านเช็กยอดแล้วกดยืนยัน ช่วยลดลูกค้าเทนัด"
                                      *       },
                                      *       {
                                      *         "q": "ลูกค้า walk-in ลงคิวยังไง",
@@ -22224,7 +22516,7 @@ export interface paths {
                                      *       },
                                      *       {
                                      *         "q": "มี AI ตอบแชทไหม",
-                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) แพ็กเกจ Business และ Enterprise แถมข้อความ AI ทุกเดือนเมื่อชำระค่าแพ็กเกจแล้ว ใช้มากกว่านั้นซื้อแพ็กเกจ AI เพิ่มได้ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                      *       },
                                      *       {
                                      *         "q": "ตรวจสลิปได้ไหม",
@@ -22466,7 +22758,7 @@ export interface paths {
                          *       },
                          *       {
                          *         "q": "มีระบบมัดจำไหม",
-                         *         "a": "มีค่ะ ตั้งแต่แพ็กเกจ Premium ลูกค้าโอนมัดจำแนบสลิปตอนจอง ร้านเช็กยอดแล้วกดยืนยัน ช่วยลดลูกค้าเทนัด"
+                         *         "a": "มีค่ะ ทุกแพ็กเกจ ลูกค้าโอนมัดจำแนบสลิปตอนจอง ร้านเช็กยอดแล้วกดยืนยัน ช่วยลดลูกค้าเทนัด"
                          *       },
                          *       {
                          *         "q": "ลูกค้า walk-in ลงคิวยังไง",
@@ -22526,7 +22818,7 @@ export interface paths {
                          *       },
                          *       {
                          *         "q": "มี AI ตอบแชทไหม",
-                         *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                         *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) แพ็กเกจ Business และ Enterprise แถมข้อความ AI ทุกเดือนเมื่อชำระค่าแพ็กเกจแล้ว ใช้มากกว่านั้นซื้อแพ็กเกจ AI เพิ่มได้ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                          *       },
                          *       {
                          *         "q": "ตรวจสลิปได้ไหม",
@@ -22670,7 +22962,7 @@ export interface paths {
                                      *       },
                                      *       {
                                      *         "q": "มีระบบมัดจำไหม",
-                                     *         "a": "มีค่ะ ตั้งแต่แพ็กเกจ Premium ลูกค้าโอนมัดจำแนบสลิปตอนจอง ร้านเช็กยอดแล้วกดยืนยัน ช่วยลดลูกค้าเทนัด"
+                                     *         "a": "มีค่ะ ทุกแพ็กเกจ ลูกค้าโอนมัดจำแนบสลิปตอนจอง ร้านเช็กยอดแล้วกดยืนยัน ช่วยลดลูกค้าเทนัด"
                                      *       },
                                      *       {
                                      *         "q": "ลูกค้า walk-in ลงคิวยังไง",
@@ -22730,7 +23022,7 @@ export interface paths {
                                      *       },
                                      *       {
                                      *         "q": "มี AI ตอบแชทไหม",
-                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) จากนั้นเลือกแพ็กเกจ AI ได้ 3 แบบ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
+                                     *         "a": "มีค่ะ ทุกร้านได้ AI ตอบแชทฟรี 100 ข้อความแรก (ครั้งเดียว ต้องเชื่อม LINE OA ของร้านก่อน) แพ็กเกจ Business และ Enterprise แถมข้อความ AI ทุกเดือนเมื่อชำระค่าแพ็กเกจแล้ว ใช้มากกว่านั้นซื้อแพ็กเกจ AI เพิ่มได้ (ราคาดูที่หน้าแพ็กเกจ) AI ตอบราคา คิวว่าง และส่งลิงก์จองจากข้อมูลจริงของร้าน"
                                      *       },
                                      *       {
                                      *         "q": "ตรวจสลิปได้ไหม",
@@ -91767,6 +92059,9 @@ export interface paths {
                                 usedTokens: number;
                                 quotaTokens: number;
                                 topupTokens: number;
+                                carriesOver: boolean;
+                                giftTokens: number;
+                                giftLeftTokens: number;
                                 /** @enum {string} */
                                 state: "ok" | "near" | "reached";
                                 /** @enum {string} */
@@ -91993,6 +92288,9 @@ export interface paths {
                                 usedTokens: number;
                                 quotaTokens: number;
                                 topupTokens: number;
+                                carriesOver: boolean;
+                                giftTokens: number;
+                                giftLeftTokens: number;
                                 /** @enum {string} */
                                 state: "ok" | "near" | "reached";
                                 /** @enum {string} */
@@ -92174,6 +92472,9 @@ export interface paths {
                                 usedTokens: number;
                                 quotaTokens: number;
                                 topupTokens: number;
+                                carriesOver: boolean;
+                                giftTokens: number;
+                                giftLeftTokens: number;
                                 /** @enum {string} */
                                 state: "ok" | "near" | "reached";
                                 /** @enum {string} */

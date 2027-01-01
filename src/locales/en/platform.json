@@ -1541,25 +1541,23 @@
     "hint": "Three AI chat packages: {{tiers}}. Top-up {{topupTokens}} tokens for {{topup}}. Any plan; the shop must have LINE OA connected. Charges appear on the next invoice automatically.",
     "noKey": "No Anthropic key (ANTHROPIC_API_KEY) is set, so the feature is off. The shop app says it is not switched on yet until a key exists.",
     "active": "Switch AI chat on for this shop",
-    "activeHint": "The shop gets the AI chats menu and its own on/off switch. The next invoice gets a line for the chosen AI package ({{monthly}} a month for the first one).",
+    "activeHint": "The next invoice carries the AI package picked here ({{monthly}} a month for the first package). Its tokens are added once the shop has paid.",
     "shopOn": "Shop switched on",
     "shopOff": "Shop switch is off",
     "enabledToast": "Add-on switched on.",
     "disabledToast": "Add-on switched off.",
-    "quota": "Monthly message quota",
-    "save": "Save quota",
-    "saved": "Quota saved.",
-    "used": "Used in {{month}} / quota",
-    "topups": "Top-up tokens this month",
+    "quota": "Messages the package gives per paid month",
+    "save": "Save",
+    "saved": "Saved",
     "tokens": "Tokens in / out this month",
     "million": "{{n}}M",
     "cost": "Estimated cost",
     "noPrice": "No model price set",
     "topupAction": "Add {{topupTokens}} tokens ({{topup}})",
-    "requested": "Shop asked for a top-up",
+    "requested": "The shop asked for more tokens",
     "pendingTopups": "{{count}} top-up(s) not on an invoice yet",
-    "topupConfirmTitle": "Add {{topupTokens}} tokens this month?",
-    "topupConfirmBody": "The quota grows by {{topupTokens}} tokens now and {{topup}} appears on the shop's next invoice.",
+    "topupConfirmTitle": "Top up {{topupTokens}} tokens?",
+    "topupConfirmBody": "{{topupTokens}} tokens are added at once and never expire. The {{topup}} charge goes on the shop’s next invoice.",
     "topupConfirm": "Add tokens",
     "topupDone": "Tokens added.",
     "sale": {
@@ -1578,7 +1576,7 @@
     },
     "grant": {
       "title": "Free access or an end date",
-      "hint": "The add-on switches itself off after the last day. A free grant never puts an AI line on the invoice, and the shop owners are told 3 days before it ends.",
+      "hint": "A free grant gives its messages once. They last until used, also after the last day, and no AI line goes on the invoice. To stop the AI, set \"who the AI answers\" to off.",
       "day": "Last day of use",
       "free": "Free (not on invoices)",
       "note": "Note (optional, kept in the audit log)",
@@ -1688,7 +1686,6 @@
       "pageTitle": "CoreUp AI demo LINE",
       "pageHint": "Choose the sample shops people can play through CoreUp's LINE, who may talk to it (testers → everyone) and the cost"
     },
-    "paidQuota": "Paid add-on quota (month + top-ups)",
     "allowance": {
       "addon": "counts against the add-on",
       "included": "counts against the package's included tokens",
@@ -1701,6 +1698,18 @@
       "option": "{{name}} · {{monthly}}/month · {{messages}} messages",
       "hint": "Pick the package before switching on, or change the one the shop uses. The monthly message quota follows the package (editable below). A changed package bills its current price from the next invoice; otherwise the shop keeps the price it bought at.",
       "saved": "Package changed."
+    },
+    "balance": {
+      "line": "Given {{given}} tokens · {{used}} used ({{pct}}%) · {{left}} left",
+      "lineMonth": "{{given}} tokens this month (still counted monthly) · {{used}} used ({{pct}}%) · {{left}} left",
+      "messages": "≈ {{messages}} messages left ·",
+      "gift": "{{left}} tokens of this month’s included part left",
+      "add": "Add tokens (type a number of messages)",
+      "action": "Add tokens",
+      "ownerOnly": "Only CoreUp owners and admins can add tokens",
+      "confirmTitle": "Add {{tokens}} tokens to this shop?",
+      "confirmBody": "That is {{messages}} messages, added at once. They never expire and are not billed. They cannot be taken back here. Kept in the change history.",
+      "done": "{{tokens}} tokens added"
     }
   },
   "metaChannels": {
