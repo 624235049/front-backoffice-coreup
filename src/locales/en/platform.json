@@ -987,8 +987,13 @@
         "amount": "Slip amount {{read}} · notice {{due}}",
         "receiver": "Receiver: {{name}}",
         "paidAt": "Transferred {{at}}",
-        "basicNote": "Basic check: duplicate slip and bank QR only. You still need to see the money in your bank app before confirming."
-      }
+        "basicNote": "Basic check: duplicate slip and bank QR only. You still need to see the money in your bank app before confirming.",
+        "ref": "Reference {{ref}}"
+      },
+      "view": "View slip",
+      "viewPdf": "View slip (PDF)",
+      "viewOf": "View the slip of {{number}}",
+      "attachedAt": "Attached {{at}}"
     },
     "detail": "Details",
     "detailTitle": "Payment notice {{number}}",

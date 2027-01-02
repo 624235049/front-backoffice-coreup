@@ -1,4 +1,4 @@
-import { ExternalLink, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -24,38 +24,7 @@ import {
 import { EmailInvoiceDialog, RecordPaymentDialog } from './invoice-money-dialogs';
 import { copyLineMessage } from './issue-invoice-dialog';
 import { OtherInvoiceDialog } from './other-invoice-dialog';
-
-/** A slip is a photo or a PDF; the URL is presigned, so look at the file name in the path, not the query string. */
-const isPdf = (url: string) => new URL(url, window.location.origin).pathname.toLowerCase().endsWith('.pdf');
-
-function SlipFile({ url }: { url: string }) {
-  const { t } = useTranslation('platform');
-  const [broken, setBroken] = useState(false);
-  return (
-    <div className="grid gap-2">
-      {isPdf(url) ? (
-        <iframe title={t('invoices.slip.file')} src={url} className="h-96 w-full rounded-lg border" />
-      ) : broken ? (
-        <p className="text-sm text-destructive">{t('invoices.slip.broken')}</p>
-      ) : (
-        <img
-          src={url}
-          alt={t('invoices.slip.file')}
-          className="max-h-96 w-full rounded-lg border bg-muted object-contain"
-          onError={() => setBroken(true)}
-        />
-      )}
-      <a
-        href={url}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex items-center gap-1 text-sm text-primary underline-offset-2 hover:underline"
-      >
-        <ExternalLink className="size-4" aria-hidden /> {t('invoices.slip.open')}
-      </a>
-    </div>
-  );
-}
+import { SlipFile } from './slip-file';
 
 /** The automatic slip check verdict (EasySlip, or the free basic QR + duplicate check) next to the slip; the admin still decides. */
 function SlipCheckBox({
@@ -89,6 +58,9 @@ function SlipCheckBox({
       {check.receiverName ? <p>{t('invoices.slip.check.receiver', { name: check.receiverName })}</p> : null}
       {check.paidAt ? (
         <p>{t('invoices.slip.check.paidAt', { at: formatDateTime(check.paidAt, locale) })}</p>
+      ) : null}
+      {check.transRef ? (
+        <p className="break-all">{t('invoices.slip.check.ref', { ref: check.transRef })}</p>
       ) : null}
       {check.method === 'basic' ? (
         <p className="text-xs text-muted-foreground" data-testid="slip-check-basic-note">
@@ -185,6 +157,17 @@ function Review({
       : []),
   ];
 
+  const slip = (
+    <>
+      {invoice.slipCheck ? <SlipCheckBox check={invoice.slipCheck} totalMinor={invoice.totalMinor} /> : null}
+      {invoice.slipUrl ? (
+        <SlipFile url={invoice.slipUrl} />
+      ) : (
+        <p className="text-sm">{t('invoices.slip.none')}</p>
+      )}
+    </>
+  );
+
   return (
     <div className="grid gap-5">
       {draft ? (
@@ -205,6 +188,8 @@ function Review({
           </div>
         ))}
       </dl>
+      {/* a settled bill keeps its slip in sight; one waiting for the team has it above the confirm button */}
+      {canBilling && !pending && invoice.slipUrl ? slip : null}
       {other ? (
         <div className="grid gap-2" data-testid="other-lines">
           <p className="text-sm font-medium">{t('invoices.otherLines')}</p>
@@ -302,14 +287,7 @@ function Review({
       ) : null}
       {canBilling && pending ? (
         <>
-          {invoice.slipCheck ? (
-            <SlipCheckBox check={invoice.slipCheck} totalMinor={invoice.totalMinor} />
-          ) : null}
-          {invoice.slipUrl ? (
-            <SlipFile url={invoice.slipUrl} />
-          ) : (
-            <p className="text-sm">{t('invoices.slip.none')}</p>
-          )}
+          {slip}
           <Button disabled={busy} data-testid="slip-confirm" onClick={() => setDialog('pay')}>
             {t(other ? 'invoices.slip.confirmOther' : 'invoices.slip.confirm')}
           </Button>
@@ -408,8 +386,8 @@ function Review({
 }
 
 /**
- * Invoice detail: package, period, who accepted the terms, the copyable LINE message — and for a transfer waiting to
- * be confirmed the slip next to the automatic check, then "confirm" (opens the package, issues the receipt) or "reject".
+ * Invoice detail: package, period, the slip with its automatic check (settled bills too), who accepted the terms, the
+ * copyable LINE message — and for a transfer waiting to be confirmed: "confirm" (opens the package, issues the receipt) or "reject".
  */
 export function InvoiceDetailSheet({ invoice, onClose }: { invoice: Invoice | null; onClose: () => void }) {
   const { t } = useTranslation('platform');
@@ -432,7 +410,11 @@ export function InvoiceDetailSheet({ invoice, onClose }: { invoice: Invoice | nu
                 ? t('invoices.slip.title', { number: shown.number })
                 : t('invoices.detailTitle', { number: shown ? numberLabel(shown) : undefined })}
           </SheetTitle>
-          <SheetDescription>{t('invoices.slip.description')}</SheetDescription>
+          {shown && hasPendingSlip(shown) ? (
+            <SheetDescription>{t('invoices.slip.description')}</SheetDescription>
+          ) : (
+            <SheetDescription className="sr-only">{t('invoices.detail')}</SheetDescription>
+          )}
         </SheetHeader>
         {shown ? <Review key={shown.id} invoice={shown} onClose={close} onUpdated={setFresh} /> : null}
       </SheetContent>

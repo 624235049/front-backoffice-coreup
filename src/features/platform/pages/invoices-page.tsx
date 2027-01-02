@@ -35,16 +35,25 @@ import {
 import { InvoiceDetailSheet } from '../components/invoice-detail-sheet';
 import { IssueInvoiceDialog } from '../components/issue-invoice-dialog';
 import { OtherInvoiceDialog } from '../components/other-invoice-dialog';
+import { SlipPeek } from '../components/slip-file';
 import { formatDate, formatDateTime, formatMoney, todayBangkok, useIntlLocale } from '../format';
 import { hasPendingSlip, isOtherInvoice, slipCheckTone } from '../invoice-slip';
 
 const STATUSES = ['draft', 'issued', 'paid', 'overdue', 'void'] as const;
 const SLIP_FILTER = '__slip__';
 
-function SlipBadge({ invoice }: { invoice: Invoice }) {
+/** the slip links of a list live 5 minutes: read the list again before they die */
+const SLIP_LINK_MS = 4 * 60_000;
+
+/**
+ * The slip of a row: when it was attached and what the check found, "แจ้งโอนแล้ว" while the team has not decided, and (`view`)
+ * the slip itself, on paid bills too. A rejected slip is gone from the invoice, so nothing shows.
+ */
+function SlipBadge({ invoice, view }: { invoice: Invoice; view: boolean }) {
   const { t } = useTranslation('platform');
   const locale = useIntlLocale();
-  if (!hasPendingSlip(invoice)) return null;
+  const pending = hasPendingSlip(invoice);
+  if (!invoice.slipUploadedAt || !(pending || view)) return null;
   const check = invoice.slipCheck;
   // what the check found: the first reason ("ยอดน้อยกว่าใบแจ้งชำระ"), else its verdict
   const what = check
@@ -56,10 +65,19 @@ function SlipBadge({ invoice }: { invoice: Invoice }) {
     : '';
   return (
     <div className="mt-1 flex flex-wrap items-center gap-1.5">
-      <Badge variant="warning">{t('invoices.slip.badge')}</Badge>
-      <span className="text-xs text-muted-foreground">{formatDateTime(invoice.slipUploadedAt, locale)}</span>
+      {view ? <SlipPeek invoice={invoice} /> : null}
+      {pending ? <Badge variant="warning">{t('invoices.slip.badge')}</Badge> : null}
+      <span className="text-xs text-muted-foreground">
+        {view
+          ? t('invoices.slip.attachedAt', { at: formatDateTime(invoice.slipUploadedAt, locale) })
+          : formatDateTime(invoice.slipUploadedAt, locale)}
+      </span>
       {check ? (
-        <Badge variant={slipCheckTone[check.status]} data-testid="slip-check-badge">
+        <Badge
+          variant={slipCheckTone[check.status]}
+          className="max-w-full whitespace-normal"
+          data-testid="slip-check-badge"
+        >
           {t(check.method === 'basic' ? 'invoices.slip.check.badgeBasic' : 'invoices.slip.check.badge', {
             what,
           })}
@@ -106,15 +124,20 @@ export function InvoicesPage() {
   const itemLabel = (i: Invoice) =>
     `${i.planName ?? sourceLabel(i)}${i.otherLines.length > 1 ? ` ${t('invoices.moreLines', { count: i.otherLines.length - 1 })}` : ''}`;
   const [running, setRunning] = useState(false);
-  const invoices = useInvoices({
-    status: STATUSES.includes(status as Invoice['status']) ? (status as Invoice['status']) : undefined,
-    source: source === '__all__' ? undefined : (source as Invoice['source']),
-    awaiting: status === SLIP_FILTER ? 'true' : undefined,
-  });
+  const invoices = useInvoices(
+    {
+      status: STATUSES.includes(status as Invoice['status']) ? (status as Invoice['status']) : undefined,
+      source: source === '__all__' ? undefined : (source as Invoice['source']),
+      awaiting: status === SLIP_FILTER ? 'true' : undefined,
+    },
+    SLIP_LINK_MS,
+  );
   const patch = usePatchInvoice();
   const confirm = useConfirmPayment();
   // sales issues bills; marking paid, voiding and the billing run stay with `platform:billing` (the API says 403 too)
   const canBilling = useCan('platform:billing');
+  // the slip in the rows, for who may open it in the sheet; the queue has its "ตรวจสลิป" button
+  const viewSlip = canBilling && status !== SLIP_FILTER;
   const numberLabel = useNumberLabel();
   const [voiding, setVoiding] = useState<Invoice | null>(null);
   const [sending, setSending] = useState<Invoice | null>(null);
@@ -346,7 +369,8 @@ export function InvoicesPage() {
           const rows = all;
           return (
             <>
-              <ul className="grid gap-2 lg:hidden">
+              {/* the table needs about 1,070 px beside the menu: cards until then, so no button is out of sight */}
+              <ul className="grid gap-2 min-[1400px]:hidden">
                 {rows.map((i) => (
                   <li key={i.id} className="rounded-lg border bg-card p-4">
                     <div className="flex items-start justify-between gap-2">
@@ -364,12 +388,12 @@ export function InvoicesPage() {
                         {t('invoices.col.due')} {formatDate(i.dueOn, locale)}
                       </span>
                     </div>
-                    <SlipBadge invoice={i} />
+                    <SlipBadge invoice={i} view={viewSlip} />
                     <div className="mt-3 flex flex-wrap items-center gap-2">{rowActions(i)}</div>
                   </li>
                 ))}
               </ul>
-              <div className="hidden overflow-x-auto rounded-lg border lg:block">
+              <div className="hidden overflow-x-auto rounded-lg border min-[1400px]:block">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -388,12 +412,14 @@ export function InvoicesPage() {
                   <TableBody>
                     {rows.map((i) => (
                       <TableRow key={i.id}>
-                        <TableCell className="font-mono text-xs">
+                        <TableCell className="font-mono text-xs whitespace-nowrap">
                           {numberLabel(i)}
                           {i.receiptNumber ? (
                             <span
                               className={
-                                i.status === 'void' ? 'block text-destructive line-through' : 'block text-muted-foreground'
+                                i.status === 'void'
+                                  ? 'block text-destructive line-through'
+                                  : 'block text-muted-foreground'
                               }
                             >
                               {i.status === 'void'
@@ -423,9 +449,13 @@ export function InvoicesPage() {
                         </TableCell>
                         <TableCell>
                           <InvoiceStatusBadge status={i.status} />
-                          <SlipBadge invoice={i} />
+                          <SlipBadge invoice={i} view={viewSlip} />
                         </TableCell>
-                        <TableCell className="whitespace-nowrap text-right">{rowActions(i)}</TableCell>
+                        <TableCell>
+                          <div className="flex min-w-56 flex-wrap items-center justify-end gap-1">
+                            {rowActions(i)}
+                          </div>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -435,7 +465,11 @@ export function InvoicesPage() {
           );
         }}
       </QueryState>
-      <InvoiceDetailSheet invoice={reviewing} onClose={() => setReviewing(null)} />
+      <InvoiceDetailSheet
+        // the row as last read: its slip link is a live one
+        invoice={(invoices.data ?? []).find((i) => i.id === reviewing?.id) ?? reviewing}
+        onClose={() => setReviewing(null)}
+      />
       {creating ? <IssueInvoiceDialog open onOpenChange={setCreating} onDone={setReviewing} /> : null}
       {creatingOther ? (
         <OtherInvoiceDialog open onOpenChange={setCreatingOther} onDone={setReviewing} />
